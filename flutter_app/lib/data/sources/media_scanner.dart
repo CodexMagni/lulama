@@ -1,0 +1,69 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+
+import '../models/track.dart';
+
+/// Talks to the small native module in MainActivity.kt / AppDelegate.swift.
+/// Android: MediaStore. iOS: MPMediaQuery (non-DRM) + AVAsset for imports.
+class MediaScanner {
+  static const _ch = MethodChannel('lulama/media');
+  static const _power = EventChannel('lulama/power');
+
+  Future<List<Track>> scan({required int minDurationMs}) async {
+    final rows = await _ch.invokeListMethod<Map<dynamic, dynamic>>('scan', {'minDurationMs': minDurationMs});
+    return (rows ?? const []).map(Track.fromScan).toList();
+  }
+
+  /// JPEG/PNG bytes of the cover, or null when the song has none.
+  Future<Uint8List?> artwork({required int trackId, required int albumId, String? uri, String? path, int size = 512}) =>
+      _ch.invokeMethod<Uint8List>('artwork', {
+        'trackId': trackId,
+        'albumId': albumId,
+        'uri': uri,
+        'path': path,
+        'size': size,
+      });
+
+  /// Reads tags from an imported file (title, artist, album, duration).
+  Future<Map<dynamic, dynamic>?> readTags(String path) => _ch.invokeMapMethod('readTags', {'path': path});
+
+  /// Android only: whether the phone is charging now.
+  Future<bool> isCharging() async {
+    if (!Platform.isAndroid) return false;
+    return await _ch.invokeMethod<bool>('isCharging') ?? false;
+  }
+
+  /// Android only: can the playback notification show? False when
+  /// notifications are off for LULAMA (permission, or the phone's own
+  /// per-app switch) or the "Music playback" channel is turned off.
+  Future<bool> notificationsOn() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      final m = await _ch.invokeMapMethod<String, dynamic>('notificationState');
+      return (m?['enabled'] as bool? ?? true) && (m?['channel'] as bool? ?? true);
+    } on PlatformException {
+      return true;
+    } on MissingPluginException {
+      return true;
+    }
+  }
+
+  /// Opens LULAMA's notification settings page.
+  Future<void> openNotificationSettings() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _ch.invokeMethod('openNotificationSettings');
+    } catch (_) {}
+  }
+
+  /// Android only: emits true when power is connected, false when removed.
+  Stream<bool> powerEvents() =>
+      Platform.isAndroid ? _power.receiveBroadcastStream().map((e) => e == true) : const Stream.empty();
+
+  /// Android only: switches the launcher icon between bundled aliases.
+  Future<bool> setLauncherIcon(String name) async {
+    if (!Platform.isAndroid) return false;
+    return await _ch.invokeMethod<bool>('setIcon', {'name': name}) ?? false;
+  }
+}

@@ -1,0 +1,407 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/skins/skin_config.dart';
+import '../../core/theme/motion.dart';
+
+final prefsProvider = Provider<SharedPreferences>((_) => throw UnimplementedError('overridden in bootstrap'));
+
+enum AppIconChoice { person, black, white, cobalt, lime }
+
+class VoiceLogEntry {
+  const VoiceLogEntry(this.said, this.result, this.ok);
+  final String said;
+  final String result;
+  final bool ok;
+  List<Object> toJson() => [said, result, ok];
+  static VoiceLogEntry fromJson(List<dynamic> j) => VoiceLogEntry('${j[0]}', '${j[1]}', j.length > 2 && j[2] == true);
+}
+
+/// Everything small the app remembers. Stored as one JSON blob.
+class AppSettings {
+  const AppSettings({
+    this.onboarded = false,
+    this.appName = 'LULAMA',
+    this.userName = '',
+    this.skin = tealSkin,
+    this.savedSkins = const [],
+    this.colourFromArtwork = true,
+    this.tintWholeApp = true,
+    this.holdSeekStep = 5,
+    this.eqEnabled = false,
+    this.eqBands = const [0, 0, 0, 0, 0],
+    this.bassDb = 0,
+    this.eqPreset = 'Normal',
+    this.sleepFade = true,
+    this.lockKeepAwake = true,
+    this.lockOnCharge = false,
+    this.lockTileButtonsLocked = false,
+    this.minSongSeconds = 20,
+    this.appIcon = AppIconChoice.person,
+    this.headerImagePath,
+    this.headerDim = 0.35,
+    this.customQuotes = const [],
+    this.pinnedQuote,
+    this.quoteShownAt = const {},
+    this.timeGreeting = false,
+    this.recentSearches = const [],
+    this.voiceLog = const [],
+    this.lastQueue = const [],
+    this.lastIndex = 0,
+    this.lastPositionMs = 0,
+    this.discoveryRecent = const [],
+    this.lastScanAtMs,
+    this.volume = 1,
+    this.displayScale = 1.0,
+    this.crossfadeSeconds = 0,
+    this.notificationExtra = 'like',
+    this.notificationKeepWhenPaused = false,
+    this.widgetStyle = 'auto',
+    this.widgetOpacity = 0.94,
+    this.widgetBg = 0xFF313838,
+    this.widgetAccent = 0xFF1CBECB,
+    this.widgetPlaylistId = 0,
+    this.gapless = true,
+    this.likedAlbums = const [],
+    this.motion = const MotionPrefs(),
+  });
+
+  final bool onboarded;
+  final String appName;
+  final String userName;
+  final SkinConfig skin;
+  final List<SkinConfig> savedSkins;
+  final bool colourFromArtwork;
+  final bool tintWholeApp;
+  final int holdSeekStep;
+  final bool eqEnabled;
+  final List<double> eqBands;
+  final double bassDb;
+  final String eqPreset;
+  final bool sleepFade;
+  final bool lockKeepAwake;
+  final bool lockOnCharge;
+  final bool lockTileButtonsLocked;
+  final int minSongSeconds;
+  final AppIconChoice appIcon;
+  final String? headerImagePath;
+  final double headerDim;
+  final List<String> customQuotes;
+  final String? pinnedQuote;
+  final Map<String, int> quoteShownAt;
+  final bool timeGreeting;
+  final List<String> recentSearches;
+  final List<VoiceLogEntry> voiceLog;
+  final List<int> lastQueue;
+  final int lastIndex;
+  final int lastPositionMs;
+  final List<int> discoveryRecent;
+  final int? lastScanAtMs;
+  final double volume;
+
+  /// Whole-interface size (1 = the design's original size).
+  final double displayScale;
+
+  /// Seconds of overlap between songs; 0 = off (gapless only).
+  final int crossfadeSeconds;
+
+  /// Fourth notification button: 'like', 'shuffle', 'repeat' or 'none'.
+  final String notificationExtra;
+
+  /// Keep the playback notification (not swipe-able) while paused.
+  final bool notificationKeepWhenPaused;
+
+  /// Home-screen widgets: 'auto' (from the artwork), 'dark', 'light',
+  /// 'transparent' or 'custom' ([widgetBg] / [widgetAccent]).
+  final String widgetStyle;
+  final double widgetOpacity;
+  final int widgetBg;
+  final int widgetAccent;
+
+  /// Playlist shown on the playlist widget (0 = none chosen).
+  final int widgetPlaylistId;
+  final bool gapless;
+
+  /// Albums marked as favourites (album ids).
+  final List<int> likedAlbums;
+
+  /// Motion Studio preferences.
+  final MotionPrefs motion;
+
+  String get displayName => userName.trim().isEmpty ? 'there' : userName.trim();
+
+  AppSettings copyWith({
+    bool? onboarded,
+    String? appName,
+    String? userName,
+    SkinConfig? skin,
+    List<SkinConfig>? savedSkins,
+    bool? colourFromArtwork,
+    bool? tintWholeApp,
+    int? holdSeekStep,
+    bool? eqEnabled,
+    List<double>? eqBands,
+    double? bassDb,
+    String? eqPreset,
+    bool? sleepFade,
+    bool? lockKeepAwake,
+    bool? lockOnCharge,
+    bool? lockTileButtonsLocked,
+    int? minSongSeconds,
+    AppIconChoice? appIcon,
+    String? Function()? headerImagePath,
+    double? headerDim,
+    List<String>? customQuotes,
+    String? Function()? pinnedQuote,
+    Map<String, int>? quoteShownAt,
+    bool? timeGreeting,
+    List<String>? recentSearches,
+    List<VoiceLogEntry>? voiceLog,
+    List<int>? lastQueue,
+    int? lastIndex,
+    int? lastPositionMs,
+    List<int>? discoveryRecent,
+    int? lastScanAtMs,
+    double? volume,
+    double? displayScale,
+    int? crossfadeSeconds,
+    String? notificationExtra,
+    bool? notificationKeepWhenPaused,
+    String? widgetStyle,
+    double? widgetOpacity,
+    int? widgetBg,
+    int? widgetAccent,
+    int? widgetPlaylistId,
+    bool? gapless,
+    List<int>? likedAlbums,
+    MotionPrefs? motion,
+  }) =>
+      AppSettings(
+        onboarded: onboarded ?? this.onboarded,
+        appName: appName ?? this.appName,
+        userName: userName ?? this.userName,
+        skin: skin ?? this.skin,
+        savedSkins: savedSkins ?? this.savedSkins,
+        colourFromArtwork: colourFromArtwork ?? this.colourFromArtwork,
+        tintWholeApp: tintWholeApp ?? this.tintWholeApp,
+        holdSeekStep: holdSeekStep ?? this.holdSeekStep,
+        eqEnabled: eqEnabled ?? this.eqEnabled,
+        eqBands: eqBands ?? this.eqBands,
+        bassDb: bassDb ?? this.bassDb,
+        eqPreset: eqPreset ?? this.eqPreset,
+        sleepFade: sleepFade ?? this.sleepFade,
+        lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
+        lockOnCharge: lockOnCharge ?? this.lockOnCharge,
+        lockTileButtonsLocked: lockTileButtonsLocked ?? this.lockTileButtonsLocked,
+        minSongSeconds: minSongSeconds ?? this.minSongSeconds,
+        appIcon: appIcon ?? this.appIcon,
+        headerImagePath: headerImagePath != null ? headerImagePath() : this.headerImagePath,
+        headerDim: headerDim ?? this.headerDim,
+        customQuotes: customQuotes ?? this.customQuotes,
+        pinnedQuote: pinnedQuote != null ? pinnedQuote() : this.pinnedQuote,
+        quoteShownAt: quoteShownAt ?? this.quoteShownAt,
+        timeGreeting: timeGreeting ?? this.timeGreeting,
+        recentSearches: recentSearches ?? this.recentSearches,
+        voiceLog: voiceLog ?? this.voiceLog,
+        lastQueue: lastQueue ?? this.lastQueue,
+        lastIndex: lastIndex ?? this.lastIndex,
+        lastPositionMs: lastPositionMs ?? this.lastPositionMs,
+        discoveryRecent: discoveryRecent ?? this.discoveryRecent,
+        lastScanAtMs: lastScanAtMs ?? this.lastScanAtMs,
+        volume: volume ?? this.volume,
+        displayScale: displayScale ?? this.displayScale,
+        crossfadeSeconds: crossfadeSeconds ?? this.crossfadeSeconds,
+        notificationExtra: notificationExtra ?? this.notificationExtra,
+        notificationKeepWhenPaused: notificationKeepWhenPaused ?? this.notificationKeepWhenPaused,
+        widgetStyle: widgetStyle ?? this.widgetStyle,
+        widgetOpacity: widgetOpacity ?? this.widgetOpacity,
+        widgetBg: widgetBg ?? this.widgetBg,
+        widgetAccent: widgetAccent ?? this.widgetAccent,
+        widgetPlaylistId: widgetPlaylistId ?? this.widgetPlaylistId,
+        gapless: gapless ?? this.gapless,
+        likedAlbums: likedAlbums ?? this.likedAlbums,
+        motion: motion ?? this.motion,
+      );
+
+  Map<String, Object?> toJson() => {
+        'onboarded': onboarded,
+        'appName': appName,
+        'userName': userName,
+        'skin': skin.toJson(),
+        'savedSkins': savedSkins.map((s) => s.toJson()).toList(),
+        'colourFromArtwork': colourFromArtwork,
+        'tintWholeApp': tintWholeApp,
+        'holdSeekStep': holdSeekStep,
+        'eqEnabled': eqEnabled,
+        'eqBands': eqBands,
+        'bassDb': bassDb,
+        'eqPreset': eqPreset,
+        'sleepFade': sleepFade,
+        'lockKeepAwake': lockKeepAwake,
+        'lockOnCharge': lockOnCharge,
+        'lockTileButtonsLocked': lockTileButtonsLocked,
+        'minSongSeconds': minSongSeconds,
+        'appIcon': appIcon.name,
+        'headerImagePath': headerImagePath,
+        'headerDim': headerDim,
+        'customQuotes': customQuotes,
+        'pinnedQuote': pinnedQuote,
+        'quoteShownAt': quoteShownAt,
+        'timeGreeting': timeGreeting,
+        'recentSearches': recentSearches,
+        'voiceLog': voiceLog.map((e) => e.toJson()).toList(),
+        'lastQueue': lastQueue,
+        'lastIndex': lastIndex,
+        'lastPositionMs': lastPositionMs,
+        'discoveryRecent': discoveryRecent,
+        'lastScanAtMs': lastScanAtMs,
+        'volume': volume,
+        'displayScale': displayScale,
+        'crossfadeSeconds': crossfadeSeconds,
+        'notificationExtra': notificationExtra,
+        'notificationKeepWhenPaused': notificationKeepWhenPaused,
+        'widgetStyle': widgetStyle,
+        'widgetOpacity': widgetOpacity,
+        'widgetBg': widgetBg,
+        'widgetAccent': widgetAccent,
+        'widgetPlaylistId': widgetPlaylistId,
+        'gapless': gapless,
+        'likedAlbums': likedAlbums,
+        'motion': motion.toJson(),
+      };
+
+  static AppSettings fromJson(Map<String, dynamic> j) {
+    const d = AppSettings();
+    List<T> list<T>(Object? v, T Function(dynamic) f) => v is List ? v.map(f).toList() : <T>[];
+    SkinConfig? skin(Object? v) => v is Map<String, dynamic> ? SkinConfig.fromJson(v) : null;
+    return AppSettings(
+      onboarded: j['onboarded'] as bool? ?? d.onboarded,
+      appName: j['appName'] as String? ?? d.appName,
+      userName: j['userName'] as String? ?? d.userName,
+      skin: skin(j['skin']) ?? d.skin,
+      savedSkins: list(j['savedSkins'], skin).whereType<SkinConfig>().toList(),
+      colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
+      tintWholeApp: j['tintWholeApp'] as bool? ?? d.tintWholeApp,
+      holdSeekStep: j['holdSeekStep'] as int? ?? d.holdSeekStep,
+      eqEnabled: j['eqEnabled'] as bool? ?? d.eqEnabled,
+      eqBands: j['eqBands'] is List ? list(j['eqBands'], (e) => (e as num).toDouble()) : d.eqBands,
+      bassDb: (j['bassDb'] as num?)?.toDouble() ?? d.bassDb,
+      eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
+      sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
+      lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
+      lockOnCharge: j['lockOnCharge'] as bool? ?? d.lockOnCharge,
+      lockTileButtonsLocked: j['lockTileButtonsLocked'] as bool? ?? d.lockTileButtonsLocked,
+      minSongSeconds: j['minSongSeconds'] as int? ?? d.minSongSeconds,
+      appIcon: AppIconChoice.values.firstWhere((e) => e.name == j['appIcon'], orElse: () => d.appIcon),
+      headerImagePath: j['headerImagePath'] as String?,
+      headerDim: (j['headerDim'] as num?)?.toDouble() ?? d.headerDim,
+      customQuotes: list(j['customQuotes'], (e) => '$e'),
+      pinnedQuote: j['pinnedQuote'] as String?,
+      quoteShownAt: (j['quoteShownAt'] as Map?)?.map((k, v) => MapEntry('$k', (v as num).toInt())) ?? const {},
+      timeGreeting: j['timeGreeting'] as bool? ?? d.timeGreeting,
+      recentSearches: list(j['recentSearches'], (e) => '$e'),
+      voiceLog: list(j['voiceLog'], (e) => VoiceLogEntry.fromJson(e as List)),
+      lastQueue: list(j['lastQueue'], (e) => (e as num).toInt()),
+      lastIndex: j['lastIndex'] as int? ?? 0,
+      lastPositionMs: j['lastPositionMs'] as int? ?? 0,
+      discoveryRecent: list(j['discoveryRecent'], (e) => (e as num).toInt()),
+      lastScanAtMs: j['lastScanAtMs'] as int?,
+      volume: (j['volume'] as num?)?.toDouble() ?? 1,
+      displayScale: ((j['displayScale'] as num?)?.toDouble() ?? d.displayScale).clamp(0.8, 1.15),
+      crossfadeSeconds: ((j['crossfadeSeconds'] as num?)?.toInt() ?? d.crossfadeSeconds).clamp(0, 12),
+      notificationExtra: j['notificationExtra'] as String? ?? d.notificationExtra,
+      notificationKeepWhenPaused: j['notificationKeepWhenPaused'] as bool? ?? d.notificationKeepWhenPaused,
+      widgetStyle: j['widgetStyle'] as String? ?? d.widgetStyle,
+      widgetOpacity: ((j['widgetOpacity'] as num?)?.toDouble() ?? d.widgetOpacity).clamp(0.0, 1.0),
+      widgetBg: (j['widgetBg'] as num?)?.toInt() ?? d.widgetBg,
+      widgetAccent: (j['widgetAccent'] as num?)?.toInt() ?? d.widgetAccent,
+      widgetPlaylistId: (j['widgetPlaylistId'] as num?)?.toInt() ?? d.widgetPlaylistId,
+      gapless: j['gapless'] as bool? ?? true,
+      likedAlbums: list(j['likedAlbums'], (e) => (e as num).toInt()),
+      motion: MotionPrefs.fromJson(j['motion']),
+    );
+  }
+}
+
+const _key = 'lulama_settings_v1';
+const _tealKey = 'lulama_teal_design_v1';
+
+/// Moves saved settings to the LULAMA Teal colours. Only colours change:
+/// the player, navigation, buttons, cards and corners stay as chosen. A
+/// look the person made but never saved is kept in their saved skins.
+AppSettings adoptTealColours(AppSettings s) {
+  final old = s.skin;
+  final known = skinPresets.contains(old) || s.savedSkins.contains(old);
+  const keptName = 'My previous look';
+  return s.copyWith(
+    skin: old.copyWith(
+      name: tealSkin.name,
+      tone: tealSkin.tone,
+      glow: tealSkin.glow,
+      accent: tealSkin.accent,
+      atmosphereIntensity: tealSkin.atmosphereIntensity,
+    ),
+    savedSkins: known
+        ? s.savedSkins
+        : [...s.savedSkins.where((x) => x.name != keptName), old.copyWith(name: keptName)],
+    // Widget colours move too, unless the person picked their own.
+    widgetBg: s.widgetBg == 0xFF0B1020 ? 0xFF313838 : s.widgetBg,
+    widgetAccent: s.widgetAccent == 0xFFD4FF24 ? 0xFF1CBECB : s.widgetAccent,
+  );
+}
+
+class SettingsNotifier extends Notifier<AppSettings> {
+  @override
+  AppSettings build() {
+    final prefs = ref.read(prefsProvider);
+    final raw = prefs.getString(_key);
+    if (raw == null) {
+      // A fresh install already starts on LULAMA Teal. Mark the move as
+      // done, or the next launch would undo a skin picked in between.
+      prefs.setBool(_tealKey, true);
+      return const AppSettings();
+    }
+    try {
+      var s = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      // One-time move to the LULAMA Teal colours. After this, any skin the
+      // person picks is kept.
+      if (!(prefs.getBool(_tealKey) ?? false)) {
+        s = adoptTealColours(s);
+        prefs.setString(_key, jsonEncode(s.toJson()));
+        prefs.setBool(_tealKey, true);
+      }
+      return s;
+    } catch (_) {
+      return const AppSettings();
+    }
+  }
+
+  void update(AppSettings Function(AppSettings s) f) {
+    state = f(state);
+    ref.read(prefsProvider).setString(_key, jsonEncode(state.toJson()));
+  }
+
+  /// Replaces everything (backup import).
+  void replace(AppSettings s) => update((_) => s);
+}
+
+final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
+
+/// Narrow selectors so widgets rebuild only when their slice changes.
+final skinProvider = Provider<SkinConfig>((ref) => ref.watch(settingsProvider.select((s) => s.skin)));
+final appNameProvider = Provider<String>((ref) => ref.watch(settingsProvider.select((s) => s.appName)));
+
+final motionPrefsProvider = Provider<MotionPrefs>((ref) => ref.watch(settingsProvider.select((s) => s.motion)));
+
+/// Favourite albums (ids), and toggling one.
+final likedAlbumsProvider = Provider<Set<int>>((ref) => ref.watch(settingsProvider.select((s) => s.likedAlbums)).toSet());
+
+extension AlbumLikes on SettingsNotifier {
+  void toggleAlbumLike(int albumId) => update((s) => s.copyWith(
+        likedAlbums: s.likedAlbums.contains(albumId)
+            ? [for (final id in s.likedAlbums) if (id != albumId) id]
+            : [...s.likedAlbums, albumId],
+      ));
+}

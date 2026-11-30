@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_small_desc">Song artwork, title and play</string>
+    <string name="widget_medium_desc">Now playing with previous, play and next</string>
+    <string name="widget_large_desc">Now playing with like, progress, shuffle and controls</string>
+    <string name="widget_artwork_desc">Album artwork of the current song</string>
+    <string name="widget_playlist_desc">Play or shuffle your chosen playlist</string>
+    <string name="widget_favourites_desc">Play or shuffle your liked songs</string>
+    <string name="widget_playpause_desc">Play and pause button</string>
+</resources>

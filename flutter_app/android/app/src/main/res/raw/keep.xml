@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keep resources that are only looked up by name at runtime.
+  The release build's resource shrinker can't see references made from Dart
+  (audio_service resolves "drawable/ic_heart" etc. by name), so without this
+  it deletes them. The media service then fails to publish its playback
+  state ("You must specify an icon resource id to build a CustomAction"),
+  never becomes a foreground service, and Android freezes the app when the
+  screen turns off, stopping the music.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_lulama,@drawable/ic_heart,@drawable/ic_heart_filled,@drawable/ic_shuffle_on,@drawable/ic_shuffle_off,@drawable/ic_repeat_on,@drawable/ic_repeat_off,@drawable/ic_repeat_one,@drawable/ic_w_*,@mipmap/ic_launcher_*" />

@@ -1,0 +1,187 @@
+// ignore_for_file: invalid_use_of_visible_for_testing_member, avoid_print
+// Renders the main screens at a real phone size with the real fonts and
+// writes PNGs to build/audit/, for checking sizes by eye.
+//
+//   flutter test test_audit/screens_audit_test.dart
+//
+// Not part of the normal suite (it lives outside test/).
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:lulama/audio/player_controller.dart';
+import 'package:lulama/data/models/track.dart';
+import 'package:lulama/data/repositories/library_repository.dart';
+import 'package:lulama/data/repositories/settings_repository.dart';
+import 'package:lulama/data/sources/art_cache.dart';
+import 'package:lulama/data/sources/media_scanner.dart';
+import 'package:lulama/features/home/home_screen.dart';
+import 'package:lulama/features/library/library_screen.dart';
+import 'package:lulama/features/now_playing/now_playing_screen.dart';
+import 'package:lulama/features/permissions/permissions_screen.dart';
+import 'package:lulama/features/playlists/playlists_screen.dart';
+import 'package:lulama/features/queue/queue_screen.dart';
+import 'package:lulama/features/search/search_screen.dart';
+import 'package:lulama/features/settings/settings_screen.dart';
+import 'package:lulama/features/settings/settings_section_screen.dart';
+import 'package:lulama/features/shell/app_shell.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final _tracks = [
+  for (final (i, t, a, al) in [
+    (1, 'East Wave', 'Mick Man, MlindoTee', 'Dreams'),
+    (2, 'Ingress', 'Mick Man, Tsebebe Moroke', 'Dreams'),
+    (3, 'Strings', 'Mick Man', 'Dreams'),
+    (4, 'BORN FOR BASS (feat. Yumbs)', 'Mick Man', 'Dreams'),
+    (5, 'Gintsa Feel (feat. Tshego De Deejay)', 'Mick Man, Snqobzin', 'Dreams'),
+    (6, 'Pure Heart', 'Mick Man, Sam Deep', 'Dreams'),
+    (7, 'MAVIS', 'De Mthuda, Sam Deep', 'Noise'),
+    (8, 'High Hills', 'De Mthuda, Spumante', 'Noise'),
+    (9, 'Afraid (feat. Stixx, Omit ST, TBO & Mashudu)', 'Kelvin Momo', 'Sewe'),
+    (10, 'Mnandi (feat. Silas Africa)', 'Maero & Djy Biza', 'The Musical Experience'),
+  ])
+    Track(
+      id: i,
+      uri: 'content://media/$i',
+      title: t,
+      artist: a,
+      album: al,
+      albumId: al.hashCode,
+      durationMs: 200000 + i * 17000,
+      trackNo: i,
+    ),
+];
+
+class _Lib extends LibraryNotifier {
+  @override
+  LibraryState build() => LibraryState.from(_tracks);
+}
+
+class _Lists extends PlaylistsNotifier {
+  @override
+  List<Playlist> build() => const [];
+}
+
+class _NoArt extends ArtCache {
+  _NoArt() : super(MediaScanner());
+  @override
+  bool isKnown(int albumId) => true;
+  @override
+  String? peek(int albumId) => null;
+  @override
+  Future<String?> pathFor(Track t) async => null;
+}
+
+Future<void> _loadFonts() async {
+  Future<void> load(String family, String path) async {
+    final l = FontLoader(family)..addFont(Future.value(ByteData.sublistView(File(path).readAsBytesSync())));
+    await l.load();
+  }
+
+  await load('Inter', 'assets/fonts/Inter.ttf');
+  await load('InterTight', 'assets/fonts/InterTight.ttf');
+  final pub = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['LOCALAPPDATA']}/Pub/Cache';
+  final lucide = Directory('$pub/hosted/pub.dev').listSync().whereType<Directory>().where((d) => d.path.contains('lucide_icons_flutter-')).last;
+  await load('packages/lucide_icons_flutter/Lucide', '${lucide.path}/assets/lucide.ttf');
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  final screens = <String, Widget Function()>{
+    'home': () => const _Tab(child: HomeScreen()),
+    'library': () => const _Tab(child: LibraryScreen()),
+    'playlists': () => const _Tab(child: PlaylistsScreen()),
+    'search': () => const _Tab(child: SearchScreen()),
+    'settings': () => const _Tab(child: SettingsScreen()),
+    for (final s in SettingsSection.values) 'settings_${s.name}': () => SettingsSectionScreen(section: s),
+    'now_playing': () => const NowPlayingScreen(),
+    'queue': () => const QueueScreen(),
+    'permissions': () => const PermissionsScreen(),
+  };
+
+  for (final e in screens.entries) {
+    testWidgets('audit ${e.key}', (tester) async {
+      tester.view.physicalSize = const Size(720, 1604);
+      tester.view.devicePixelRatio = 1.7;
+      tester.view.padding = const FakeViewPadding(top: 78, bottom: 40);
+      tester.view.viewPadding = const FakeViewPadding(top: 78, bottom: 40);
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final key = GlobalKey();
+      final old = FlutterError.onError;
+      FlutterError.onError = (d) {
+        final first = d.exceptionAsString().split('\n').first;
+        final ours = d.stack.toString().split('\n').where((l) => l.contains('lulama')).take(6).join('\n');
+        print('FLUTTER ERROR in ${e.key}: $first\n$ours');
+      };
+      addTearDown(() => FlutterError.onError = old);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          prefsProvider.overrideWithValue(prefs),
+          libraryProvider.overrideWith(_Lib.new),
+          playlistsProvider.overrideWith(_Lists.new),
+          artCacheProvider.overrideWithValue(_NoArt()),
+          queueProvider.overrideWith((ref) => Stream.value(_tracks)),
+          queueIndexProvider.overrideWith((ref) => Stream.value(8)),
+          positionProvider.overrideWith((ref) => Stream.value(const Duration(seconds: 74))),
+          durationProvider.overrideWith((ref) => Stream.value(const Duration(minutes: 8, seconds: 8))),
+          playingProvider.overrideWith((ref) => Stream.value(true)),
+          shuffleProvider.overrideWith((ref) => Stream.value(false)),
+          loopModeProvider.overrideWith((ref) => Stream.value(LoopMode.off)),
+        ],
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+            home: e.value(),
+          ),
+        ),
+      ));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      // Errors from fakes (DB etc.) must not stop the picture; log them.
+      final ex = tester.takeException();
+      if (ex != null) {
+        print('EXCEPTION in ${e.key}: $ex');
+      }
+      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final img = await boundary.toImage(pixelRatio: 1.7);
+        final png = await img.toByteData(format: ui.ImageByteFormat.png);
+        final out = File('build/audit/${e.key}.png')..createSync(recursive: true);
+        out.writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    });
+  }
+}
+
+/// A tab page with the floating mini player + nav, like the real shell.
+class _Tab extends StatelessWidget {
+  const _Tab({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        extendBody: true,
+        body: Stack(children: [
+          Positioned.fill(child: child),
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: MediaQuery.paddingOf(context).bottom + 12,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Padding(padding: EdgeInsets.only(bottom: 10), child: MiniPlayer()),
+              GlassNav(index: 0, onTap: (_) {}),
+            ]),
+          ),
+        ]),
+      );
+}

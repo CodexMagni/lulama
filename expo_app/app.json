@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "LULAMA",
+    "slug": "lulama",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#030407",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lulama.player",
+      "infoPlist": {
+        "UIBackgroundModes": ["audio"],
+        "NSAppleMusicUsageDescription": "LULAMA scans your local non-DRM music library on device.",
+        "NSSpeechRecognitionUsageDescription": "LULAMA uses built-in speech recognition for offline voice commands."
+      }
+    },
+    "android": {
+      "package": "com.lulama.player",
+      "adaptiveIcon": {
+        "backgroundColor": "#030407"
+      },
+      "permissions": [
+        "READ_MEDIA_AUDIO",
+        "RECORD_AUDIO",
+        "WAKE_LOCK"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-av"
+    ]
+  }
+}

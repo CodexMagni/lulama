@@ -1,0 +1,417 @@
+# LULAMA — FULL MASTER BUILD PROMPT (FLUTTER) · v2
+
+> **How to use:** paste this whole file into your coding agent in VS Code (Claude Code, Copilot Chat, Gemini Code Assist…).
+> Put these in the project first so the agent can open them:
+> - `docs/design/LULAMA_Design_Document.pdf`
+> - `docs/design/references/` (all reference images, including the Day 09 player, ReliefMind, and the Midnight Black / Cobalt / Lime palette)
+> - `assets/brand/default_artwork.jpg` (the person-with-headphones image)
+> - The LULAMA canvas link (all 19 screens): **https://claude.ai/artifact/DvnfiQHTLJe5WZvChYX8UV**
+>
+> **This v2 replaces v1.** Where the PDF and this prompt disagree, **this prompt wins**. The PDF's black/white/lime "Signature" look has been replaced by the **Midnight Cobalt** luxury look described in section 5.
+
+---
+
+## 0. YOUR ROLE AND HOW YOU WORK
+
+Act as a **principal Flutter engineer, mobile audio engineer, motion designer and UI/UX lead**.
+
+You are building **LULAMA**: a premium, offline, personal music player for **Android and iOS**, written in **Flutter + Dart**, that plays the music files on the user's phone.
+
+Rules for how you work:
+1. **Inspect first.** Read `pubspec.yaml`, `lib/`, `docs/design/` and every reference image before writing code. No project yet? Run `flutter create --org com.lulama --platforms=android,ios lulama`.
+2. **Build, don't just plan.** Deliver working code phase by phase (section 18). Never stop after a plan or a checklist.
+3. **Keep what works.** Don't delete or rewrite working files without a reason. No duplicate widgets.
+4. **Verify every phase:** `flutter analyze`, `flutter test`, and run on an Android emulator. Fix all errors and warnings before moving on.
+5. **Be honest.** Report what you actually ran and tested. Never claim a feature works if only its UI exists.
+6. **Latest stable packages**, added with `flutter pub add <name>`. Check each package is maintained and supports Android and iOS; otherwise use a maintained alternative or a small platform channel.
+7. **Match the canvas.** Every screen in section 7 has a matching screen on the canvas. Match its layout, spacing, type and colours closely.
+
+---
+
+## 1. PRODUCT SUMMARY
+
+LULAMA (default name; the user can rename it) is a fast, beautiful music player that:
+- Plays local audio: **MP3, WAV, FLAC, AAC/M4A, OGG**.
+- Repaints its **atmosphere** (glows, card colours, accents) from **each song's artwork colours**.
+- Looks like a **luxury product**: midnight black, cobalt glow, acid-lime actions, frosted glass, big confident type.
+- Lets the user **redesign it**: preset skins plus mix-and-match of components, colour editing, a custom app name (≤15 letters), app icon and header image.
+- Greets the user by name with a **self-motivating line**.
+- Shows a **"You haven't played this yet"** suggestion that changes **every 3 minutes**.
+- Has a **queue drawer** that always shows the **next 3 songs**.
+- Has **hold-to-seek**, **voice commands**, a **real bass boost**, a **lock-screen design**, **landscape mode** (player left, clock right) and a **live pill around the camera notch**.
+
+---
+
+## 2. NON-NEGOTIABLE RULES
+
+| # | Rule |
+|---|---|
+| R1 | **No AI features in the app.** No LLMs, cloud AI, ML recommendation models or AI images. Suggestions, colours, quotes and voice commands are plain rules and classic algorithms. Voice uses the phone's built-in speech recogniser (section 12). |
+| R2 | **Fallback artwork.** A song with no embedded or folder cover uses `assets/brand/default_artwork.jpg` (the person with headphones). Never show a grey box or a music-note placeholder. |
+| R3 | **The person image is the default app icon** and the fallback cover. |
+| R4 | **App name: 1–15 characters.** Live counter (`13 / 15`), block the 16th character, trim spaces, can't be empty. Example: `LULAMA` → `Phathutshedzo`. |
+| R5 | **It must be quick** (targets in section 15 are acceptance criteria). |
+| R6 | **Offline only.** No account, login, backend, analytics or ads. Nothing leaves the phone. |
+| R7 | **Every visible control works.** No decorative buttons. |
+| R8 | **Never invent or download lyrics.** Only `.lrc` files, embedded tags, or text the user types. |
+| R9 | **Respect safe areas** (notch, Dynamic Island, punch-hole camera, gesture bar) in portrait and landscape. |
+| R10 | **Accessible:** touch targets ≥ 44 pt, text contrast ≥ 4.5:1, screen-reader labels on every icon button, supports text scale 1.3×. |
+
+---
+
+## 3. TECH STACK
+
+| Area | Choice (verify latest stable) |
+|---|---|
+| Framework | Flutter stable, Dart 3, Impeller |
+| State | `flutter_riverpod` |
+| Navigation | `go_router` with `StatefulShellRoute` for bottom tabs; modal routes for Now Playing, Queue, Lyrics, Voice, Sleep timer |
+| Playback | `just_audio` |
+| Background, notification, lock screen | `audio_service` + `audio_session` |
+| Library scan | Android: MediaStore (query package such as `on_audio_query` or a maintained fork, or a Kotlin platform channel). iOS: `MPMediaQuery` via a Swift platform channel for non-DRM songs, plus "Import files" (`file_picker`) copying into the app's Documents folder |
+| Tags / embedded art (read + write) | maintained metadata package (e.g. `audiotags` / `metadata_god`; verify) |
+| Artwork colours | `material_color_utilities` (QuantizerCelebi + Score). Classic algorithm, not AI |
+| Database | `drift` (SQLite) for library, play counts, playlists, history, palettes. `shared_preferences` for small settings |
+| Voice | `speech_to_text` (OS recogniser, on-device mode where available) |
+| Animation | implicit/explicit animations, `flutter_animate`, `CustomPainter` for arcs, rings and the dial |
+| Glass | `BackdropFilter` + `ImageFilter.blur`, used only on small areas (performance) |
+| Fonts | `google_fonts` **bundled as asset files**: **Inter Tight** (display) + **Inter** (body) |
+| Other | `image_picker`, `permission_handler`, `wakelock_plus`, `share_plus`, `path_provider`, `intl`, `flutter_launcher_icons`, an alternate-icons package (e.g. `flutter_dynamic_icon_plus`; verify), `flex_color_picker` |
+
+Do **not** add Firebase, any AI/ML SDK, any streaming service or any analytics SDK.
+
+---
+
+## 4. PROJECT STRUCTURE
+
+```
+lib/
+  main.dart
+  app/            app.dart, router.dart, bootstrap.dart
+  core/
+    theme/        tokens.dart, lulama_theme.dart, glass.dart, typography.dart
+    skins/        skin_config.dart, skin_presets.dart, skin_codec.dart (share code import/export)
+    atmosphere/   palette_extractor.dart (isolate), atmosphere_controller.dart
+    utils/        duration_format.dart, fuzzy_match.dart, number_words.dart
+    widgets/      pressable.dart, glass_button.dart, lime_pill.dart, artwork.dart (fallback),
+                  arc_seek_bar.dart, glass_progress_bar.dart, lulama_logo.dart, glass_switch.dart
+  data/
+    db/           drift database + DAOs
+    models/       track, album, artist, playlist, queue_item, listening_stat
+    repositories/ library, playlists, stats, settings
+    sources/      media_scanner_android.dart, media_scanner_ios.dart, file_importer.dart
+  audio/
+    audio_handler.dart, player_controller.dart, hold_seek_controller.dart,
+    crossfade_engine.dart, sleep_timer.dart, effects/ (equaliser + bass per platform)
+  features/
+    splash/ onboarding/ home/ library/ search/ album/ artist/ playlists/
+    now_playing/ queue/ lyrics/ equaliser/ sleep_timer/ voice/ lock_mode/
+    landscape/ island/ settings/ identity_studio/ design_studio/
+assets/
+  brand/   default_artwork.jpg, app_icon.png, logo.svg, alternate icons
+  fonts/   InterTight-*.ttf, Inter-*.ttf
+  quotes/  motivation_en.json
+docs/design/
+```
+
+Widgets never call the database or `just_audio` directly; they go through providers.
+
+---
+
+## 5. DESIGN SYSTEM: "MIDNIGHT COBALT" (default skin)
+
+### 5.1 Colour
+| Token | Value | Use |
+|---|---|---|
+| `midnight` | **#030407** | every screen background, text on lime |
+| `cobalt` | **#1558C9** | atmosphere glow (top of screens, behind discs), default tint for the fallback artwork |
+| `lime` | **#D4FF24** | **only actions and active states:** primary pill buttons, play button, active tab or nav, selected chip, switch ON, progress fill, arc seek, dial, timer ring, page dots |
+| `white` | #FFFFFF | main text, icons |
+| `text2` | rgba(255,255,255,0.65–0.85) | secondary text (never below 0.6 on midnight) |
+| `glassFill` | rgba(255,255,255,0.10–0.14) | frosted buttons and cards |
+| `glassStroke` | rgba(255,255,255,0.30–0.45), 1 px | glass edges |
+| `hairline` | rgba(255,255,255,0.10) | list dividers |
+| `scrim` | linear rgba(3,4,7,0) → rgba(3,4,7,0.75) | under text on artwork |
+
+**Rule:** lime always has **midnight text** on it. White text never sits on lime.
+
+### 5.2 Type
+- Display: **Inter Tight** 600, letter-spacing −0.03 to −0.04 em. Sizes: screen titles 30–34, hero titles 46–54, card titles 18–24.
+- Body: **Inter** 300/400/500. Lists 14–15, captions 11–13. Section labels 11 px, uppercase, letter-spacing 0.14 em, `text2`.
+- Clocks: Inter Tight **200–300**, 96–112, letter-spacing −0.05 em.
+- Greeting: "Hi," in 500 white plus the name in 300 at 62 % white.
+- Wordmark: "L U L A M A", weight 300–400, letter-spacing 0.36–0.5 em.
+
+### 5.3 Shape, glass and motion
+- Radii: chips/pills 999, cards 24–30, artwork 14–22 (lists) / 30 (cards), sheets 32–34, phone corners respected.
+- **Glass button:** circle 44 (header) / 64–92 (player controls), fill `glassFill`, stroke `glassStroke`, blur 18–20, subtle top-left highlight (radial white 0.3 → 0.08).
+- **Lime pill:** height 40–58, radius 999, lime fill, midnight text, 500–600 weight.
+- **Atmosphere background** (all screens): full-bleed artwork (blur 18–30, saturation 0.5) under a gradient: cobalt rgba(21,88,201,0.55–0.6) at the top, fading to midnight by 40–60 % of the height.
+- Spacing: 4, 8, 12, 14, 16, 22 (page margin), 24, 32.
+- Motion: 150 ms (press), 280 ms (UI), 600 ms (atmosphere colour), springs for sheets (damping ≈ 26, stiffness ≈ 300). Pressed state: scale 0.96 plus a light haptic.
+- Icons: Lucide-style outline, 1.6–1.8 px stroke. **No emoji as icons.**
+
+### 5.4 Logo
+Waveform mark of 6 rounded bars (heights 6/14/24/16/10/4 of 24); **the last bar is lime**. Wordmark beside it. The custom app name replaces "LULAMA" everywhere in-app.
+
+---
+
+## 6. SKINS: MIX AND MATCH
+
+```dart
+class SkinConfig {
+  final String name;
+  final Color tone;                 // background base (default #030407)
+  final Color glow;                 // atmosphere glow (default #1558C9)
+  final Color accent;               // action colour (default #D4FF24)
+  final NowPlayingLayout player;    // vinylArc (default), cinematic, capsule
+  final ButtonStyleKind buttons;    // glass (default), solid
+  final NavStyle nav;               // glassPill (default), iconsOnly
+  final HomeCardStyle homeCard;     // artFilledFrame (default), glassCard
+  final double atmosphereIntensity; // 0–1
+  final double cornerScale;         // 0.6–1.4
+}
+```
+**Presets:** Midnight Cobalt (default), Vinyl Arc, Velvet, Capsule, Ember. Users can change any slot, any colour (HEX + picker, contrast warning < 4.5:1), save as a new skin, rename, delete, reset, and **share/import a design code** (base64 JSON). Changes apply instantly with a 280–600 ms cross-fade. No restart.
+
+---
+
+## 7. SCREENS (19). Build all of them, matching the canvas
+
+All screens: Midnight Cobalt background (5.3), glass header buttons (44 px) top-left/right at y≈54, centred screen label (16 px, 500) where shown.
+
+### 7.1 Splash (≤600 ms)
+Blurred person art under a midnight radial scrim. Centred logo (68×48), the wordmark "L U L A M A" (or the custom name), "YOUR MUSIC · YOUR WAY" (12 px, 0.22 em). A thin loading line with lime fill. Then it animates into Home.
+
+### 7.2 Welcome / onboarding (3 steps, first launch only)
+- Glass "Skip" pill top-right.
+- **Orbit:** the person art (100 px, radius 32) in the centre of two thin rings, with 6–7 album covers floating around it.
+- Step 1: "Your music. / Your way." (second line 300 at 70 %), body about offline playback. Lime "Find my music" (asks for permission, explained first).
+- Step 2: "Found 1,284 / songs." with the **real count**, albums/artists summary, lime progress bar, Continue.
+- Step 3: "What should / we call you?" with a glass input (live "Hi, {name}" preview) and lime "Start listening" → Home.
+- Page dots: the active one is a 22 px lime bar.
+
+### 7.3 Home (Day 09 "Vinyl Arc" layout, the starter page)
+- Header: logo + app name (spaced), glass Search and Menu buttons.
+- **"Hi, Phathu"** + **motivational line** (section 11) under it.
+- **Vertical tabs** on the left edge, rotated −90°: **Recent · Unplayed · Top** (selected: white 500; others 55 % white 300).
+- Glass caption pill above the cards: "You haven't played this yet" / "Recently played" / "Your most played", plus "New pick in 2:41" on Unplayed.
+- **Card carousel:** the active card (220×270) is a **solid frame in the song's artwork colour** (10 px padding) with the **artwork filling it** (radius 22), a bottom scrim, title + artist centred over the image, a **lime play circle** bottom-left and a **heart** bottom-right. The next card peeks from the right edge in its own colour; tap it to bring it forward. The background glow tints toward the active card's colour (600 ms).
+- **Track list** of the card's album: `#` (01, 02…), title, duration, hairline header with album name and "TIME".
+- **Mini player:** glass pill (60 px) with round art, title/artist and a lime play button. Tap → Now Playing.
+- **Floating glass nav** (56 px): the active item expands into a lime pill with icon + label (Home, Library, Playlists, Search, Settings).
+
+### 7.4 Now Playing (Day 09 middle screen, the default player)
+- **Capsule artwork** dropping from the notch: 250 px wide, 420 tall, bottom radius 125, blurred art under a cobalt gradient, ghosted album name in large letters.
+- Top: chevron-down (close) left, queue icon right.
+- **Disc:** 180 px circle (midnight, thin white stroke, cobalt glow 60 px) holding 160 px round artwork, centred on the capsule's bottom.
+- **Arc seek bar** (CustomPainter): a 140 px radius arc around the disc from 200° through the bottom to −20°. Track at 20 % white, **lime progress**, lime-ringed knob. Drag along the arc to seek, with a time bubble while dragging.
+- Time "1:24 / 3:52" (current time in lime).
+- Title row: heart (fills lime when liked), title (Inter Tight 24) + artist, lyrics button.
+- Controls: shuffle · previous · **lime play 68 px** with a lime glow · next · repeat (off → all → one, with a "1" badge). Active shuffle/repeat = lime circle with midnight icon.
+- Hint: "Hold ⏮ or ⏭ to rewind or fast-forward" (section 7.20).
+- Frosted cobalt bottom sheet: glass "Lyrics" pill + lime "Up next · 3" pill.
+- Gestures: swipe art left/right = next/previous; double-tap left/right half = −10 / +10 s; swipe up = queue; swipe down = close.
+- Alternative layouts (Design Studio): **Cinematic** (full-bleed art, prev/current/next strip, huge two-line title, glass progress bar, three 92 px glass controls) and **Capsule**.
+
+### 7.5 Lyrics (Day 09 right screen)
+- Full blurred artwork with a cobalt glow on the left.
+- A **half disc on the left edge** (200 px art in a midnight ring) with a thin 20 % white circle and a **lime progress arc + knob**.
+- Lines on the right: past and future lines 17 px at 30–42 % white; **active line 26 px Inter Tight 800 white**. Auto-scrolls; tap a line to seek there.
+- Chip: "Synced from {file}.lrc · Tap a line to jump there".
+- Bottom: time, title, repeat · prev · lime play · next · share.
+- Editor (from ⋯): type lyrics, plus a "tap to sync" tool that writes timestamps to `.lrc`. Empty state if there are no lyrics.
+
+### 7.6 Queue drawer (next 3)
+- The current song on the artwork background (glass "Now playing" pill, big title).
+- **Frosted drawer** (radius 34, glass 8 % + blur 28) with snap points: peek / half / full.
+- **Deck of next 3:** the front glass card (art 100 px, "NEXT", title, artist · time, lime skip button) with cards 2 and 3 stacked behind it (offset −15 px each, inset 16 px, tinted with their art colours, opacity 0.7 / 0.4). Swipe the front card away → it plays and the deck moves up.
+- "LATER" list: number, art, title, artist, remove (×), drag handle to reorder. Plus Clear queue, Play next, Move up/down, Save as playlist.
+
+### 7.7 Album
+Full-bleed album-colour atmosphere (from the artwork), glass back/options buttons, glass "Never played · try it" pill, title 52 px, "Artist · N songs · M mins", **lime "Listen"**, glass "Shuffle", glass repeat circle. Track rows: 01…, art, title, duration, ⋯. The current song is in bold. Glass now-playing bar with a progress ring.
+
+### 7.8 Artist
+Artist-colour atmosphere, "Your #1 artist this month" pill, name 54 px, "N songs · N albums · N minutes played" (from local history), lime Listen + glass Shuffle, **Top songs by your plays**, horizontal albums row.
+
+### 7.9 Library
+Title 34 px, glass search button, summary "1,284 songs · 96 albums · 211 artists". Tabs as pills (active = lime): **Songs, Albums, Artists, Favourites, Recent**. Sort pill cycles **Name / Artist / Date added** (also Most played, Duration in a menu). Songs list (art 44, title, artist · album, duration, ⋯ menu: Play next, Add to queue, Add to playlist, Like, Edit tags, Share, Go to album/artist). Albums: 2-column grid. Artists: round art + song count. Mini player + nav. Empty state: "Scan again / Import files". A–Z fast scroller.
+
+### 7.10 Search
+Glass search field (54 px) with a **lime mic button** that opens Voice. Empty query: recent searches as chips, and "Browse your library" tiles **built from the songs' own genre tags** plus a Hi-Res (FLAC/24-bit) tile. Typing: live fuzzy results (songs, albums, artists) with type labels, debounced 150 ms. "Nothing in your library matches…" state.
+
+### 7.11 Playlists
+Lime "+ New" (inline name field + Create). **Smart lists from rules:** Never played, Most played, **Liked** (the Liked tile is lime). Your playlists: 2×2 art mosaic, name, "N songs · M min", glass play, delete. Also rename, reorder, add/remove songs, like a playlist.
+
+### 7.12 Equaliser & Bass
+Glass on/off switch (lime when on). **Bass dial**: 200 px, lime arc 0 → +12 dB, glass centre with "+9 / BASS dB". A slider under it for accessibility. **5 bands** (60, 230, 910, 3.6k, 14k) as vertical tracks with lime fill and white knobs inside a glass panel. Presets as pills (active lime): Normal, Bass Boost, Deep Bass, Pop, Rock, Classical, Jazz, Electronic, Vocal, Custom. Note: "Changes the real audio on Android. On iPhone it needs the iOS sound module." (Remove the note once iOS works.)
+
+### 7.13 Sleep timer
+280 px ring (lime progress) around a glass centre: moon icon, big number (Inter Tight 200, 58 px), "minutes · stops at 14:38". Options grid (active lime): 15, 30, 45, 60, 90 min, **End of song**. A "Fade out over the last 10 seconds" glass row with a switch. Lime "Start timer" / glass "Cancel timer". The countdown also shows in the island pill and Lock Mode.
+
+### 7.14 Voice control
+Status "TAP THE MIC AND SPEAK" / "LISTENING", 104 px mic (glass, or **lime with a glow while listening**) with two pulse rings, the transcript in quotes (Inter Tight 28), a **result chip** (lime = success, salmon outline = "Didn't catch that. Try 'next song'."). "TRY SAYING" chips, the "LAST COMMANDS" list, and a privacy note.
+
+### 7.15 Settings
+Profile glass card (round art, name, minutes this month) → Identity Studio. Groups in glass panels:
+- **Make it yours:** Identity Studio (shows the current name), Design Studio (shows the current skin).
+- **Playback:** Colour from artwork (switch), Notch music pill (switch), Hold to seek step **5s / 10s / 15s** (pills), Equaliser & bass, Sleep timer, Voice control, Lock Mode, Gapless, Crossfade 0–12 s, Resume when headphones connect.
+- **Library & about:** Scan for new music ("3 new songs found"), folders, minimum song length, Backup export/import (JSON), "Version 1.0 · offline, no AI".
+
+### 7.16 Identity Studio
+- A **live header preview** (page image + logo + spaced name) and a glass "Change page image" (pick, crop, dim).
+- **App name** input with the **"13 / 15" counter** (turns salmon at 15), hint text, and the empty-name error.
+- **App icon** choices: Person artwork (default), Black, White, **Cobalt**, **Lime** (selected = 2 px white ring).
+- Greeting name input with a live "Hi, {name}" preview.
+- Honest note: "The new name shows everywhere inside the app. The name under the home-screen icon can only switch between a few built-in names on Android, and can't change on iPhone."
+- Glass Reset + lime Save ("Saved").
+
+### 7.17 Design Studio
+A **live preview phone** (200×250) reflecting the choices. Skins row (Midnight Cobalt, Vinyl Arc, Velvet, Capsule, Ember) with colour dots. Slots: **Now Playing style** (Cinematic / Vinyl Arc / Capsule), **Buttons** (Glass / Solid lime), **Bottom nav** (Glass pill / Icons only), **Background tone** swatches + HEX (#030407, #3A3A38, #3A1F27, #1F2A36, #3A2318, #0B2A6B), plus full colour editing for glow and accent. Glass "Share design code" + lime "Use this design".
+
+### 7.18 Lock Mode (in-app lock screen)
+Blurred art background, lock icon, date, **giant clock (Inter Tight 300, 96 px)**. A **widget tile** (360 px, radius 36) with the artwork full-bleed: logo + title/artist + glass like at the top, a white/lime progress bar with times, and glass prev / white-or-lime play / glass next. Chips: "Sleep in 24 min", "Touch locked". "SWIPE UP TO UNLOCK". All touches except the tile buttons and the swipe are blocked (pocket mode). Optional keep-screen-on. Auto-opens on charge (setting).
+
+### 7.19 Landscape
+Dedicated layout (not stretched). **Left:** blurred art with a cobalt gradient, glass "Playing" pill, title 40 px, artist, **glass progress bar with lime edge**, three 64 px glass controls. **Right:** **clock Inter Tight 200, 112 px**, date, "UP NEXT" with 3 covers + names, sleep status. Respect the side cutout.
+
+### 7.20 Hold-to-seek (exact behaviour)
+- **Hold Next** = fast-forward, **hold Previous** = rewind; a short tap keeps its normal meaning.
+- Hold detected after **350 ms** → **+5 s every 250 ms**; after 2 s → **+10 s every 250 ms**. Step is configurable (5/10/15 s).
+- A floating bubble shows the running total and target ("+25 s → 1:58"). Haptic tick each step. Release = keep playing from the new spot. Clamp to 0 and end − 1 s.
+- Unit-test the timing in `hold_seek_controller.dart`.
+
+---
+
+## 8. DYNAMIC ATMOSPHERE (colour from artwork)
+- On every track change: artwork (embedded → `cover.jpg`/`folder.jpg` → default art) → decode at **64×64 in an isolate** → `QuantizerCelebi` + `Score` → **dominant**, **vibrant** and **dark** colours.
+- **Cache per album** in the database.
+- Apply: Home card frame = vibrant; screen glow = vibrant mixed toward cobalt by intensity; Album/Artist pages = full atmosphere from the art. **Actions stay lime** unless the user changes the accent.
+- Text colour is auto-checked for ≥4.5:1 contrast. Tween colours over **600 ms**, never flashing.
+- Settings: on/off, static colour, intensity 0–100 %, "tint whole app" vs "Now Playing only".
+- The fallback person art is black and white, so its atmosphere = **cobalt**.
+
+---
+
+## 9. DISCOVERY ("You haven't played this yet")
+Rules only:
+- Candidates = tracks with `playCount == 0`, alternating **song** and **album**.
+- New pick every **3 minutes** (`Timer.periodic`; on resume, refresh if > 3 min passed). Avoid the last 10 picks. Show the countdown ("New pick in 2:41").
+- Labels rotate: "You haven't played this yet", "Give this one a chance", "Hidden in your library", "Never played · try this album".
+- Everything played → "Rediscover" (least played in 30 days). Empty library → "Add music". **Never show fake songs.**
+- Tapping the peek card or "Skip" picks another now.
+
+---
+
+## 10. NOTCH PILL + LOCK SCREEN
+
+### 10.1 Island pill (make it impressive)
+Read the cutout (`MediaQuery.displayFeatures` type `cutout`, `viewPadding.top`; detect Dynamic Island iPhones):
+- **Dynamic Island / pill:** a midnight pill extending the island sideways: tiny art left, **live lime equaliser bars** right.
+- **Punch-hole camera:** a thin **lime progress ring around the lens** plus a pill that grows from it.
+- **Classic notch:** "ears": art + title left, time remaining right.
+- **No cutout:** a small floating pill at the top centre.
+- Tap → it springs open into a card (art, title, lime progress, prev / play / next). Long-press → Voice. It shows the sleep countdown. Hidden on Now Playing. Toggle in Settings.
+- Outside the app (later): iOS Live Activity via an ActivityKit extension. The Android media notification comes from `audio_service`.
+
+### 10.2 Lock screen
+1. **System** (`audio_service`): art (with fallback), title, artist, album, seek, prev / play / next, like (custom action), headphone/Bluetooth buttons, pause when headphones unplug, survives hours in the background.
+2. **Lock Mode** (7.18).
+
+---
+
+## 11. GREETING + MOTIVATION
+- "Hi, {name}" (optionally Good morning / afternoon / evening).
+- Under it, one line from `assets/quotes/motivation_en.json`: ship **60+ original lines** (no copyrighted quotes). Examples: "Keep moving. Your story is still being written." · "Discipline is choosing what you want most." · "Small steps still move you forward." · "Stay focused. Your future is listening."
+- New line on each app open (and pull-to-refresh), no repeats within 7 days. The user can add, delete or pin lines. Types itself in over 400 ms.
+
+---
+
+## 12. VOICE CONTROL (no AI)
+- Push-to-talk mic (Voice screen, Search field, island long-press). `speech_to_text` with on-device mode where supported. Settings → Privacy explains that the phone's OS does the recognition.
+- **Rule-based parser** (regex + keywords + number words + Levenshtein fuzzy matching for names):
+
+| Say | Action |
+|---|---|
+| play / resume · pause · stop | transport |
+| next / skip · back / previous | track |
+| volume 50 / "volume fifty percent" · volume up / down · mute / unmute | volume |
+| shuffle on/off · repeat one / all / off | modes |
+| forward 30 seconds · back 10 seconds | seek |
+| play {song} · play artist {x} · play album {x} · play playlist {x} | fuzzy library match |
+| like this · sleep in 20 minutes · bass up / down | extras |
+
+- Feedback: listening animation, transcript, lime result chip, error chip, last 10 commands, help sheet. **Unit-test ≥40 phrases.**
+
+---
+
+## 13. EQUALISER + BASS (must really change the sound)
+- **Android:** `just_audio` `AudioPipeline` with `AndroidEqualizer` (5+ bands) + `AndroidLoudnessEnhancer`. Bass = lift the ~60 Hz and ~230 Hz bands, with a clip guard.
+- **iOS:** a small Swift plugin using `AVAudioEngine` + `AVAudioUnitEQ` (low-shelf ~100 Hz + parametric bands), or an engine with filters. Until then the UI must say it isn't available on iPhone yet. **Never fake it.**
+- Presets saved and re-applied at start.
+- **Acceptance:** on a real Android phone, +10 dB bass is clearly audible.
+
+---
+
+## 14. LANDSCAPE
+Built with `OrientationBuilder` / `LayoutBuilder` as in 7.19: player left, clock + date + next 3 right. Works with Lock Mode as a bedside clock.
+
+---
+
+## 15. PERFORMANCE ("it must be quick")
+| Metric (mid-range Android, release build) | Target |
+|---|---|
+| Cold start → interactive Home | < 1.5 s (library from DB, no rescan) |
+| Tap play → sound | < 200 ms |
+| Scroll 5,000 songs | 60 fps (120 on capable screens) |
+| Search results | < 100 ms after debounce |
+| Library scan | isolate, incremental, progress shown |
+| Palette extraction | isolate, cached per album |
+
+Use `const` widgets, `ListView.builder` + `itemExtent`, `RepaintBoundary` on animated parts, **blur only small areas** (pre-blur large backgrounds into a cached image), precache the next artwork, and Riverpod `select`. Measure with DevTools and report the numbers.
+
+---
+
+## 16. APP NAME AND ICON (honest platform limits)
+- **In-app name:** anything 1–15 characters, live everywhere (splash, headers, notifications where allowed).
+- **Home-screen label:** Android can switch only among names bundled at release (`activity-alias`); iOS can't change it. Say this in Identity Studio.
+- **Launcher icon:** default = person art (adaptive icon: person art foreground, midnight background). Alternates bundled at release: Black, White, Cobalt, Lime. A user photo can be the **in-app** logo/header, not the launcher icon. Generate sizes with `flutter_launcher_icons`.
+
+---
+
+## 17. OTHER REQUIRED FEATURES
+Gapless playback (`setAudioSources`), crossfade 0–12 s (two players + volume ramps), remember the last song + position (save every 5 s and on pause) + all settings, recently played history, tag and cover editing, share (`share_plus`), local backup export/import instead of cloud sync, and format badges (MP3 · FLAC 24-bit…). On iPhone, OGG shows an "unsupported" badge instead of crashing (or add a decoder).
+
+---
+
+## 18. BUILD PHASES (in order, verify each)
+1. **Foundations:** packages, tokens (section 5), glass/lime widgets, SkinConfig + Midnight Cobalt, router + glass nav, fallback artwork, fonts, logo, Splash.
+2. **Library + playback core:** permissions, scan, drift, Library, Search, Album, Artist, `audio_service`, all transport controls, arc seek, hold-to-seek, volume/mute, background + lock-screen controls, resume.
+3. **Signature experience:** atmosphere engine, Home (vinyl-arc tabs, art-filled cards, discovery timer, greeting), Now Playing, Queue drawer + deck, Lyrics, Playlists, Landscape, Island pill, Lock Mode, Welcome.
+4. **Sound + voice:** Equaliser + bass (Android, then iOS plugin), gapless, crossfade, Sleep timer with fade, Voice + parser tests.
+5. **Personalisation:** Design Studio (skins, slots, colours, share code), Identity Studio (≤15 name, header image, icons), Settings, stats, backup, tag editing, share.
+6. **Polish + QA:** motion tuning, haptics, accessibility (TalkBack/VoiceOver, 1.3× text), empty/error/loading states, performance numbers, tests.
+
+---
+
+## 19. TESTING
+- **Unit:** hold-seek timing, voice parser (≥40 phrases), name validator (0, 1, 15, 16 characters), discovery picker, palette contrast, queue ops, shuffle/repeat, sleep timer.
+- **Widget:** Now Playing controls + arc seek, queue deck swipe/reorder/remove, Design Studio live preview, Identity counter.
+- **Integration:** first launch → scan → play → next → lock-screen controls → landscape.
+- **Manual on device:** 30 min background playback, headphone unplug, phone-call interruption, Bluetooth buttons, audible bass.
+- `flutter analyze`, `flutter test`, `flutter build apk --release` must pass with no errors.
+
+---
+
+## 20. REPORT (after each phase and at the end)
+1. What was built (by section number).
+2. What was tested and **how** (emulator / device / unit), with results.
+3. Commands run + a summary of their output.
+4. Performance numbers.
+5. Known limits (iOS bass, launcher label, OGG on iOS…) and what's needed to fix them.
+6. Next steps.
+
+---
+
+## FINAL INSTRUCTION
+**Read this prompt, the design PDF, the reference images and the canvas screens. Inspect my workspace, then build LULAMA in Flutter phase by phase, running and fixing it after every phase. Use Midnight Black #030407, Electric Cobalt #1558C9 and Acid Lime #D4FF24 exactly as described. Make it fast, make every control work, use no AI features, and make it feel like a luxury product made just for me.**

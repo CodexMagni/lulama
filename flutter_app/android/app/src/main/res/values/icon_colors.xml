@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="ic_bg_person">#101010</color>
+  <color name="ic_bg_black">#030407</color>
+  <color name="ic_bg_white">#F5F5F5</color>
+  <color name="ic_bg_cobalt">#1558C9</color>
+  <color name="ic_bg_lime">#D4FF24</color>
+  <color name="lulama_midnight">#030407</color>
+</resources>
