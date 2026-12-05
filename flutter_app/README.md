@@ -36,7 +36,7 @@ You can also transfer the APK to your phone and open it there. To update an exis
 
 ## Release for Google Play
 
-Signing (`android/key.properties`, git-ignored), the app bundle build, and the Play Console steps are in [docs/RELEASE_GUIDE.md](../docs/RELEASE_GUIDE.md). Without `key.properties`, release builds use the debug key, and Gradle prints a warning.
+Signing (`android/key.properties`, git-ignored), the app bundle build, and the Play Console steps are in [docs/RELEASE_GUIDE.md](../docs/RELEASE_GUIDE.md). Without `key.properties`, release builds use the debug key (the guide shows how to check which key signed a build).
 
 ```powershell
 flutter build appbundle --release --obfuscate --split-debug-info=build/symbols

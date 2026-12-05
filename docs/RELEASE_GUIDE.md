@@ -30,7 +30,13 @@ The upload key proves future updates come from you. **If you lose it or its pass
    ```
    This file is git-ignored, so it is never committed. Check with `git status`: it must **not** appear in the list.
 
-Without `key.properties`, release builds are signed with the debug key and Gradle prints a warning. That is fine for testing on your own phone, but **Play rejects debug-signed uploads**.
+Without `key.properties`, release builds are signed with the debug key. Gradle logs a warning, but Flutter hides it unless you add `--verbose`. That is fine for testing on your own phone, but **Play rejects debug-signed uploads**.
+
+**Check which key signed a build** before uploading:
+```powershell
+& "C:\path\to\java\bin\keytool.exe" -printcert -jarfile build\app\outputs\bundle\release\app-release.aab
+```
+If the owner says `CN=Android Debug`, `key.properties` was not found: fix it and build again.
 
 **Your own phone:** the LULAMA on your phone now is signed with the debug key. Android refuses to install an app signed with a different key over it, so the first build signed with your upload key needs an uninstall first, **and uninstalling deletes LULAMA's data** (likes, playlists, play counts, settings). Export Settings → Backup first, uninstall, install the new build, then restore the backup. Your music files are not touched.
 
