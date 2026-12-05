@@ -17,7 +17,7 @@ class LulamaLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
         size: Size(height * 1.42, height),
-        painter: _LogoPainter(color, accent ?? LulamaTokens.teal),
+        painter: _LogoPainter(color, accent ?? LulamaTokens.mint),
       );
 }
 
@@ -36,7 +36,7 @@ class AnimatedLulamaLogo extends StatelessWidget {
         animation: Listenable.merge([grow, ?dance]),
         builder: (_, _) => CustomPaint(
           size: Size(height * 1.42, height),
-          painter: _LogoPainter(color, accent ?? LulamaTokens.teal, scales: [
+          painter: _LogoPainter(color, accent ?? LulamaTokens.mint, scales: [
             for (var i = 0; i < 6; i++) _barScale(i),
           ]),
         ),

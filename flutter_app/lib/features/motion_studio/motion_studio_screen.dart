@@ -40,6 +40,7 @@ class MotionStudioScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: const Alignment(0.6, -1),
         useArtwork: false,
         fadeStop: 0.4,
         child: SafeArea(

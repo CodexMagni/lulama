@@ -22,7 +22,7 @@ class ArtPalette {
 
   static const fallback = ArtPalette(
     dominant: Color(0xFF2A2C31),
-    vibrant: LulamaTokens.deepTeal,
+    vibrant: LulamaTokens.plum,
     dark: Color(0xFF0A1530),
     chromatic: false,
   );
@@ -70,7 +70,7 @@ Future<List<int>> quantizeRgba(Uint8List rgba) async {
   const sentinel = 0xFF123456;
   final scored = Score.score(counts, desired: 4, fallbackColorARGB: sentinel);
   final chromatic = scored.first != sentinel;
-  final vibrantSeed = chromatic ? scored.first : LulamaTokens.deepTeal.toARGB32();
+  final vibrantSeed = chromatic ? scored.first : LulamaTokens.plum.toARGB32();
 
   // Keep the glow rich but not neon, and readable behind white text.
   final v = Hct.fromInt(vibrantSeed);

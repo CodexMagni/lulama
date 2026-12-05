@@ -9,6 +9,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../core/logic/crossfade.dart';
 import '../core/logic/queue_ops.dart' as qops;
+import '../core/logic/volume.dart';
 import '../data/models/track.dart';
 import '../data/sources/art_cache.dart';
 
@@ -16,15 +17,21 @@ import '../data/sources/art_cache.dart';
 /// exposed to Android/iOS media controls through audio_service (10.2).
 class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   LulamaAudioHandler(this._art)
-      : equalizer = Platform.isAndroid ? AndroidEqualizer() : null {
+      : equalizer = Platform.isAndroid ? AndroidEqualizer() : null,
+        loudness = Platform.isAndroid ? AndroidLoudnessEnhancer() : null {
+    // The enhancer comes after the EQ: it adds back the level the EQ was
+    // pre-cut by, through a limiter, so boosts don't clip or lose volume.
     player = AudioPlayer(
-      audioPipeline: AudioPipeline(androidAudioEffects: [?equalizer]),
+      audioPipeline: AudioPipeline(androidAudioEffects: [?equalizer, ?loudness]),
     );
     _wire();
   }
 
   final ArtCache _art;
   final AndroidEqualizer? equalizer;
+
+  /// Make-up gain + limiter after the equaliser (Android only).
+  final AndroidLoudnessEnhancer? loudness;
   late final AudioPlayer player;
 
   /// Called by the UI layer for the custom "like" control.
@@ -44,21 +51,19 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get shuffleOn => _shuffle.value;
   Track? get current => index >= 0 && index < tracks.length ? tracks[index] : null;
 
-  // Volume is the product of: user volume × mute × EQ headroom × sleep fade.
+  // Volume = user volume × mute × sleep fade (× crossfade, per player).
+  // The equaliser never changes it (see playerVolume()).
   double _userVolume = 1;
   bool _muted = false;
-  double _headroom = 1;
   double _fade = 1;
   double get userVolume => _userVolume;
   bool get muted => _muted;
   final _volume = BehaviorSubject<(double, bool)>.seeded((1, false));
   Stream<(double, bool)> get volumeStream => _volume.stream;
 
-  double get _baseVolume => _muted ? 0 : (_userVolume * _headroom * _fade).clamp(0.0, 1.0);
-
   void _applyVolume() {
-    player.setVolume((_baseVolume * _xfIn).clamp(0.0, 1.0));
-    _tail?.setVolume((_baseVolume * _xfOut).clamp(0.0, 1.0));
+    player.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfIn));
+    _tail?.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfOut));
     _volume.add((_userVolume, _muted));
   }
 
@@ -75,6 +80,7 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   int crossfadeSeconds = 0;
   AudioPlayer? _tail;
   AndroidEqualizer? _tailEq;
+  AndroidLoudnessEnhancer? _tailLoudness;
   Timer? _xfTimer;
   double _xfIn = 1;
   double _xfOut = 0;
@@ -85,7 +91,8 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   AudioPlayer _makeTail() {
     _tailEq = Platform.isAndroid ? AndroidEqualizer() : null;
-    return AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [?_tailEq]));
+    _tailLoudness = Platform.isAndroid ? AndroidLoudnessEnhancer() : null;
+    return AudioPlayer(audioPipeline: AudioPipeline(androidAudioEffects: [?_tailEq, ?_tailLoudness]));
   }
 
   void _checkCrossfade(Duration pos) {
@@ -157,16 +164,26 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_xfBusy) unawaited(_endCrossfade());
   }
 
+  /// The fading-out song must sound like it did a moment ago: same EQ
+  /// bands AND same loudness make-up, or its level would jump at the
+  /// start of the fade.
   Future<void> _copyEqToTail() async {
-    final src = equalizer;
-    final dst = _tailEq;
-    if (src == null || dst == null) return;
     try {
-      await dst.setEnabled(src.enabled);
-      final a = await src.parameters;
-      final b = await dst.parameters;
-      for (var i = 0; i < math.min(a.bands.length, b.bands.length); i++) {
-        await b.bands[i].setGain(a.bands[i].gain);
+      final src = equalizer;
+      final dst = _tailEq;
+      if (src != null && dst != null) {
+        await dst.setEnabled(src.enabled);
+        final a = await src.parameters;
+        final b = await dst.parameters;
+        for (var i = 0; i < math.min(a.bands.length, b.bands.length); i++) {
+          await b.bands[i].setGain(a.bands[i].gain);
+        }
+      }
+      final ls = loudness;
+      final ld = _tailLoudness;
+      if (ls != null && ld != null) {
+        await ld.setTargetGain(ls.targetGain);
+        await ld.setEnabled(ls.enabled);
       }
     } catch (_) {
       // EQ is a nicety during a fade; never block the transition on it.
@@ -181,12 +198,6 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void setMuted(bool m) {
     _muted = m;
-    _applyVolume();
-  }
-
-  /// Clip guard for bass boost: lowers the pre-gain as the EQ lifts bands.
-  void setHeadroom(double factor) {
-    _headroom = factor.clamp(0.2, 1.0);
     _applyVolume();
   }
 

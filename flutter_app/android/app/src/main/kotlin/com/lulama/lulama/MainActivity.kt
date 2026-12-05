@@ -15,6 +15,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.MediaStore
 import android.util.Size
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -43,6 +44,7 @@ class MainActivity : AudioServiceActivity() {
 
     private val main = Handler(Looper.getMainLooper())
     private var powerReceiver: BroadcastReceiver? = null
+    private var powerStateReceiver: BroadcastReceiver? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -98,6 +100,41 @@ class MainActivity : AudioServiceActivity() {
         WidgetStore.channel = widgets
         intent?.getStringExtra("widgetAction")?.let { WidgetStore.pendingAction = it }
         io.execute { WidgetStore.refreshAll(applicationContext) }
+        // Battery Saver on/off, battery level and charging, for "Reduce
+        // effects" and low-battery playback. Sent on listen and on change.
+        EventChannel(messenger, "lulama/powerstate").setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                fun send(battery: Intent?) {
+                    val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+                    val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                    val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+                    val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+                    events.success(
+                        mapOf(
+                            "saver" to pm.isPowerSaveMode,
+                            "level" to if (level >= 0 && scale > 0) level * 100 / scale else -1,
+                            "charging" to (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL),
+                        )
+                    )
+                }
+                val r = object : BroadcastReceiver() {
+                    override fun onReceive(c: Context, i: Intent) {
+                        send(if (i.action == Intent.ACTION_BATTERY_CHANGED) i else registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+                    }
+                }
+                powerStateReceiver = r
+                val f = IntentFilter().apply {
+                    addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
+                    addAction(Intent.ACTION_BATTERY_CHANGED)
+                }
+                send(registerReceiver(r, f))
+            }
+
+            override fun onCancel(arguments: Any?) {
+                powerStateReceiver?.let { unregisterReceiver(it) }
+                powerStateReceiver = null
+            }
+        })
         EventChannel(messenger, "lulama/power").setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
                 powerReceiver = object : BroadcastReceiver() {
@@ -161,6 +198,8 @@ class MainActivity : AudioServiceActivity() {
     override fun onDestroy() {
         powerReceiver?.let { runCatching { unregisterReceiver(it) } }
         powerReceiver = null
+        powerStateReceiver?.let { runCatching { unregisterReceiver(it) } }
+        powerStateReceiver = null
         super.onDestroy()
     }
 
@@ -179,6 +218,7 @@ class MainActivity : AudioServiceActivity() {
             MediaStore.Audio.Media.TRACK,
             MediaStore.Audio.Media.YEAR,
             MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.DATE_MODIFIED,
             MediaStore.Audio.Media.MIME_TYPE,
             MediaStore.Audio.Media.SIZE,
             MediaStore.Audio.Media.DATA,
@@ -196,6 +236,7 @@ class MainActivity : AudioServiceActivity() {
             val iTrack = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val iYear = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val iAdded = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val iModified = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val iMime = c.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
             val iSize = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val iData = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
@@ -215,6 +256,7 @@ class MainActivity : AudioServiceActivity() {
                         "track" to c.getInt(iTrack),
                         "year" to c.getInt(iYear),
                         "dateAdded" to c.getLong(iAdded),
+                        "dateModified" to c.getLong(iModified),
                         "mime" to c.getString(iMime),
                         "size" to c.getLong(iSize),
                         "genre" to if (iGenre >= 0) c.getString(iGenre) else null,

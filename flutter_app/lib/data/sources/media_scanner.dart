@@ -9,6 +9,7 @@ import '../models/track.dart';
 class MediaScanner {
   static const _ch = MethodChannel('lulama/media');
   static const _power = EventChannel('lulama/power');
+  static const _powerState = EventChannel('lulama/powerstate');
 
   Future<List<Track>> scan({required int minDurationMs}) async {
     final rows = await _ch.invokeListMethod<Map<dynamic, dynamic>>('scan', {'minDurationMs': minDurationMs});
@@ -57,6 +58,20 @@ class MediaScanner {
     } catch (_) {}
   }
 
+  /// Android only: Battery Saver, battery level and charging, now and on
+  /// every change (repeats removed).
+  Stream<PowerState> powerState() {
+    if (!Platform.isAndroid) return const Stream.empty();
+    return _powerState.receiveBroadcastStream().map((e) {
+      final m = e as Map;
+      return PowerState(
+        saver: m['saver'] == true,
+        level: (m['level'] as num?)?.toInt() ?? -1,
+        charging: m['charging'] == true,
+      );
+    }).distinct();
+  }
+
   /// Android only: emits true when power is connected, false when removed.
   Stream<bool> powerEvents() =>
       Platform.isAndroid ? _power.receiveBroadcastStream().map((e) => e == true) : const Stream.empty();
@@ -66,4 +81,23 @@ class MediaScanner {
     if (!Platform.isAndroid) return false;
     return await _ch.invokeMethod<bool>('setIcon', {'name': name}) ?? false;
   }
+}
+
+/// The phone's power situation.
+class PowerState {
+  const PowerState({this.saver = false, this.level = -1, this.charging = false});
+
+  /// Battery Saver is on.
+  final bool saver;
+
+  /// Battery percentage, or -1 when unknown.
+  final int level;
+  final bool charging;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PowerState && other.saver == saver && other.level == level && other.charging == charging;
+
+  @override
+  int get hashCode => Object.hash(saver, level, charging);
 }

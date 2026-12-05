@@ -43,7 +43,7 @@ class QueueScreen extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [(c ?? LulamaTokens.deepTeal).withValues(alpha: 0.55), tone.withValues(alpha: 0.9)],
+                    colors: [(c ?? LulamaTokens.plum).withValues(alpha: 0.55), tone.withValues(alpha: 0.9)],
                   ),
                 ),
               ),

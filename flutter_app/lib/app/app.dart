@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../audio/effects/sound_controller.dart';
 import '../audio/player_controller.dart';
 import '../core/theme/tokens.dart';
+import '../core/widgets/reduce_effects.dart';
 import '../core/widgets/ui_scale.dart';
 import '../data/repositories/library_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -108,7 +109,13 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
     });
 
     // Home-screen widgets: keep them current and run their button taps.
-    _widgets = WidgetSync(ref)..start();
+    // Started after the first frame (plus a moment), so updating the
+    // home-screen widgets never competes with drawing the app at launch.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(seconds: 2), () {
+        if (mounted) _widgets = WidgetSync(ref)..start();
+      });
+    });
     WidgetBridge.listen((a) => runWidgetAction(ref, a));
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final a = await WidgetBridge.takePendingAction();
@@ -182,6 +189,8 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
     final name = ref.watch(appNameProvider);
     _life; // created on first build
     Motion.prefs = ref.watch(motionPrefsProvider);
+    final reduceEffects = ref.watch(reduceEffectsProvider);
+    Motion.reduceEffects = reduceEffects;
     final theme = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -222,7 +231,7 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
             // Whole-app size (Settings → Display size).
             child: UiScale(
               scale: ref.watch(settingsProvider.select((s) => s.displayScale)),
-              child: child ?? const SizedBox(),
+              child: ReduceEffects(reduced: reduceEffects, child: child ?? const SizedBox()),
             ),
           ),
           );

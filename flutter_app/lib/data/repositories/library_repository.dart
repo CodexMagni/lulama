@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -7,14 +8,26 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/widgets/reduce_effects.dart';
 import '../db/database.dart';
 import '../models/track.dart';
 import '../sources/art_cache.dart';
 import '../sources/media_scanner.dart';
+import 'scan_diff.dart';
 import 'settings_repository.dart';
 
 final dbProvider = Provider<LulamaDb>((_) => throw UnimplementedError('overridden in bootstrap'));
 final scannerProvider = Provider<MediaScanner>((_) => MediaScanner());
+
+/// Battery Saver, battery level and charging (Android), live.
+final powerStateProvider = StreamProvider<PowerState>((ref) => ref.watch(scannerProvider).powerState());
+
+/// Effects off: by hand, or with Battery Saver when that option is on.
+final reduceEffectsProvider = Provider<bool>((ref) {
+  final (setting, withSaver) = ref.watch(settingsProvider.select((s) => (s.reduceEffects, s.reduceEffectsWithSaver)));
+  final saverOn = ref.watch(powerStateProvider.select((p) => p.value?.saver ?? false));
+  return ReduceEffects.decide(setting: setting, withSaver: withSaver, saverOn: saverOn);
+});
 final artCacheProvider = Provider<ArtCache>((_) => throw UnimplementedError('overridden in bootstrap'));
 
 enum SortMode { name, artist, dateAdded, mostPlayed, shortest, longest }
@@ -136,6 +149,17 @@ class LibraryState {
     );
   }
 
+  /// Below this many songs, grouping is quicker than starting a worker.
+  static const isolateThreshold = 500;
+
+  /// [from], off the UI thread for real libraries: grouping and sorting
+  /// thousands of songs runs in a short-lived isolate, so scrolling and
+  /// animations never stall while the library rebuilds.
+  static Future<LibraryState> build(List<Track> raw, {bool scanning = false, int? lastNewCount}) {
+    if (raw.length < isolateThreshold) return Future.value(from(raw, scanning: scanning, lastNewCount: lastNewCount));
+    return Isolate.run(() => from(raw, scanning: scanning, lastNewCount: lastNewCount), debugName: 'library-build');
+  }
+
   /// Replaces songs whose sort keys (title, artist, album, track no.) are
   /// unchanged — likes and play counts. Keeps every order as is, rebuilds
   /// only the affected album and artist, and skips the full re-sort.
@@ -217,9 +241,28 @@ class LibraryNotifier extends Notifier<LibraryState> {
     return const LibraryState();
   }
 
-  Future<void> load() async {
-    final tracks = await _db.allTracks();
-    state = LibraryState.from(tracks, scanning: state.scanning, lastNewCount: state.lastNewCount);
+  /// Counts library rebuilds so a slower, older one never overwrites a
+  /// newer result.
+  int _generation = 0;
+
+  /// Rebuilds groups and sorting from [tracks] off the UI thread, keeping
+  /// the scanning flag and new-song count unless given.
+  Future<void> _rebuild(List<Track> tracks, {int? lastNewCount}) async {
+    final gen = ++_generation;
+    final next = await LibraryState.build(tracks, scanning: state.scanning, lastNewCount: lastNewCount ?? state.lastNewCount);
+    if (gen == _generation) state = next.copyWith(scanning: state.scanning);
+  }
+
+  Future<void> load() async => _rebuild(await _db.allTracks());
+
+  /// Swaps out a few songs without reloading the whole library: drops
+  /// [removed] ids, then reads just the [fresh] ids back (with their likes,
+  /// plays and tag edits) and regroups off the UI thread.
+  Future<void> _replace({Set<int> removed = const {}, List<int> fresh = const [], int? lastNewCount}) async {
+    final drop = {...removed, ...fresh};
+    final kept = [for (final t in state.tracks) if (!drop.contains(t.id)) t];
+    final added = await _db.tracksByIds(fresh);
+    await _rebuild([...kept, ...added], lastNewCount: lastNewCount);
   }
 
   static Future<ScanPermission> requestPermission() async {
@@ -252,11 +295,21 @@ class LibraryNotifier extends Notifier<LibraryState> {
     try {
       final settings = ref.read(settingsProvider);
       final found = await ref.read(scannerProvider).scan(minDurationMs: settings.minSongSeconds * 1000);
-      final newCount = await _db.replaceScanned(found);
-      await ref.read(artCacheProvider).clearMarkers();
+      // Only what changed is written and re-read; an unchanged phone means
+      // no database writes and no library rebuild at all.
+      final diff = diffScan(stored: await _db.storedScan(), found: found);
       ref.read(settingsProvider.notifier).update((s) => s.copyWith(lastScanAtMs: DateTime.now().millisecondsSinceEpoch));
-      final all = await _db.allTracks();
-      state = LibraryState.from(all, lastNewCount: newCount);
+      if (diff.isEmpty) {
+        state = state.copyWith(lastNewCount: 0);
+        return found.length;
+      }
+      await _db.applyScan(upserts: [...diff.added, ...diff.changed], removedIds: diff.removedIds);
+      await ref.read(artCacheProvider).forgetAlbums(diff.touchedAlbums);
+      await _replace(
+        removed: {...diff.removedIds, for (final t in diff.changed) t.id},
+        fresh: [for (final t in [...diff.added, ...diff.changed]) t.id],
+        lastNewCount: diff.added.length,
+      );
       return found.length;
     } finally {
       if (state.scanning) state = state.copyWith(scanning: false);
@@ -270,7 +323,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory(p.join(docs.path, 'music'));
     await dir.create(recursive: true);
-    var count = 0;
+    final imported = <Track>[];
     for (final f in res) {
       final src = f.path;
       if (src == null) continue;
@@ -282,7 +335,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
       final album = (tags['album'] as String?)?.trim();
       final albumName = (album == null || album.isEmpty) ? 'Imported' : album;
       final artistName = (artist == null || artist.isEmpty) ? 'Unknown artist' : artist;
-      await _db.insertImported(Track(
+      imported.add(Track(
         id: -((dest.hashCode & 0x3fffffff) + 1),
         uri: Uri.file(dest).toString(),
         path: dest,
@@ -295,10 +348,10 @@ class LibraryNotifier extends Notifier<LibraryState> {
         mime: p.extension(dest).replaceFirst('.', 'audio/'),
         sizeBytes: await File(dest).length(),
       ));
-      count++;
     }
-    await load();
-    return count;
+    await _db.insertImportedAll(imported);
+    await _replace(fresh: [for (final t in imported) t.id]);
+    return imported.length;
   }
 
   void _patch(int id, Track Function(Track) f) {
@@ -322,7 +375,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   Future<void> editTags(int id, {required String title, required String artist, required String album}) async {
     await _db.saveTagEdit(id, title: title, artist: artist, album: album);
-    await load();
+    await _replace(fresh: [id]);
   }
 }
 

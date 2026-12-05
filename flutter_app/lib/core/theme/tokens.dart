@@ -19,7 +19,17 @@ abstract final class LulamaTokens {
   static const Color surface = Color(0xFF1C1C1C);
   static const Color salmon = Color(0xFFFF8A7A);
 
-  // ── LULAMA Teal (the default identity): charcoal, teal, white ──
+  // ── LULAMA Orchid (the default identity): the VIO cup ──
+  /// Near-black with a plum cast: the page.
+  static const Color orchidInk = Color(0xFF171317);
+
+  /// Plum: glows and gradients.
+  static const Color plum = Color(0xFF64165D);
+
+  /// Mint (the cup's lid): buttons and highlights.
+  static const Color mint = Color(0xFFA7E8D7);
+
+  // ── LULAMA Teal: charcoal, teal, white ──
   static const Color charcoal = Color(0xFF313838);
   static const Color teal = Color(0xFF1CBECB);
 
@@ -41,7 +51,7 @@ abstract final class LulamaTokens {
   static const Color deepCobalt = Color(0xFF023661);
 
   /// Plum-grey: raised surfaces, chips, light panels on ink.
-  static const Color plum = Color(0xFF3F3A42);
+  static const Color plumGrey = Color(0xFF3F3A42);
 
   /// Slate: quiet text and icons on light surfaces, dividers.
   static const Color slate = Color(0xFF76828E);

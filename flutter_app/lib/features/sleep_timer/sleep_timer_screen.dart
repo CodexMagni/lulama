@@ -67,6 +67,7 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
     return Scaffold(
       backgroundColor: s.skin.tone,
       body: AtmosphereBackground(
+        light: const Alignment(0, -0.45),
         useArtwork: false,
         fadeStop: 0.7,
         child: SafeArea(

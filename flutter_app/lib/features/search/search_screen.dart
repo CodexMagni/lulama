@@ -9,46 +9,25 @@ import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
-import '../../core/utils/fuzzy_match.dart';
+import '../../core/search/search_engine.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/editorial.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
-import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../common/track_tile.dart';
 import '../shell/app_shell.dart';
 
-class SearchResults {
-  const SearchResults(this.songs, this.albums, this.artists);
-  final List<Track> songs;
-  final List<Album> albums;
-  final List<Artist> artists;
-  bool get isEmpty => songs.isEmpty && albums.isEmpty && artists.isEmpty;
-}
-
-/// Live search, no edit distance on the hot path (< 100 ms for 5,000 songs).
-SearchResults searchLibrary(LibraryState lib, String raw) {
-  final q = normalise(raw);
-  if (q.isEmpty) return const SearchResults([], [], []);
-  List<V> rank<V>(Iterable<V> items, String Function(V) key, int limit) {
-    final scored = <(V, double)>[];
-    for (final it in items) {
-      final s = quickScore(q, key(it));
-      if (s > 0) scored.add((it, s));
-    }
-    scored.sort((a, b) => b.$2.compareTo(a.$2));
-    return scored.take(limit).map((e) => e.$1).toList();
-  }
-
-  return SearchResults(
-    rank(lib.tracks, (t) => '${t.title} ${t.artist}', 60),
-    rank(lib.albums, (a) => a.title, 12),
-    rank(lib.artists, (a) => a.name, 12),
-  );
-}
+/// The search index, rebuilt only when the library or playlists change,
+/// never on a keystroke.
+final searchIndexProvider = Provider<SearchIndex>((ref) {
+  final lib = ref.watch(libraryProvider);
+  final playlists = ref.watch(playlistsProvider);
+  return SearchIndex.build(tracks: lib.tracks, artists: lib.artists, albums: lib.albums, playlists: playlists);
+});
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -56,10 +35,81 @@ class SearchScreen extends ConsumerStatefulWidget {
   ConsumerState<SearchScreen> createState() => _SearchScreenState();
 }
 
+/// Result type chips under the search bar.
+enum SearchFilter {
+  all('All', null),
+  songs('Songs', 'songs'),
+  artists('Artists', 'artists'),
+  albums('Albums', 'albums'),
+  playlists('Playlists', 'playlists'),
+  genres('Genres', 'genres');
+
+  const SearchFilter(this.label, this.section);
+  final String label;
+
+  /// The results section this chip shows (null = everything).
+  final String? section;
+}
+
 class _SearchScreenState extends ConsumerState<SearchScreen> {
+  SearchFilter _filter = SearchFilter.all;
   final _c = TextEditingController();
   Timer? _debounce;
   String _query = '';
+
+  // Last search, so rebuilds (playback, likes) don't search again.
+  SearchIndex? _lastIndex;
+  String? _lastQuery;
+  SearchResults _last = SearchResults.empty;
+
+  SearchFilter? _lastFilter;
+
+  SearchResults _search(SearchIndex index, String query) {
+    if (!identical(index, _lastIndex) || query != _lastQuery || _filter != _lastFilter) {
+      _lastIndex = index;
+      _lastQuery = query;
+      _lastFilter = _filter;
+      // A single type shows more of that type.
+      final one = _filter != SearchFilter.all;
+      _last = index.search(query, songs: one ? 200 : 60, others: one ? 60 : 12);
+    }
+    return _last;
+  }
+
+  /// All / Songs / Artists … chips; types with no results are hidden.
+  Widget _filters(SearchResults r) {
+    final counts = {
+      'songs': r.songs.length,
+      'artists': r.artists.length,
+      'albums': r.albums.length,
+      'playlists': r.playlists.length,
+      'genres': r.genres.length,
+    };
+    final shown = [
+      for (final f in SearchFilter.values)
+        if (f.section == null || (counts[f.section] ?? 0) > 0 || f == _filter) f,
+    ];
+    return SizedBox(
+      height: 52,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(22, 6, 22, 6),
+        children: [
+          for (final f in shown)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: GlassPill(
+                label: f.label,
+                height: 38,
+                fontSize: 14,
+                selected: f == _filter,
+                onTap: () => setState(() => _filter = f),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -92,10 +142,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final lib = ref.watch(libraryProvider);
     final settings = ref.watch(settingsProvider);
     final hasMini = ref.watch(currentTrackProvider.select((t) => t != null));
-    final results = searchLibrary(lib, _query);
+    final results = _search(ref.watch(searchIndexProvider), _query);
     final skin = settings.skin;
 
     return AtmosphereBackground(
+      light: Alignment.topRight,
       useArtwork: false,
       fadeStop: 0.35,
       child: CustomScrollView(
@@ -109,7 +160,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(children: [
                   GlassButton(icon: LI.back, label: 'Back to home', size: 44, onTap: () => context.go('/')),
                   const SizedBox(width: 14),
-                  Semantics(header: true, child: Text('Search', style: T.display(46, weight: FontWeight.w700))),
+                  const Flexible(child: DuoTitle('Search', 'your music', size: 40, oneLine: true)),
                 ]),
               ),
             ),
@@ -119,7 +170,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
               child: GlassField(
                 controller: _c,
-                hint: 'Songs, artists, albums',
+                hint: 'Songs, artists, albums, playlists',
                 onChanged: _onChanged,
                 onSubmitted: _remember,
                 textInputAction: TextInputAction.search,
@@ -137,7 +188,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
           ),
-          if (_query.trim().isEmpty) ..._browse(lib, settings) else ..._results(results),
+          if (_query.trim().isEmpty)
+            ..._browse(lib, settings)
+          else ...[
+            if (!results.isEmpty || _filter != SearchFilter.all) SliverToBoxAdapter(child: _filters(results)),
+            ..._results(results),
+          ],
           SliverToBoxAdapter(child: SizedBox(height: shellBottomInset(context, hasMini: hasMini))),
         ],
       ),
@@ -152,18 +208,36 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     final top = genres.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final lossless = lib.tracks.where((t) => t.isLossless).length;
-    const tones = [Color(0xFFB8592E), Color(0xFF1F5E63), Color(0xFF6A4C9C), Color(0xFF2A5D3A), Color(0xFF8B2E4A)];
+    // Tile colours come from the skin's two lights (and mixes of them), so the
+    // grid matches whichever look is chosen instead of fixed colours.
+    final skin = ref.watch(skinProvider);
+    final tones = [
+      skin.glow2,
+      skin.glow,
+      Color.lerp(skin.glow, skin.glow2, 0.5)!,
+      Color.lerp(skin.glow2, skin.tone, 0.25)!,
+      Color.lerp(skin.glow, skin.tone, 0.2)!,
+    ];
+    final liked = lib.tracks.where((t) => t.liked).length;
     final tiles = <Widget>[
+      _BrowseTile(
+        label: 'Liked songs',
+        caption: liked == 0 ? 'Tap ♥ on a song' : '${fmtCount(liked)} songs',
+        color: tones[0],
+        onTap: () => context.push('/collection/liked'),
+      ),
+      _BrowseTile(label: 'Recently added', caption: 'Newest first', color: tones[1], onTap: () => context.push('/collection/added')),
       for (var i = 0; i < top.length && i < 4; i++)
         _BrowseTile(
           label: top[i].key,
           caption: '${fmtCount(top[i].value)} songs',
-          color: tones[i % tones.length],
+          color: tones[(i + 2) % tones.length],
           onTap: () => context.push('/collection/genre?name=${Uri.encodeComponent(top[i].key)}'),
         ),
-      _BrowseTile(label: 'Albums', caption: '${fmtCount(lib.albums.length)} albums', color: const Color(0xFF5B4790), onTap: () => context.go('/library')),
+      _BrowseTile(label: 'Albums', caption: '${fmtCount(lib.albums.length)} albums', color: tones[3], onTap: () => context.go('/library?tab=albums')),
+      _BrowseTile(label: 'Artists', caption: '${fmtCount(lib.artists.length)} artists', color: tones[4], onTap: () => context.go('/library?tab=artists')),
       if (lossless > 0)
-        _BrowseTile(label: 'Hi-Res', caption: 'FLAC · WAV · lossless', color: ref.watch(skinProvider).surface, onTap: () => context.push('/collection/hires')),
+        _BrowseTile(label: 'Hi-Res', caption: 'FLAC · WAV · lossless', color: skin.surface, onTap: () => context.push('/collection/hires')),
     ];
     return [
       if (settings.recentSearches.isNotEmpty) ...[
@@ -206,54 +280,102 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 
   List<Widget> _results(SearchResults r) {
+    final hints = _hints(r);
     if (r.isEmpty) {
       return [
+        ...hints,
         SliverToBoxAdapter(
-          child: EmptyState(icon: LI.search, title: 'No matches', message: 'Nothing in your library matches "$_query".'),
+          child: EmptyState(
+            icon: LI.search,
+            title: 'No matches',
+            message: 'Nothing in your library is close to "$_query". Try fewer words, or part of a name.',
+          ),
         ),
       ];
     }
     final player = ref.read(playerProvider);
-    return [
-      if (r.artists.isNotEmpty) ...[
+    void open(String route) {
+      _remember(_query);
+      context.push(route);
+    }
+
+    Widget row({required Widget leading, required String title, required String subtitle, required VoidCallback onTap}) => ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+          leading: leading,
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17)),
+          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: LulamaTokens.text2)),
+          onTap: onTap,
+        );
+
+    Widget badge(IconData icon) => Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(color: ref.read(skinProvider).surface, borderRadius: BorderRadius.circular(12)),
+          child: Icon(icon, color: ref.read(skinProvider).accent, size: 22),
+        );
+
+    final sections = <String, List<Widget>>{
+      'artists': [
         const SliverToBoxAdapter(child: SectionLabel('Artists')),
         SliverList.builder(
           itemCount: r.artists.length,
           itemBuilder: (_, i) {
             final a = r.artists[i];
-            return ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+            return row(
               leading: Artwork(track: a.cover, size: 48, circle: true),
-              title: Text(a.name, style: T.body(17)),
-              subtitle: Text('Artist · ${a.tracks.length} songs', style: T.body(13, color: LulamaTokens.text2)),
-              onTap: () {
-                _remember(_query);
-                context.push('/artist/${Uri.encodeComponent(a.name)}');
-              },
+              title: a.name,
+              subtitle: 'Artist · ${a.tracks.length} songs',
+              onTap: () => open('/artist/${Uri.encodeComponent(a.name)}'),
             );
           },
         ),
       ],
-      if (r.albums.isNotEmpty) ...[
+      'albums': [
         const SliverToBoxAdapter(child: SectionLabel('Albums')),
         SliverList.builder(
           itemCount: r.albums.length,
           itemBuilder: (_, i) {
             final a = r.albums[i];
-            return ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+            return row(
               leading: Artwork(track: a.cover, size: 48, radius: 12),
-              title: Text(a.title, style: T.body(17)),
-              subtitle: Text('Album · ${a.artist}', style: T.body(13, color: LulamaTokens.text2)),
-              onTap: () {
-                _remember(_query);
-                context.push('/album/${a.id}');
-              },
+              title: a.title,
+              subtitle: 'Album · ${a.artist}',
+              onTap: () => open('/album/${a.id}'),
             );
           },
         ),
       ],
-      if (r.songs.isNotEmpty) ...[
+      'playlists': [
+        const SliverToBoxAdapter(child: SectionLabel('Playlists')),
+        SliverList.builder(
+          itemCount: r.playlists.length,
+          itemBuilder: (_, i) {
+            final p = r.playlists[i];
+            return row(
+              leading: badge(LI.playlists),
+              title: p.name,
+              subtitle: 'Playlist · ${p.trackIds.length} songs',
+              onTap: () => open('/playlist/${p.id}'),
+            );
+          },
+        ),
+      ],
+      'genres': [
+        const SliverToBoxAdapter(child: SectionLabel('Genres')),
+        SliverList.builder(
+          itemCount: r.genres.length,
+          itemBuilder: (_, i) {
+            final g = r.genres[i];
+            return row(
+              leading: badge(LI.music),
+              title: g.name,
+              subtitle: 'Genre · ${g.count} songs',
+              onTap: () => open('/collection/genre?name=${Uri.encodeComponent(g.name)}'),
+            );
+          },
+        ),
+      ],
+      'songs': [
         const SliverToBoxAdapter(child: SectionLabel('Songs')),
         SliverFixedExtentList(
           itemExtent: trackRowExtent,
@@ -271,6 +393,46 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
       ],
+    };
+    return [
+      ...hints,
+      if (r.closest) const SliverToBoxAdapter(child: SectionLabel('Closest matches')),
+      for (final name in r.order)
+        if (_filter.section == null || _filter.section == name) ...?sections[name],
+    ];
+  }
+
+  /// "Did you mean …?" and similar names, when the search looks misspelt.
+  List<Widget> _hints(SearchResults r) {
+    if (r.didYouMean == null && r.alternatives.isEmpty) return const [];
+    final accent = ref.read(skinProvider).accent;
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (r.didYouMean != null)
+              Pressable(
+                onTap: () => _setQuery(r.didYouMean!),
+                semanticLabel: 'Did you mean ${r.didYouMean}? Search for it',
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: 'Did you mean ', style: T.body(15, color: LulamaTokens.text2)),
+                    TextSpan(text: r.didYouMean, style: T.body(15, weight: FontWeight.w600, color: accent)),
+                    TextSpan(text: '?', style: T.body(15, color: LulamaTokens.text2)),
+                  ])),
+                ),
+              ),
+            if (r.alternatives.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final a in r.alternatives) GlassPill(label: a, height: 36, fontSize: 13.5, onTap: () => _setQuery(a)),
+              ]),
+            ],
+          ]),
+        ),
+      ),
     ];
   }
 }

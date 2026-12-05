@@ -8,6 +8,7 @@ import '../skins/skin_config.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import 'pressable.dart';
+import 'reduce_effects.dart';
 
 /// Frosted glass surface. Blur is only used on small areas (performance);
 /// pass `blur: false` for large panels.
@@ -55,7 +56,8 @@ class Glass extends StatelessWidget {
       decoration: decoration,
       child: padding == null ? child : Padding(padding: padding!, child: child),
     );
-    if (blur) {
+    // "Reduce effects": the same panel without the costly backdrop blur.
+    if (blur && !ReduceEffects.of(context)) {
       content = BackdropFilter(filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma), child: content);
       content = circle ? ClipOval(child: content) : ClipRRect(borderRadius: BorderRadius.circular(radius), child: content);
     }
@@ -150,7 +152,20 @@ class LimePill extends ConsumerWidget {
           height: height,
           width: expand ? double.infinity : null,
           padding: const EdgeInsets.symmetric(horizontal: 24),
-          decoration: BoxDecoration(color: skin.accent, borderRadius: BorderRadius.circular(999)),
+          // A gentle top-lit sheen and a low glow in its own colour: reads as
+          // the one lit thing on the screen. Text contrast is checked on the
+          // flat accent; the sheen only lightens the top edge slightly.
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(skin.accent, Colors.white, 0.14)!, skin.accent],
+            ),
+            boxShadow: onTap == null || ReduceEffects.of(context)
+                ? null
+                : [BoxShadow(color: skin.accent.withValues(alpha: 0.32), blurRadius: 18, offset: const Offset(0, 6))],
+          ),
           child: Row(
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,

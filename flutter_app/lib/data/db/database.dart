@@ -13,7 +13,7 @@ class LulamaDb {
     final dir = await getDatabasesPath();
     final db = await openDatabase(
       p.join(dir, 'lulama.db'),
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
         final b = db.batch();
@@ -21,7 +21,8 @@ class LulamaDb {
           id INTEGER PRIMARY KEY, uri TEXT NOT NULL, path TEXT, title TEXT NOT NULL,
           artist TEXT NOT NULL, album TEXT NOT NULL, album_id INTEGER NOT NULL,
           duration_ms INTEGER NOT NULL, track_no INTEGER, year INTEGER, date_added INTEGER,
-          genre TEXT, mime TEXT, size INTEGER, source TEXT NOT NULL DEFAULT 'media')''');
+          genre TEXT, mime TEXT, size INTEGER, source TEXT NOT NULL DEFAULT 'media',
+          modified INTEGER NOT NULL DEFAULT 0)''');
         // Stats live apart from tracks so a rescan never wipes them.
         b.execute('''CREATE TABLE stats(
           track_id INTEGER PRIMARY KEY, play_count INTEGER NOT NULL DEFAULT 0,
@@ -41,10 +42,30 @@ class LulamaDb {
         b.execute('''CREATE TABLE listen_log(
           track_id INTEGER NOT NULL, day TEXT NOT NULL, seconds INTEGER NOT NULL,
           PRIMARY KEY(track_id, day))''');
+        _indexes(b);
+        await b.commit(noResult: true);
+      },
+      // Version 2: when each file last changed (for quick rescans) and
+      // indexes. Adds to the existing tables; no data is touched.
+      onUpgrade: (db, from, to) async {
+        final b = db.batch();
+        if (from < 2) {
+          b.execute('ALTER TABLE tracks ADD COLUMN modified INTEGER NOT NULL DEFAULT 0');
+          _indexes(b);
+        }
         await b.commit(noResult: true);
       },
     );
     return LulamaDb._(db);
+  }
+
+  /// Lookups used by album pages, sorting, Home's sections and rescans.
+  static void _indexes(Batch b) {
+    b.execute('CREATE INDEX IF NOT EXISTS tracks_album ON tracks(album_id)');
+    b.execute('CREATE INDEX IF NOT EXISTS tracks_artist ON tracks(artist)');
+    b.execute('CREATE INDEX IF NOT EXISTS tracks_source ON tracks(source)');
+    b.execute('CREATE INDEX IF NOT EXISTS stats_last_played ON stats(last_played)');
+    b.execute('CREATE INDEX IF NOT EXISTS stats_liked ON stats(liked)');
   }
 
   static const _trackSelect = '''
@@ -75,25 +96,38 @@ class LulamaDb {
     return [for (final id in ids) ?found[id]];
   }
 
-  /// Replaces scanned tracks (source = media). Imported files are kept.
-  /// Returns how many ids are new compared with the last scan.
-  Future<int> replaceScanned(List<Track> tracks) async {
-    final before = (await db.rawQuery("SELECT id FROM tracks WHERE source = 'media'"))
-        .map((r) => r['id'] as int)
-        .toSet();
+  /// Scanned songs as last stored, raw (no tag edits or stats), by id.
+  Future<Map<int, Track>> storedScan() async {
+    final rows = await db.rawQuery("SELECT * FROM tracks WHERE source = 'media'");
+    return {for (final r in rows) r['id'] as int: Track.fromRow(r)};
+  }
+
+  /// Writes only what a rescan changed, in one transaction and one batch.
+  Future<void> applyScan({required List<Track> upserts, required List<int> removedIds}) async {
+    if (upserts.isEmpty && removedIds.isEmpty) return;
     await db.transaction((txn) async {
-      await txn.delete('tracks', where: "source = 'media'");
       final b = txn.batch();
-      for (final t in tracks) {
+      for (final id in removedIds) {
+        b.delete('tracks', where: "id = ? AND source = 'media'", whereArgs: [id]);
+      }
+      for (final t in upserts) {
         b.insert('tracks', {...t.toRow(), 'source': 'media'}, conflictAlgorithm: ConflictAlgorithm.replace);
       }
       await b.commit(noResult: true);
     });
-    return tracks.where((t) => !before.contains(t.id)).length;
   }
 
-  Future<void> insertImported(Track t) =>
-      db.insert('tracks', {...t.toRow(), 'source': 'import'}, conflictAlgorithm: ConflictAlgorithm.replace);
+  /// Several imported files in one transaction.
+  Future<void> insertImportedAll(List<Track> tracks) async {
+    if (tracks.isEmpty) return;
+    await db.transaction((txn) async {
+      final b = txn.batch();
+      for (final t in tracks) {
+        b.insert('tracks', {...t.toRow(), 'source': 'import'}, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      await b.commit(noResult: true);
+    });
+  }
 
   Future<void> recordPlay(int trackId, int atMs) => db.rawInsert('''
       INSERT INTO stats(track_id, play_count, last_played) VALUES(?, 1, ?)

@@ -42,16 +42,3 @@ double fuzzyScore(String query, String candidate) {
   }
   return best;
 }
-
-/// Fast search score (no edit distance) for live typing over thousands of rows.
-/// Returns 0 when there is no match.
-double quickScore(String q, String haystack) {
-  if (q.isEmpty) return 0;
-  final h = haystack.toLowerCase();
-  if (h == q) return 1;
-  if (h.startsWith(q)) return 0.9;
-  final idx = h.indexOf(' $q');
-  if (idx >= 0) return 0.8;
-  if (h.contains(q)) return 0.6;
-  return 0;
-}

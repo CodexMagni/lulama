@@ -45,7 +45,7 @@ Future<List<Override>> bootstrap() async {
       // Settings → Notification: keep it while paused (not swipe-able), or
       // let it be dismissed once paused. Read at start-up.
       androidStopForegroundOnPause: !s.notificationKeepWhenPaused,
-      notificationColor: LulamaTokens.charcoal,
+      notificationColor: LulamaTokens.orchidInk,
     ),
   );
   await handler.init();

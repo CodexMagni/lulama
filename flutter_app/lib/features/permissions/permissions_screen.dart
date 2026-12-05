@@ -177,6 +177,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> with Widg
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: Alignment.topRight,
         useArtwork: false,
         fadeStop: 0.35,
         child: SafeArea(

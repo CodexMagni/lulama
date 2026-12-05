@@ -52,6 +52,7 @@ class SettingsSectionScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: tone,
       body: AtmosphereBackground(
+        light: Alignment.topRight,
         useArtwork: false,
         fadeStop: 0.3,
         child: SafeArea(
@@ -111,6 +112,21 @@ List<Widget> _appearance(BuildContext context, WidgetRef ref) {
         title: 'Artwork colour strength',
         value: s.skin.atmosphereIntensity,
         onChanged: (v) => _set(ref, (x) => x.copyWith(skin: x.skin.copyWith(atmosphereIntensity: v))),
+      ),
+    ]),
+    const SectionLabel('Performance'),
+    SettingsCard(children: [
+      SettingsToggle(
+        title: 'Reduce effects',
+        subtitle: 'No blur and fewer animations. Smoother on older phones and saves battery. Music is not affected.',
+        value: s.reduceEffects,
+        onChanged: (v) => _set(ref, (x) => x.copyWith(reduceEffects: v)),
+      ),
+      SettingsToggle(
+        title: 'Automatically with Battery Saver',
+        subtitle: 'Reduces effects whenever Battery Saver is on',
+        value: s.reduceEffectsWithSaver,
+        onChanged: (v) => _set(ref, (x) => x.copyWith(reduceEffectsWithSaver: v)),
       ),
     ]),
     const SectionLabel('Size'),

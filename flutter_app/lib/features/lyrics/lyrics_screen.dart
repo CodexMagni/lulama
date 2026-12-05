@@ -133,6 +133,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: Alignment.centerLeft,
         track: t,
         glow: glow,
         imageOpacity: 0.5,

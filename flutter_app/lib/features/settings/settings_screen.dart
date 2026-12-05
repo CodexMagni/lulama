@@ -10,6 +10,7 @@ import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/editorial.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
@@ -38,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
         );
 
     return AtmosphereBackground(
+      light: const Alignment(-0.2, -1.2),
       useArtwork: false,
       fadeStop: 0.3,
       child: ListView(
@@ -47,7 +49,7 @@ class SettingsScreen extends ConsumerWidget {
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
-              child: Semantics(header: true, child: Text('Settings', style: T.display(38, weight: FontWeight.w700))),
+              child: const DuoTitle('Settings', 'make it yours', size: 38, oneLine: true),
             ),
           ),
           const _ProfileCard(),

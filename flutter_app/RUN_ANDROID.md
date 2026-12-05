@@ -106,20 +106,32 @@ While it's running:
 ### 9. Build the release APK
 ```
 cd "C:\Users\phath\Downloads\lulama (1)\flutter_app"
-flutter build apk --release
+C:\Users\phath\flutter\bin\flutter.bat build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
 ```
-The file is created at:
+What the options do:
+- `--split-per-abi` makes one smaller APK per phone type instead of one big one for all.
+- `--obfuscate` scrambles the app's internal code names, making the APK smaller and harder to copy. Your saved settings are not affected.
+- `--split-debug-info=build/symbols` keeps the information needed to read crash reports in `build\symbols`. **Keep that folder for each version you install**: without it, a crash report from that version can't be read. `flutter clean` deletes it, so copy it somewhere safe first if you need it.
+- R8 shrinking (removing unused Java/Kotlin code) is switched on automatically for release builds.
+
+The file for almost every phone is:
 ```
-C:\Users\phath\Downloads\lulama (1)\flutter_app\build\app\outputs\flutter-apk\app-release.apk
+C:\Users\phath\Downloads\lulama (1)\flutter_app\build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
+```
+(Very old 32-bit phones need `app-armeabi-v7a-release.apk` instead.)
+
+To read a crash stack trace from an obfuscated build, save it as `crash.txt`, then run:
+```
+C:\Users\phath\flutter\bin\flutter.bat symbolize -i crash.txt -d build\symbols\app.android-arm64.symbols
 ```
 
 ### 10. Put it on the phone
 **Option 1, with the cable:**
 ```
-adb install -r build\app\outputs\flutter-apk\app-release.apk
+adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
-**Option 2, without the cable:** copy `app-release.apk` to the phone (USB file transfer, Google Drive, WhatsApp to yourself…). Then:
+**Option 2, without the cable:** copy `app-arm64-v8a-release.apk` to the phone (USB file transfer, Google Drive, WhatsApp to yourself…). Then:
 1. Tap the file on the phone.
 2. If Android warns about unknown sources, tap **Settings** and turn on **Allow from this source**.
 3. Go back and tap **Install**.

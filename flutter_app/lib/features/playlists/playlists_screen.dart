@@ -10,6 +10,7 @@ import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/editorial.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/track.dart';
@@ -124,6 +125,7 @@ class PlaylistsScreen extends ConsumerWidget {
     }
 
     return AtmosphereBackground(
+      light: const Alignment(0, -1.3),
       useArtwork: false,
       fadeStop: 0.35,
       child: CustomScrollView(slivers: [
@@ -133,7 +135,7 @@ class PlaylistsScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(22, 16, 16, 0),
               child: Row(children: [
-                Expanded(child: Semantics(header: true, child: Text('Playlists', style: T.display(46, weight: FontWeight.w700)))),
+                Expanded(child: const DuoTitle('Your', 'playlists', size: 42, oneLine: true)),
                 LimePill(label: 'New', icon: LI.plus, height: 40, fontSize: 16, onTap: () => _create(context, ref)),
               ]),
             ),

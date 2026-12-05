@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/editorial.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/repositories/library_repository.dart';
@@ -177,6 +178,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: const Alignment(0, -0.35),
         useArtwork: false,
         fadeStop: 0.75,
         child: SafeArea(
@@ -187,42 +189,28 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
               const SizedBox(height: 22),
               Center(child: Text(_listening ? 'LISTENING' : 'TAP THE MIC AND SPEAK', style: T.label(color: Colors.white70))),
               const SizedBox(height: 26),
+              // A radiant orb in the skin's colours that breathes while listening,
+              // with the mic at its heart.
               Center(
-                child: SizedBox.square(
-                  dimension: 240,
-                  child: Stack(alignment: Alignment.center, children: [
-                    for (final r in [1.0, 0.72])
-                      AnimatedBuilder(
-                        animation: _pulse,
-                        builder: (_, _) {
-                          final grow = _listening ? 1 + 0.08 * (r == 1 ? _pulse.value : 1 - _pulse.value) : 1.0;
-                          return Container(
-                            width: 240 * r * grow,
-                            height: 240 * r * grow,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: (_listening ? skin.accent : Colors.white).withValues(alpha: 0.22)),
-                            ),
-                          );
-                        },
+                child: BreathingOrb(
+                  size: 168,
+                  active: _listening,
+                  child: Pressable(
+                    onTap: _toggle,
+                    semanticLabel: _listening ? 'Stop listening' : 'Start listening',
+                    child: AnimatedContainer(
+                      duration: LulamaTokens.ui,
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _listening ? skin.accent : Colors.black.withValues(alpha: 0.28),
+                        border: Border.all(color: _listening ? skin.accent : Colors.white.withValues(alpha: 0.35)),
+                        boxShadow: _listening ? [BoxShadow(color: skin.accent.withValues(alpha: 0.5), blurRadius: 30)] : null,
                       ),
-                    Pressable(
-                      onTap: _toggle,
-                      semanticLabel: _listening ? 'Stop listening' : 'Start listening',
-                      child: AnimatedContainer(
-                        duration: LulamaTokens.ui,
-                        width: 112,
-                        height: 112,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _listening ? skin.accent : Colors.white.withValues(alpha: 0.14),
-                          border: Border.all(color: _listening ? skin.accent : LulamaTokens.glassStroke),
-                          boxShadow: _listening ? [BoxShadow(color: skin.accent.withValues(alpha: 0.5), blurRadius: 40)] : null,
-                        ),
-                        child: Icon(LI.mic, size: 40, color: _listening ? skin.onAccent : Colors.white),
-                      ),
+                      child: Icon(LI.mic, size: 32, color: _listening ? skin.onAccent : Colors.white),
                     ),
-                  ]),
+                  ),
                 ),
               ),
               const SizedBox(height: 22),

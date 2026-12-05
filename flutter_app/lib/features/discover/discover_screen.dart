@@ -79,6 +79,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: const Alignment(0, -0.25),
         useArtwork: false,
         fadeStop: 0.4,
         child: SafeArea(

@@ -10,6 +10,7 @@ import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/glass.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../settings/settings_widgets.dart';
 import '../../core/theme/motion.dart';
 
 /// Equaliser & Bass (7.12). Changes the real audio on Android.
@@ -24,6 +25,7 @@ class EqualiserScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
+        light: const Alignment(0, -0.6),
         useArtwork: false,
         fadeStop: 0.45,
         child: SafeArea(
@@ -69,7 +71,8 @@ class EqualiserScreen extends ConsumerWidget {
                 child: Glass(
                   blur: false,
                   radius: 34,
-                  fill: const Color(0xFF17181C),
+                  fill: skin.surface,
+                  highlight: false,
                   padding: const EdgeInsets.fromLTRB(8, 22, 8, 18),
                   child: Row(
                     children: [
@@ -107,13 +110,47 @@ class EqualiserScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+              if (eqSupported) ...[
+                const SectionLabel('Level'),
+                SettingsCard(children: [
+                  SettingsToggle(
+                    title: 'Volume match',
+                    subtitle: s.eqVolumeMatch
+                        ? 'Boosting never makes music quieter. A limiter stops loud songs from clipping.'
+                        : 'Off: boosts are applied as they are, which can distort loud songs.',
+                    value: s.eqVolumeMatch,
+                    onChanged: sound.setVolumeMatch,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text('Loudness boost', style: T.body(15, weight: FontWeight.w500))),
+                        Text('+${s.loudnessBoostDb.round()} dB', style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+                      ]),
+                      const SizedBox(height: 2),
+                      Text('Extra level for quiet songs or weak speakers.', style: T.body(12.5, color: LulamaTokens.text2)),
+                      Slider(
+                        value: s.loudnessBoostDb.clamp(0.0, maxLoudnessBoostDb),
+                        max: maxLoudnessBoostDb,
+                        divisions: maxLoudnessBoostDb.round(),
+                        activeColor: skin.accent,
+                        inactiveColor: Colors.white24,
+                        label: '+${s.loudnessBoostDb.round()} dB',
+                        semanticFormatterCallback: (v) => 'Loudness boost plus ${v.round()} decibels',
+                        onChanged: s.eqEnabled ? sound.setLoudnessBoost : null,
+                      ),
+                    ]),
+                  ),
+                ]),
+              ],
               const SizedBox(height: 26),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
                 child: Text(
                   eqSupported
-                      ? 'Changes the real audio through the phone\'s equaliser. The bass knob lifts the 60 Hz and 230 Hz bands; '
-                          'the overall level drops a little as you boost so loud songs don\'t clip.'
+                      ? 'Changes the real audio through the phone\'s equaliser. The bass knob lifts the 60 Hz and 230 Hz bands. '
+                          'Your volume stays where you set it: LULAMA keeps the level inside the sound effects instead of turning you down.'
                       : 'Not available on iPhone yet: it needs LULAMA\'s iOS sound module. Nothing here changes the audio until then.',
                   textAlign: TextAlign.center,
                   style: T.body(14, color: LulamaTokens.text2, height: 1.4),

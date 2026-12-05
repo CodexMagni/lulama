@@ -7,6 +7,7 @@ import 'package:lulama/audio/player_controller.dart';
 import 'package:lulama/core/logic/validators.dart';
 import 'package:lulama/core/skins/skin_config.dart';
 import 'package:lulama/core/theme/tokens.dart';
+import 'package:lulama/core/widgets/atmosphere_background.dart';
 import 'package:lulama/core/widgets/glass.dart';
 import 'package:lulama/core/widgets/pressable.dart';
 import 'package:lulama/data/models/track.dart';
@@ -55,24 +56,40 @@ ProviderContainer _reopen(SharedPreferences prefs) {
 }
 
 void main() {
-  group('LULAMA Teal', () {
+  group('default design: LULAMA Orchid (the VIO cup)', () {
     test('is the default and uses the exact palette', () {
       const s = AppSettings();
-      expect(s.skin, tealSkin);
-      expect(skinPresets.first, tealSkin);
-      expect(toHex(s.skin.tone), '#313838');
-      expect(toHex(s.skin.accent), '#1CBECB');
+      expect(s.skin, orchidSkin);
+      expect(skinPresets.first, orchidSkin);
+      expect(toHex(s.skin.tone), '#171317');
+      expect(toHex(s.skin.glow), '#64165D');
+      expect(toHex(s.skin.accent), '#A7E8D7');
+      expect(s.skin.onAccent, LulamaTokens.orchidInk, reason: 'dark text on the mint lid');
+      expect(s.widgetBg, 0xFF171317);
+      expect(s.widgetAccent, 0xFFA7E8D7);
     });
 
-    test('text is readable (4.5:1) on the page, cards, header glow and buttons', () {
-      const s = tealSkin;
-      final header = Color.alphaBlend(s.glow.withValues(alpha: 0.58), s.tone);
-      for (final bg in [s.tone, s.surface, header]) {
-        expect(contrastRatio(LulamaTokens.white, bg), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(LulamaTokens.text2, bg), greaterThanOrEqualTo(4.5));
-      }
-      expect(s.onAccent, LulamaTokens.charcoal);
-      expect(contrastRatio(s.onAccent, s.accent), greaterThanOrEqualTo(4.5));
+    // Every skin in Design Studio, including the ones from reference palettes.
+    for (final s in skinPresets) {
+      test('${s.name}: text readable on page, cards, header glow and buttons', () {
+        final header = Color.alphaBlend(s.glow.withValues(alpha: 0.58), s.tone);
+        for (final bg in [s.tone, s.surface, header]) {
+          expect(contrastRatio(LulamaTokens.white, bg), greaterThanOrEqualTo(4.5), reason: 'white on ${toHex(bg)}');
+          expect(contrastRatio(LulamaTokens.text2, bg), greaterThanOrEqualTo(4.5), reason: 'grey on ${toHex(bg)}');
+        }
+        // The far light at full strength sits where the main light has faded
+        // to its shoulder (35 %): the brightest spot text can land on there.
+        final shoulder = Color.alphaBlend(s.glow.withValues(alpha: 0.58 * 0.35), s.tone);
+        final lit = Color.alphaBlend(s.glow2.withValues(alpha: 0.58 * AtmosphereBackground.farLight), shoulder);
+        expect(contrastRatio(LulamaTokens.text2, lit), greaterThanOrEqualTo(4.5), reason: 'grey under both lights');
+        expect(contrastRatio(s.accent, s.tone), greaterThanOrEqualTo(3), reason: 'accent icons on the page');
+        expect(contrastRatio(s.onAccent, s.accent), greaterThanOrEqualTo(4.5), reason: 'button text');
+      });
+    }
+
+    test('skin names are unique', () {
+      final names = [for (final s in skinPresets) s.name];
+      expect(names.toSet().length, names.length);
     });
 
     test('cards on LULAMA Midnight look as they did before', () {
@@ -80,44 +97,52 @@ void main() {
     });
   });
 
-  group('one-time move to Teal', () {
+  group('one-time move to the default colours', () {
     test('changes colours, keeps layout choices and widget colours the person picked', () {
       final before = const AppSettings().copyWith(
         skin: midnightSkin.copyWith(player: NowPlayingLayout.cinematic, nav: NavStyle.iconsOnly, cornerScale: 0.8),
         widgetBg: 0xFF0B1020,
         widgetAccent: 0xFFFF0000,
       );
-      final after = adoptTealColours(before);
-      expect(after.skin.tone, tealSkin.tone);
-      expect(after.skin.glow, tealSkin.glow);
-      expect(after.skin.accent, tealSkin.accent);
+      final after = adoptDefaultColours(before);
+      expect(after.skin.tone, orchidSkin.tone);
+      expect(after.skin.glow, orchidSkin.glow);
+      expect(after.skin.accent, orchidSkin.accent);
       expect(after.skin.player, NowPlayingLayout.cinematic);
       expect(after.skin.nav, NavStyle.iconsOnly);
       expect(after.skin.cornerScale, 0.8);
-      expect(after.widgetBg, 0xFF313838, reason: 'old default moves');
+      expect(after.widgetBg, 0xFF171317, reason: 'old default moves');
       expect(after.widgetAccent, 0xFFFF0000, reason: 'own choice stays');
     });
 
     test('keeps an unsaved custom look; presets are not duplicated', () {
       final custom = midnightSkin.copyWith(name: 'Mine', accent: const Color(0xFFABCDEF));
-      final kept = adoptTealColours(const AppSettings().copyWith(skin: custom)).savedSkins;
+      final kept = adoptDefaultColours(const AppSettings().copyWith(skin: custom)).savedSkins;
       expect(kept.single.name, 'My previous look');
       expect(kept.single.accent, custom.accent);
-      expect(adoptTealColours(const AppSettings().copyWith(skin: midnightSkin)).savedSkins, isEmpty);
+      expect(adoptDefaultColours(const AppSettings().copyWith(skin: midnightSkin)).savedSkins, isEmpty);
     });
 
     test('runs once: a skin picked afterwards survives the next launch', () async {
       final old = const AppSettings().copyWith(skin: midnightSkin, onboarded: true);
       final c = await _container({_settingsKey: jsonEncode(old.toJson())});
-      expect(c.read(skinProvider).name, tealSkin.name);
+      expect(c.read(skinProvider).name, orchidSkin.name);
       expect(c.read(settingsProvider).onboarded, isTrue);
       c.read(settingsProvider.notifier).update((s) => s.copyWith(skin: inkSkin));
       expect(_reopen(c.read(prefsProvider)).read(skinProvider), inkSkin);
     });
 
+    test('people on LULAMA Teal move to Orchid too (once), keeping their layout', () async {
+      final old = const AppSettings().copyWith(skin: tealSkin.copyWith(player: NowPlayingLayout.capsule), onboarded: true, widgetBg: 0xFF313838);
+      final c = await _container({_settingsKey: jsonEncode(old.toJson()), 'lulama_teal_design_v1': true});
+      expect(c.read(skinProvider).accent, orchidSkin.accent);
+      expect(c.read(skinProvider).player, NowPlayingLayout.capsule);
+      expect(c.read(settingsProvider).widgetBg, 0xFF171317);
+    });
+
     test('fresh install: the first skin picked survives the next launch', () async {
       final c = await _container({});
-      expect(c.read(skinProvider), tealSkin);
+      expect(c.read(skinProvider), orchidSkin);
       c.read(settingsProvider.notifier).update((s) => s.copyWith(skin: inkSkin));
       expect(_reopen(c.read(prefsProvider)).read(skinProvider), inkSkin);
     });

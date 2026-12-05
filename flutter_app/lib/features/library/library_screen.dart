@@ -10,6 +10,7 @@ import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/editorial.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/track.dart';
@@ -140,7 +141,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Semantics(header: true, child: Text('Library', style: T.display(46, weight: FontWeight.w700))),
+                      const DuoTitle('Your', 'library', size: 42, oneLine: true),
                       const SizedBox(height: 4),
                       Text(
                         '${fmtCount(lib.tracks.length)} songs · ${fmtCount(lib.albums.length)} albums · ${fmtCount(lib.artists.length)} artists',
@@ -296,6 +297,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final showLength = showSort || _tab == LibTab.recent;
     final songList = songs();
     return AtmosphereBackground(
+      light: Alignment.topRight,
       useArtwork: false,
       fadeStop: 0.35,
       child: Stack(

@@ -23,13 +23,13 @@ flutter run
 Build a release APK:
 
 ```powershell
-flutter build apk --release
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
 ```
 
-The output is `build/app/outputs/flutter-apk/app-release.apk`. With a connected device and ADB installed, update or install it using:
+The output for most phones is `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`. Keep `build/symbols` to read crash reports from that build (see RUN_ANDROID.md, step 9). With a connected device and ADB installed, update or install it using:
 
 ```powershell
-adb install -r build\app\outputs\flutter-apk\app-release.apk
+adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
 You can also transfer the APK to your phone and open it there. To update an existing installation without losing its app data, the APK must use the same package name and signing key.

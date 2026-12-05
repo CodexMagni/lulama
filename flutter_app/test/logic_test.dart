@@ -274,13 +274,11 @@ void main() {
       expect(fadeFactor(const Duration(seconds: 5)), 0.5);
       expect(fadeFactor(Duration.zero), 0);
     });
-    test('bass lifts the low bands and adds headroom', () {
+    test('bass lifts the low bands', () {
       final g = effectiveGains(const [0, 0, 0, 0, 0], 10);
       expect(g[0], 10);
       expect(g[1], 6);
       expect(g[2], 0);
-      expect(headroomFor(g), lessThan(1));
-      expect(headroomFor(const [0, 0, 0, 0, 0]), 1);
       expect(nearestDesignBand(62.5), 0);
       expect(nearestDesignBand(250), 1);
       expect(nearestDesignBand(14000), 4);

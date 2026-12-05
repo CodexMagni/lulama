@@ -339,7 +339,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
                       ),
                     ),
                     if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                      SizedBox(height: math.min(380, c.maxHeight * 0.42), child: _Orbit(controller: _orbit, covers: covers)),
+                      SizedBox(height: math.min(380, c.maxHeight * 0.42), child: _Orbit(controller: _orbit, covers: covers, glow: skin.glow, glow2: skin.glow2)),
                     const Spacer(),
                     // Each step's copy slides up and in; the old one lifts away.
                     Padding(
@@ -424,9 +424,11 @@ class _Copy extends StatelessWidget {
 
 /// The person art in two thin rings with covers orbiting it.
 class _Orbit extends StatelessWidget {
-  const _Orbit({required this.controller, required this.covers});
+  const _Orbit({required this.controller, required this.covers, required this.glow, required this.glow2});
   final AnimationController controller;
   final List<dynamic> covers;
+  final Color glow;
+  final Color glow2;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
@@ -451,12 +453,22 @@ class _Orbit extends StatelessWidget {
                       offset: Offset(math.cos(a) * r, math.sin(a) * r),
                       child: i < covers.length
                           ? Artwork(track: covers[i], size: s, radius: s * 0.28)
+                          // Before any music is found: softly lit tiles in the skin's
+                          // two lights, instead of empty outlines.
                           : Container(
                               width: s,
                               height: s,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(s * 0.28),
-                                border: Border.all(color: Colors.white38, width: 2),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: i.isEven
+                                      ? [glow2.withValues(alpha: 0.9), glow.withValues(alpha: 0.55)]
+                                      : [glow.withValues(alpha: 0.75), glow2.withValues(alpha: 0.35)],
+                                ),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                boxShadow: [BoxShadow(color: glow2.withValues(alpha: 0.35), blurRadius: s * 0.5)],
                               ),
                             ),
                     );

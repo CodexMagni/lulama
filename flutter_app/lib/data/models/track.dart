@@ -13,6 +13,7 @@ class Track {
     this.trackNo = 0,
     this.year = 0,
     this.dateAddedSec = 0,
+    this.modifiedSec = 0,
     this.genre,
     this.mime = '',
     this.sizeBytes = 0,
@@ -32,6 +33,10 @@ class Track {
   final int trackNo;
   final int year;
   final int dateAddedSec;
+
+  /// When the file last changed (MediaStore DATE_MODIFIED, seconds).
+  /// A rescan only rewrites songs whose value moved.
+  final int modifiedSec;
   final String? genre;
   final String mime;
   final int sizeBytes;
@@ -81,6 +86,7 @@ class Track {
         trackNo: trackNo,
         year: year,
         dateAddedSec: dateAddedSec,
+        modifiedSec: modifiedSec,
         genre: genre,
         mime: mime,
         sizeBytes: sizeBytes,
@@ -101,6 +107,7 @@ class Track {
         'track_no': trackNo,
         'year': year,
         'date_added': dateAddedSec,
+        'modified': modifiedSec,
         'genre': genre,
         'mime': mime,
         'size': sizeBytes,
@@ -118,6 +125,7 @@ class Track {
         trackNo: (r['track_no'] as int?) ?? 0,
         year: (r['year'] as int?) ?? 0,
         dateAddedSec: (r['date_added'] as int?) ?? 0,
+        modifiedSec: (r['modified'] as int?) ?? 0,
         genre: r['genre'] as String?,
         mime: (r['mime'] as String?) ?? '',
         sizeBytes: (r['size'] as int?) ?? 0,
@@ -148,6 +156,7 @@ class Track {
       trackNo: (m['track'] as num?)?.toInt() ?? 0,
       year: (m['year'] as num?)?.toInt() ?? 0,
       dateAddedSec: (m['dateAdded'] as num?)?.toInt() ?? 0,
+      modifiedSec: (m['dateModified'] as num?)?.toInt() ?? 0,
       genre: (m['genre'] as String?)?.trim().isEmpty ?? true ? null : (m['genre'] as String).trim(),
       mime: (m['mime'] as String?) ?? '',
       sizeBytes: (m['size'] as num?)?.toInt() ?? 0,

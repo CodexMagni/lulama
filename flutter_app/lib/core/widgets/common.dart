@@ -5,6 +5,7 @@ import '../../data/repositories/settings_repository.dart';
 import '../theme/icons.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
+import 'editorial.dart';
 import 'glass.dart';
 
 /// Uppercase 11 px section label.
@@ -98,13 +99,15 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: LulamaTokens.text2),
-            const SizedBox(height: 16),
-            Text(title, textAlign: TextAlign.center, style: T.display(24)),
+            // The icon rests in a small radiant orb (skin colours), so an empty
+            // screen still feels designed rather than broken.
+            RadiantOrb(size: 76, child: Icon(icon, size: 30, color: Colors.white)),
+            const SizedBox(height: 6),
+            Text(title, textAlign: TextAlign.center, style: T.display(26, weight: FontWeight.w700)),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center, style: T.body(14, color: LulamaTokens.text2, height: 1.4)),
             const SizedBox(height: 22),

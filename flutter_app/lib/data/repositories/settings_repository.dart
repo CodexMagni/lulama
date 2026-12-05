@@ -25,7 +25,7 @@ class AppSettings {
     this.onboarded = false,
     this.appName = 'LULAMA',
     this.userName = '',
-    this.skin = tealSkin,
+    this.skin = orchidSkin,
     this.savedSkins = const [],
     this.colourFromArtwork = true,
     this.tintWholeApp = true,
@@ -33,6 +33,10 @@ class AppSettings {
     this.eqEnabled = false,
     this.eqBands = const [0, 0, 0, 0, 0],
     this.bassDb = 0,
+    this.eqVolumeMatch = true,
+    this.reduceEffects = false,
+    this.reduceEffectsWithSaver = true,
+    this.loudnessBoostDb = 0,
     this.eqPreset = 'Normal',
     this.sleepFade = true,
     this.lockKeepAwake = true,
@@ -60,8 +64,8 @@ class AppSettings {
     this.notificationKeepWhenPaused = false,
     this.widgetStyle = 'auto',
     this.widgetOpacity = 0.94,
-    this.widgetBg = 0xFF313838,
-    this.widgetAccent = 0xFF1CBECB,
+    this.widgetBg = 0xFF171317,
+    this.widgetAccent = 0xFFA7E8D7,
     this.widgetPlaylistId = 0,
     this.gapless = true,
     this.likedAlbums = const [],
@@ -79,6 +83,19 @@ class AppSettings {
   final bool eqEnabled;
   final List<double> eqBands;
   final double bassDb;
+
+  /// EQ keeps the music's level (pre-cut + make-up gain) instead of
+  /// boosting raw, which can distort loud songs.
+  final bool eqVolumeMatch;
+
+  /// No blur and no decorative animation (music unaffected).
+  final bool reduceEffects;
+
+  /// Turn effects down automatically while Battery Saver is on.
+  final bool reduceEffectsWithSaver;
+
+  /// Extra level after the EQ, 0–6 dB, through the limiter.
+  final double loudnessBoostDb;
   final String eqPreset;
   final bool sleepFade;
   final bool lockKeepAwake;
@@ -144,6 +161,10 @@ class AppSettings {
     bool? eqEnabled,
     List<double>? eqBands,
     double? bassDb,
+    bool? eqVolumeMatch,
+    bool? reduceEffects,
+    bool? reduceEffectsWithSaver,
+    double? loudnessBoostDb,
     String? eqPreset,
     bool? sleepFade,
     bool? lockKeepAwake,
@@ -190,6 +211,10 @@ class AppSettings {
         eqEnabled: eqEnabled ?? this.eqEnabled,
         eqBands: eqBands ?? this.eqBands,
         bassDb: bassDb ?? this.bassDb,
+        eqVolumeMatch: eqVolumeMatch ?? this.eqVolumeMatch,
+        reduceEffects: reduceEffects ?? this.reduceEffects,
+        reduceEffectsWithSaver: reduceEffectsWithSaver ?? this.reduceEffectsWithSaver,
+        loudnessBoostDb: loudnessBoostDb ?? this.loudnessBoostDb,
         eqPreset: eqPreset ?? this.eqPreset,
         sleepFade: sleepFade ?? this.sleepFade,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
@@ -237,6 +262,10 @@ class AppSettings {
         'eqEnabled': eqEnabled,
         'eqBands': eqBands,
         'bassDb': bassDb,
+        'eqVolumeMatch': eqVolumeMatch,
+        'reduceEffects': reduceEffects,
+        'reduceEffectsWithSaver': reduceEffectsWithSaver,
+        'loudnessBoostDb': loudnessBoostDb,
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
         'lockKeepAwake': lockKeepAwake,
@@ -288,6 +317,10 @@ class AppSettings {
       eqEnabled: j['eqEnabled'] as bool? ?? d.eqEnabled,
       eqBands: j['eqBands'] is List ? list(j['eqBands'], (e) => (e as num).toDouble()) : d.eqBands,
       bassDb: (j['bassDb'] as num?)?.toDouble() ?? d.bassDb,
+      eqVolumeMatch: j['eqVolumeMatch'] as bool? ?? d.eqVolumeMatch,
+      reduceEffects: j['reduceEffects'] as bool? ?? d.reduceEffects,
+      reduceEffectsWithSaver: j['reduceEffectsWithSaver'] as bool? ?? d.reduceEffectsWithSaver,
+      loudnessBoostDb: ((j['loudnessBoostDb'] as num?)?.toDouble() ?? d.loudnessBoostDb).clamp(0.0, 6.0),
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
@@ -326,29 +359,29 @@ class AppSettings {
 }
 
 const _key = 'lulama_settings_v1';
-const _tealKey = 'lulama_teal_design_v1';
+const _designKey = 'lulama_orchid_design_v1';
 
-/// Moves saved settings to the LULAMA Teal colours. Only colours change:
+/// Moves saved settings to the default colours (LULAMA Orchid). Only colours change:
 /// the player, navigation, buttons, cards and corners stay as chosen. A
 /// look the person made but never saved is kept in their saved skins.
-AppSettings adoptTealColours(AppSettings s) {
+AppSettings adoptDefaultColours(AppSettings s) {
   final old = s.skin;
   final known = skinPresets.contains(old) || s.savedSkins.contains(old);
   const keptName = 'My previous look';
   return s.copyWith(
     skin: old.copyWith(
-      name: tealSkin.name,
-      tone: tealSkin.tone,
-      glow: tealSkin.glow,
-      accent: tealSkin.accent,
-      atmosphereIntensity: tealSkin.atmosphereIntensity,
+      name: orchidSkin.name,
+      tone: orchidSkin.tone,
+      glow: orchidSkin.glow,
+      accent: orchidSkin.accent,
+      atmosphereIntensity: orchidSkin.atmosphereIntensity,
     ),
     savedSkins: known
         ? s.savedSkins
         : [...s.savedSkins.where((x) => x.name != keptName), old.copyWith(name: keptName)],
     // Widget colours move too, unless the person picked their own.
-    widgetBg: s.widgetBg == 0xFF0B1020 ? 0xFF313838 : s.widgetBg,
-    widgetAccent: s.widgetAccent == 0xFFD4FF24 ? 0xFF1CBECB : s.widgetAccent,
+    widgetBg: const {0xFF0B1020, 0xFF313838}.contains(s.widgetBg) ? 0xFF171317 : s.widgetBg,
+    widgetAccent: const {0xFFD4FF24, 0xFF1CBECB}.contains(s.widgetAccent) ? 0xFFA7E8D7 : s.widgetAccent,
   );
 }
 
@@ -358,19 +391,19 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final prefs = ref.read(prefsProvider);
     final raw = prefs.getString(_key);
     if (raw == null) {
-      // A fresh install already starts on LULAMA Teal. Mark the move as
+      // A fresh install already starts on the default colours. Mark the move as
       // done, or the next launch would undo a skin picked in between.
-      prefs.setBool(_tealKey, true);
+      prefs.setBool(_designKey, true);
       return const AppSettings();
     }
     try {
       var s = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      // One-time move to the LULAMA Teal colours. After this, any skin the
+      // One-time move to the default colours (LULAMA Orchid). After this, any skin the
       // person picks is kept.
-      if (!(prefs.getBool(_tealKey) ?? false)) {
-        s = adoptTealColours(s);
+      if (!(prefs.getBool(_designKey) ?? false)) {
+        s = adoptDefaultColours(s);
         prefs.setString(_key, jsonEncode(s.toJson()));
-        prefs.setBool(_tealKey, true);
+        prefs.setBool(_designKey, true);
       }
       return s;
     } catch (_) {

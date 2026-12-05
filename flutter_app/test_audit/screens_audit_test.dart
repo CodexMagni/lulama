@@ -20,6 +20,18 @@ import 'package:lulama/data/repositories/library_repository.dart';
 import 'package:lulama/data/repositories/settings_repository.dart';
 import 'package:lulama/data/sources/art_cache.dart';
 import 'package:lulama/data/sources/media_scanner.dart';
+import 'package:lulama/features/album/album_artist_screens.dart';
+import 'package:lulama/features/album/album_booklet_screen.dart';
+import 'package:lulama/features/design_studio/design_studio_screen.dart';
+import 'package:lulama/features/discover/discover_screen.dart';
+import 'package:lulama/features/identity_studio/identity_studio_screen.dart';
+import 'package:lulama/features/lock_mode/lock_mode_screen.dart';
+import 'package:lulama/features/lyrics/lyrics_screen.dart';
+import 'package:lulama/features/motion_studio/motion_studio_screen.dart';
+import 'package:lulama/features/onboarding/splash_onboarding.dart';
+import 'package:lulama/features/sleep_timer/sleep_timer_screen.dart';
+import 'package:lulama/features/voice/voice_screen.dart';
+import 'package:lulama/features/equaliser/equaliser_screen.dart';
 import 'package:lulama/features/home/home_screen.dart';
 import 'package:lulama/features/library/library_screen.dart';
 import 'package:lulama/features/now_playing/now_playing_screen.dart';
@@ -64,7 +76,7 @@ class _Lib extends LibraryNotifier {
 
 class _Lists extends PlaylistsNotifier {
   @override
-  List<Playlist> build() => const [];
+  List<Playlist> build() => const [Playlist(id: 1, name: 'Morning Run', trackIds: [1, 2, 3, 6, 9, 10])];
 }
 
 class _NoArt extends ArtCache {
@@ -102,7 +114,22 @@ void main() {
     for (final s in SettingsSection.values) 'settings_${s.name}': () => SettingsSectionScreen(section: s),
     'now_playing': () => const NowPlayingScreen(),
     'queue': () => const QueueScreen(),
+    'equaliser': () => const EqualiserScreen(),
     'permissions': () => const PermissionsScreen(),
+    'onboarding': () => const OnboardingScreen(),
+    'voice': () => const VoiceScreen(),
+    'sleep': () => const SleepTimerScreen(),
+    'lyrics': () => const LyricsScreen(),
+    'album': () => AlbumScreen(albumId: 'Dreams'.hashCode),
+    'artist': () => const ArtistScreen(name: 'Kelvin Momo'),
+    'playlist': () => const PlaylistDetailScreen(id: 1),
+    'collection': () => const CollectionScreen(kind: 'added'),
+    'discover': () => const DiscoverScreen(),
+    'lock': () => const LockModeScreen(),
+    'design_studio': () => const DesignStudioScreen(),
+    'identity': () => const IdentityStudioScreen(),
+    'motion_studio': () => const MotionStudioScreen(),
+    'booklet': () => AlbumBookletScreen(albumId: 'Dreams'.hashCode),
   };
 
   for (final e in screens.entries) {

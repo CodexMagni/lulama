@@ -137,7 +137,10 @@ abstract final class Motion {
   /// The phone's "Remove animations" accessibility setting.
   static bool systemReduce = false;
 
-  static bool get reduced => prefs.reduce || systemReduce || prefs.style == MotionStyle.minimal;
+  /// "Reduce effects" (by hand or with Battery Saver): no decorative motion.
+  static bool reduceEffects = false;
+
+  static bool get reduced => prefs.reduce || systemReduce || reduceEffects || prefs.style == MotionStyle.minimal;
   static double get _scale => reduced ? 0 : prefs.style.timeScale * prefs.pace;
   static Duration _d(int ms) => Duration(milliseconds: (ms * _scale).round());
 

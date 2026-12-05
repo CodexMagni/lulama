@@ -86,11 +86,11 @@ object WidgetStore {
     private fun build(ctx: Context, kind: Kind): RemoteViews {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val rv = RemoteViews(ctx.packageName, kind.layout)
-        val bg = p.getInt("bg", 0xFF313838.toInt())
+        val bg = p.getInt("bg", 0xFF171317.toInt())
         val fg = p.getInt("fg", 0xFFFFFFFF.toInt())
         val fg2 = p.getInt("fg2", 0xB3FFFFFF.toInt())
-        val accent = p.getInt("accent", 0xFF1CBECB.toInt())
-        val onAccent = p.getInt("onAccent", 0xFF313838.toInt())
+        val accent = p.getInt("accent", 0xFFA7E8D7.toInt())
+        val onAccent = p.getInt("onAccent", 0xFF171317.toInt())
         val alpha = p.getInt("alpha", 240).coerceIn(0, 255)
         val playing = p.getBoolean("playing", false)
 

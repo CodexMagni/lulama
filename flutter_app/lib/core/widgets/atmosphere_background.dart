@@ -8,11 +8,15 @@ import '../../data/repositories/settings_repository.dart';
 import '../atmosphere/atmosphere_controller.dart';
 import '../theme/tokens.dart';
 import 'artwork.dart';
+import 'reduce_effects.dart';
 
 /// The Midnight Cobalt background (5.3): blurred artwork, a glow at the top
 /// fading to the tone by ~55 % of the height. The art is decoded tiny (48 px)
 /// so the blur is cheap, and the whole thing sits behind a RepaintBoundary.
 class AtmosphereBackground extends ConsumerWidget {
+  /// Strength of the far light relative to the main one (kept low: text sits on it).
+  static const farLight = 0.25;
+
   const AtmosphereBackground({
     super.key,
     required this.child,
@@ -23,6 +27,7 @@ class AtmosphereBackground extends ConsumerWidget {
     this.fadeStop = 0.55,
     this.useArtwork = true,
     this.glowOpacity = 0.58,
+    this.light = Alignment.topLeft,
   });
 
   final Widget child;
@@ -38,9 +43,15 @@ class AtmosphereBackground extends ConsumerWidget {
   final bool useArtwork;
   final double glowOpacity;
 
+  /// Where the main light comes from. Screens use different corners, so the
+  /// app has depth and variety instead of the same wash on every page; the
+  /// second, softer light sits opposite.
+  final Alignment light;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tone = ref.watch(skinProvider.select((s) => s.tone));
+    final glow2 = ref.watch(skinProvider.select((s) => s.glow2));
     final glowColor = glow ?? ref.watch(atmosphereGlowProvider);
     String? path = imagePath;
     if (path == null && track != null) path = ref.watch(artPathProvider(track!)).value;
@@ -50,7 +61,8 @@ class AtmosphereBackground extends ConsumerWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (useArtwork)
+          // The blurred artwork layer is skipped under "Reduce effects".
+          if (useArtwork && !ReduceEffects.of(context))
             RepaintBoundary(
               child: AnimatedSwitcher(
                 duration: LulamaTokens.atmosphere,
@@ -72,26 +84,51 @@ class AtmosphereBackground extends ConsumerWidget {
                 ),
               ),
             ),
+          // Main light: a soft bloom from [light], in the song's / skin's glow.
           TweenAnimationBuilder<Color?>(
             tween: ColorTween(end: glowColor),
             duration: LulamaTokens.atmosphere,
             curve: Curves.easeInOut,
-            builder: (_, c, _) => DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, fadeStop, 1],
-                  colors: [
-                    (c ?? glowColor)!.withValues(alpha: glowOpacity),
-                    tone.withValues(alpha: 0.92),
-                    tone,
-                  ],
+            builder: (_, c, _) {
+              final g = (c ?? glowColor)!;
+              return Stack(fit: StackFit.expand, children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: light,
+                      radius: 1.25,
+                      colors: [g.withValues(alpha: glowOpacity), g.withValues(alpha: glowOpacity * 0.35), g.withValues(alpha: 0)],
+                      stops: const [0, 0.45, 1],
+                    ),
+                  ),
                 ),
-              ),
-            ),
+                // Far light: a faint second colour from the opposite side.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: Alignment(-light.x * 0.9, light.y < 0 ? 0.25 : -0.6),
+                      radius: 0.9,
+                      colors: [glow2.withValues(alpha: glowOpacity * farLight), glow2.withValues(alpha: 0)],
+                    ),
+                  ),
+                ),
+                // Settles into the page colour, so lists below stay calm.
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0, fadeStop, 1],
+                      colors: [tone.withValues(alpha: 0), tone.withValues(alpha: 0.75), tone],
+                    ),
+                  ),
+                ),
+              ]);
+            },
           ),
-          child,
+          // Own Material, so list rows and buttons show their tap ripple
+          // above the background colours.
+          Material(type: MaterialType.transparency, child: child),
         ],
       ),
     );

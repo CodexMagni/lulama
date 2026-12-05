@@ -69,11 +69,15 @@ class ArtCache {
   /// URI for the notification / lock screen (always an image).
   Future<Uri> artUriFor(Track t) async => Uri.file((await pathFor(t)) ?? fallbackFile.path);
 
-  /// Called after a rescan so changed covers are picked up again.
-  Future<void> clearMarkers() async {
-    _memory.clear();
-    await for (final f in _dir.list()) {
-      if (f.path.endsWith('.none')) await f.delete();
+  /// After a rescan: look up covers again only for albums that changed.
+  Future<void> forgetAlbums(Set<int> albumIds) async {
+    for (final id in albumIds) {
+      _memory.remove(id);
+      final none = File(p.join(_dir.path, '$id.none'));
+      final file = File(p.join(_dir.path, '$id.jpg'));
+      if (await none.exists()) await none.delete();
+      if (await file.exists()) await file.delete();
     }
   }
+
 }
