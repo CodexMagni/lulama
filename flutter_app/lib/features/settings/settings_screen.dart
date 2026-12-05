@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/app_info.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -107,10 +108,19 @@ class SettingsScreen extends ConsumerWidget {
             category(SettingsSection.library, '${fmtCount(songs)} song${songs == 1 ? '' : 's'} · scan and import'),
             category(SettingsSection.backup, 'Export or restore'),
           ]),
+          const ShelfTitle('LULAMA'),
+          SettingsCard(children: [
+            SettingsRow(
+              icon: LI.info,
+              title: 'About',
+              subtitle: 'Version, privacy, feedback and licences',
+              onTap: () => context.push('/about'),
+            ),
+          ]),
           Padding(
             padding: const EdgeInsets.fromLTRB(32, 26, 32, 8),
             child: Text(
-              'LULAMA 1.0 · offline, no AI\n'
+              '${AppInfo.name} ${AppInfo.version} · offline, no AI\n'
               'No account, no servers and no analytics. Your music, stats and settings stay on this phone.',
               textAlign: TextAlign.center,
               style: T.body(12.5, color: LulamaTokens.text2, height: 1.5),

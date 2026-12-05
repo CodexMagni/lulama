@@ -16,6 +16,7 @@ import '../features/lyrics/lyrics_screen.dart';
 import '../features/now_playing/now_playing_screen.dart';
 import '../features/onboarding/splash_onboarding.dart';
 import '../features/permissions/permissions_screen.dart';
+import '../features/settings/about_screen.dart';
 import '../features/playlists/playlists_screen.dart';
 import '../features/queue/queue_screen.dart';
 import '../features/search/search_screen.dart';
@@ -95,5 +96,6 @@ final appRouter = GoRouter(
     _push('/motion', (_) => const MotionStudioScreen()),
     _push('/settings/:section', (s) => SettingsSectionScreen(section: SettingsSection.fromName(s.pathParameters['section']))),
     _push('/permissions', (_) => const PermissionsScreen()),
+    _push('/about', (_) => const AboutScreen()),
   ],
 );

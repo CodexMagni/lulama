@@ -30,6 +30,8 @@ abstract final class LI {
   static const IconData bell = LucideIcons.bell;
   static const IconData battery = LucideIcons.batteryCharging;
   static const IconData shield = LucideIcons.shieldCheck;
+  static const IconData info = LucideIcons.info;
+  static const IconData mail = LucideIcons.mail;
   static const IconData phone = LucideIcons.smartphone;
   static const IconData moon = LucideIcons.moon;
   static const IconData lock = LucideIcons.lock;
