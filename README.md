@@ -1,12 +1,26 @@
 # LULAMA
 
-LULAMA is a personal music player project. The Android app is built with Flutter and plays music stored on your device. The repository also contains a React/Vite web app.
+LULAMA is a private, offline music player for Android. It plays the music already on your phone, with no account, no ads and no internet. It is built with Flutter. The repository also contains an older React/Vite web prototype.
 
 ## Project layout
 
-- `flutter_app/` - Flutter app for Android.
-- `src/` - React/Vite web app.
-- `flutter_app/RUN_ANDROID.md` - detailed Android setup and phone instructions.
+- `flutter_app/`: the Android app (the product).
+- `docs/`: features, testing, release guide, store listing and privacy policy.
+- `CHANGELOG.md`: what changed in each version.
+- `src/`, `index.html`, `vite.config.ts`: the React/Vite web prototype (not part of the Android app).
+- `expo_app/`: an unused stub (see `docs/IMPROVEMENTS.md`).
+- `flutter_app/RUN_ANDROID.md`: detailed Android setup and phone instructions.
+
+## Documents
+
+| Document | For |
+|---|---|
+| [docs/FEATURES.md](docs/FEATURES.md) | Everything LULAMA can do |
+| [docs/TESTING.md](docs/TESTING.md) | Automated checks and a manual test checklist |
+| [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md) | Signing, building and publishing on Google Play |
+| [docs/STORE_LISTING.md](docs/STORE_LISTING.md) | Play Store texts and screenshots to take |
+| [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md) | The privacy policy to host online |
+| [docs/IMPROVEMENTS.md](docs/IMPROVEMENTS.md) | What the market-ready pass changed, and what is left |
 
 ## Android app
 
@@ -27,22 +41,19 @@ flutter test
 flutter run
 ```
 
-### Build and install the release APK
+### Release builds
+
+Release builds are shrunk and obfuscated. They are signed with your upload key from `flutter_app/android/key.properties` (git-ignored, never committed); without it, they fall back to the debug key, which is fine for your own phone but not for Google Play. See [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md).
 
 From `flutter_app/`:
 
 ```powershell
-flutter build apk --release
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols   # for Google Play
+flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols   # for your phone
+adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
 ```
 
-The APK is created at `flutter_app/build/app/outputs/flutter-apk/app-release.apk`.
-To install it on a connected Android device with ADB:
-
-```powershell
-adb install -r build\app\outputs\flutter-apk\app-release.apk
-```
-
-You can also copy the APK to your phone and open it to install. Installing over the existing app updates it while keeping its data, provided the package name and signing key match.
+The app bundle is created at `flutter_app/build/app/outputs/bundle/release/app-release.aab`. Keep `build/symbols` for every released version.
 
 ## Web app
 
@@ -57,7 +68,7 @@ Create a production build with `npm run build`.
 
 ## Credentials
 
-Never commit API keys, passwords, or local `.env` files. Keep real credentials in an ignored local environment file or a trusted secrets manager. The checked-in `.env.example` must contain placeholders only.
+Never commit API keys, passwords, keystores (`*.jks`), `key.properties` or local `.env` files. Keep real credentials in an ignored local environment file or a trusted secrets manager. The checked-in `.env.example` must contain placeholders only.
 
 ## Push this project to GitHub
 
