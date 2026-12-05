@@ -97,10 +97,15 @@ List<PermItem> permItems(WidgetRef ref) => [
       PermItem(
         icon: LI.battery,
         title: 'Run in the background',
-        does: 'Lets music keep playing with the screen off. Some phones (Honor, Huawei, Xiaomi) stop background apps to save battery.',
+        does: 'Lets music keep playing with the screen off. Some phones (Honor, Huawei, Xiaomi) stop background apps to save battery. '
+            'Opens your phone\'s battery list: choose "All apps", then LULAMA, then "Don\'t optimise".',
         without: 'Your phone may stop the music a few minutes after the screen turns off.',
-        status: () async => _fromStatus(await Permission.ignoreBatteryOptimizations.status),
-        request: () async => _fromStatus(await Permission.ignoreBatteryOptimizations.request()),
+        status: () async => await ref.read(scannerProvider).batteryExempt() ? PermState.allowed : PermState.notAllowed,
+        request: () async {
+          final scanner = ref.read(scannerProvider);
+          await scanner.openBatterySettings();
+          return await scanner.batteryExempt() ? PermState.allowed : PermState.notAllowed;
+        },
       ),
       PermItem(
         icon: LI.mic,

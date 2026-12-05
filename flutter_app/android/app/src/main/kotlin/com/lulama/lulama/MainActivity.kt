@@ -76,6 +76,14 @@ class MainActivity : AudioServiceActivity() {
                     openNotificationSettings()
                     result.success(null)
                 }
+                "batteryExempt" -> result.success(batteryExempt())
+                "openBatterySettings" -> {
+                    openBatterySettings()
+                    result.success(null)
+                }
+                "sendEmail" -> result.success(
+                    sendEmail(call.argument<String>("to") ?: "", call.argument<String>("subject") ?: "")
+                )
                 "setIcon" -> result.success(setIcon(call.argument<String>("name") ?: "person"))
                 else -> result.notImplemented()
             }
@@ -183,6 +191,45 @@ class MainActivity : AudioServiceActivity() {
                 Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
+        }
+    }
+
+    /** True when the phone already lets LULAMA run unrestricted in the background. */
+    private fun batteryExempt(): Boolean {
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return pm.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /**
+     * Opens the phone's battery-optimisation list so the user can exempt
+     * LULAMA themselves. No permission needed (Google Play does not allow
+     * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS for music players).
+     */
+    private fun openBatterySettings() {
+        try {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: Exception) {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
+    /** Opens the user's email app with a new message. False when there is none. */
+    private fun sendEmail(to: String, subject: String): Boolean {
+        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+            .putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+            .putExtra(Intent.EXTRA_SUBJECT, subject)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            startActivity(i)
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 

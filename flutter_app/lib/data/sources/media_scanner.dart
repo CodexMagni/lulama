@@ -58,6 +58,36 @@ class MediaScanner {
     } catch (_) {}
   }
 
+  /// Android only: true when the phone lets LULAMA run unrestricted in
+  /// the background (exempt from battery optimisation).
+  Future<bool> batteryExempt() async {
+    if (!Platform.isAndroid) return true;
+    try {
+      return await _ch.invokeMethod<bool>('batteryExempt') ?? true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Opens the phone's battery-optimisation list. LULAMA can't ask for the
+  /// exemption itself: Google Play doesn't allow that for music players.
+  Future<void> openBatterySettings() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _ch.invokeMethod('openBatterySettings');
+    } catch (_) {}
+  }
+
+  /// Opens the email app with a new message. False when there is none.
+  Future<bool> sendEmail(String to, String subject) async {
+    if (!Platform.isAndroid) return false;
+    try {
+      return await _ch.invokeMethod<bool>('sendEmail', {'to': to, 'subject': subject}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Android only: Battery Saver, battery level and charging, now and on
   /// every change (repeats removed).
   Stream<PowerState> powerState() {

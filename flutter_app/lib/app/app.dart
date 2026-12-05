@@ -161,15 +161,30 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
 
   /// Many phones (Honor, Huawei, Xiaomi, Samsung) kill a swiped-away app,
   /// foreground service and all, unless it is exempt from battery
-  /// optimisation. Ask once, the first time music plays; never nag.
+  /// optimisation. Say so once, the first time music plays; never nag.
+  /// (Play doesn't let music players request the exemption directly, so
+  /// the button opens the phone's battery list.)
   Future<void> _askToRunInBackgroundOnce() async {
     if (!Platform.isAndroid) return;
     final prefs = ref.read(prefsProvider);
     const key = 'askedBackgroundPlayback';
     if (prefs.getBool(key) ?? false) return;
     await prefs.setBool(key, true);
-    if (await Permission.ignoreBatteryOptimizations.isGranted) return;
-    await Permission.ignoreBatteryOptimizations.request();
+    final scanner = ref.read(scannerProvider);
+    // After the notification check, so the two messages don't overlap.
+    await Future<void>.delayed(const Duration(seconds: 16));
+    if (!mounted || await scanner.batteryExempt()) return;
+    _messenger.currentState?.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 12),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: ref.read(skinProvider).surface,
+      content: const Text('Some phones stop music when the screen is off. To keep it playing, set LULAMA to "Don\'t optimise" in battery settings.'),
+      action: SnackBarAction(
+        label: 'Open',
+        textColor: ref.read(skinProvider).accent,
+        onPressed: scanner.openBatterySettings,
+      ),
+    ));
   }
 
   @override
