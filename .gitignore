@@ -16,4 +16,3 @@ local.properties
 .dart_tool/
 .expo/
 .claude/settings.local.json
-path/to/file
