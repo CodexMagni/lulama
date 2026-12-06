@@ -260,11 +260,9 @@ void main() {
       expect(parseHex('zz'), isNull);
       expect(toHex(const Color(0xFFD4FF24)), '#D4FF24');
     });
-    test('skin share code round-trips', () {
-      final s = skinPresets[2].copyWith(name: 'Phathu Night', cornerScale: 1.2);
-      final back = decodeSkinCode(encodeSkinCode(s));
-      expect(back, s);
-      expect(decodeSkinCode('LULAMA1:nonsense'), isNull);
+    test('the saved look (layout choices) round-trips through JSON', () {
+      final s = defaultLook.copyWith(player: NowPlayingLayout.capsule, nav: NavStyle.orbit, buttons: ButtonStyleKind.solid);
+      expect(SkinConfig.fromJson(s.toJson()), s);
     });
   });
 

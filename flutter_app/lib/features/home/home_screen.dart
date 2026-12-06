@@ -47,7 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final cards = ref.watch(homeCardsProvider(_tab));
     final active = cards.isEmpty ? null : cards[math.min(_active, cards.length - 1)];
     final settings = ref.watch(settingsProvider);
-    final cardGlow = active == null ? null : glowFor(ref.watch(paletteProvider(active)).value, settings);
+    final cardGlow = active == null ? null : glowFor(ref.watch(paletteProvider(active)).value);
     final hasMini = ref.watch(currentTrackProvider.select((t) => t != null));
 
     return AtmosphereBackground(

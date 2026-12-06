@@ -9,6 +9,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../audio/effects/sound_controller.dart';
 import '../audio/player_controller.dart';
+import '../core/atmosphere/aura_controller.dart';
+import '../core/theme/aura.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/reduce_effects.dart';
 import '../core/widgets/ui_scale.dart';
@@ -246,7 +248,14 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
             // Whole-app size (Settings → Display size).
             child: UiScale(
               scale: ref.watch(settingsProvider.select((s) => s.displayScale)),
-              child: ReduceEffects(reduced: reduceEffects, child: child ?? const SizedBox()),
+              child: ReduceEffects(
+                reduced: reduceEffects,
+                child: AuraScope(
+                  colors: ref.watch(auraColorsProvider),
+                  reduceMotion: reduceEffects || Motion.reduced,
+                  child: child ?? const SizedBox(),
+                ),
+              ),
             ),
           ),
           );

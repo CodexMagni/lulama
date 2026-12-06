@@ -86,32 +86,12 @@ List<Widget> _appearance(BuildContext context, WidgetRef ref) {
   final s = ref.watch(settingsProvider);
   return [
     SettingsCard(children: [
-      SettingsRow(icon: LI.palette, title: 'Design Studio', subtitle: s.skin.name, onTap: () => context.push('/design')),
+      SettingsRow(icon: LI.palette, title: 'Design Studio', subtitle: 'Player style, buttons and navigation', onTap: () => context.push('/design')),
       SettingsRow(
         icon: LI.sparkles,
         title: 'Motion Studio',
         subtitle: s.motion.reduce ? 'Reduced' : s.motion.style.label,
         onTap: () => context.push('/motion'),
-      ),
-    ]),
-    const SectionLabel('Colour from artwork'),
-    SettingsCard(children: [
-      SettingsToggle(
-        title: 'Colour from artwork',
-        subtitle: 'Blend each song\'s cover colours into your theme',
-        value: s.colourFromArtwork,
-        onChanged: (v) => _set(ref, (x) => x.copyWith(colourFromArtwork: v)),
-      ),
-      SettingsToggle(
-        title: 'Tint the whole app',
-        subtitle: 'Use the playing song\'s colour on every screen, not just the player',
-        value: s.tintWholeApp,
-        onChanged: (v) => _set(ref, (x) => x.copyWith(tintWholeApp: v)),
-      ),
-      SettingsSlider(
-        title: 'Artwork colour strength',
-        value: s.skin.atmosphereIntensity,
-        onChanged: (v) => _set(ref, (x) => x.copyWith(skin: x.skin.copyWith(atmosphereIntensity: v))),
       ),
     ]),
     const SectionLabel('Performance'),

@@ -96,7 +96,7 @@ void main() {
               ),
               [
                 ...await _overrides(),
-                skinProvider.overrideWithValue(inkSkin.copyWith(nav: nav)),
+                skinProvider.overrideWithValue(defaultLook.copyWith(nav: nav)),
               ],
             ),
           );
@@ -263,7 +263,7 @@ void main() {
     expect(find.text("The name can't be empty."), findsOneWidget);
   });
 
-  testWidgets('Design Studio applies a skin live', (tester) async {
+  testWidgets('Design Studio applies layout choices live', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.6;
     addTearDown(tester.view.reset);
@@ -281,20 +281,16 @@ void main() {
       ),
     );
     await tester.pump();
-    // Scroll the skins row itself (it grows as skins are added).
-    await tester.scrollUntilVisible(
-      find.text('Velvet'),
-      150,
-      scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.right).first,
-    );
-    await tester.ensureVisible(find.text('Velvet'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Velvet'));
+    expect(find.text('LULAMA Orchid'), findsNothing, reason: 'no colour designs any more');
+    await tester.tap(find.text('Capsule'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.ensureVisible(find.text('Icons only'));
+    await tester.tap(find.text('Icons only'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Use this design'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(captured.read(skinProvider).name, 'Velvet');
-    expect(captured.read(skinProvider).player, NowPlayingLayout.cinematic);
+    expect(captured.read(skinProvider).player, NowPlayingLayout.capsule);
+    expect(captured.read(skinProvider).nav, NavStyle.iconsOnly);
     await tester.pump(const Duration(seconds: 3)); // let the toast finish
   });
 }

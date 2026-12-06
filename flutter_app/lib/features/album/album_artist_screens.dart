@@ -147,7 +147,7 @@ class _DetailScaffold extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
-    final glow = cover == null ? settings.skin.glow : glowFor(ref.watch(paletteProvider(cover!)).value, settings.copyWith(colourFromArtwork: true));
+    final glow = cover == null ? settings.skin.glow : glowFor(ref.watch(paletteProvider(cover!)).value);
     return Scaffold(
       backgroundColor: settings.skin.tone,
       body: AtmosphereBackground(

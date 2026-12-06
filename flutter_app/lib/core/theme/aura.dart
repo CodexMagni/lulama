@@ -1,0 +1,330 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+/// AURA: LULAMA's one design system. The music is the colour: the playing
+/// song's artwork gives the accent, and everything else stays calm so the
+/// artwork stands out.
+///
+/// Every screen takes colour, type, spacing, radius, motion and icon sizes
+/// from here, and nowhere else. See docs/DESIGN_SYSTEM.md.
+
+// ── Spacing ────────────────────────────────────────────────────────────────
+
+/// The only spacing values: 4, 8, 12, 16, 24, 32, 48.
+abstract final class AuraSpace {
+  static const double xxs = 4;
+  static const double xs = 8;
+  static const double sm = 12;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
+  static const double xxl = 48;
+  static const all = [xxs, xs, sm, md, lg, xl, xxl];
+
+  /// Left and right edge of every screen.
+  static const double page = lg;
+}
+
+// ── Corner radius ──────────────────────────────────────────────────────────
+
+abstract final class AuraRadius {
+  static const double small = 8;
+  static const double medium = 16;
+  static const double large = 28;
+  static const double full = 999;
+  static const all = [small, medium, large, full];
+}
+
+// ── Icons ──────────────────────────────────────────────────────────────────
+
+/// One icon set (lucide), two sizes.
+abstract final class AuraIcon {
+  static const double small = 20;
+  static const double large = 24;
+
+  /// Smallest touch target around any tappable thing.
+  static const double target = 48;
+}
+
+// ── Motion ─────────────────────────────────────────────────────────────────
+
+abstract final class AuraMotion {
+  static const fast = Duration(milliseconds: 150);
+  static const normal = Duration(milliseconds: 250);
+  static const slow = Duration(milliseconds: 450);
+
+  /// Accent colour change between songs.
+  static const colour = Duration(milliseconds: 600);
+
+  /// The standard curve for everything.
+  static const Curve standard = Curves.easeOutCubic;
+
+  /// The playful one: a small overshoot (likes, squishy buttons).
+  static const Curve spring = Curves.easeOutBack;
+
+  /// [d], or zero when the phone's "Remove animations" or LULAMA's
+  /// Reduce effects / reduce motion is on.
+  static Duration of(BuildContext context, Duration d) => reduced(context) ? Duration.zero : d;
+
+  static bool reduced(BuildContext context) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return true;
+    return Aura.maybeOf(context)?.reduceMotion ?? false;
+  }
+}
+
+// ── Colour ─────────────────────────────────────────────────────────────────
+
+enum AuraBase { dark, light }
+
+/// Text and surface colours for one base, plus the accent and a faint
+/// artwork tint. Built by [AuraColors.resolve]; animate with [lerp].
+@immutable
+class AuraColors {
+  const AuraColors({
+    required this.base,
+    required this.background,
+    required this.card,
+    required this.raised,
+    required this.text,
+    required this.text2,
+    required this.text3,
+    required this.hairline,
+    required this.accent,
+    required this.onAccent,
+    required this.tint,
+    required this.danger,
+  });
+
+  final AuraBase base;
+
+  /// Level 1: the page.
+  final Color background;
+
+  /// Level 2: cards and rows (frosted, faintly tinted by the artwork).
+  final Color card;
+
+  /// Level 3: sheets, menus, dialogs.
+  final Color raised;
+
+  /// Primary, secondary and quiet text. text and text2 pass WCAG AA (4.5:1)
+  /// on all three surfaces; text3 is for decoration only, never for words.
+  final Color text;
+  final Color text2;
+  final Color text3;
+  final Color hairline;
+
+  /// From the artwork, adjusted to 4.5:1 on [background] (and on [card]).
+  final Color accent;
+
+  /// Text and icons on [accent].
+  final Color onAccent;
+
+  /// The artwork's colour, softened: glows and gradients behind content.
+  final Color tint;
+  final Color danger;
+
+  bool get isDark => base == AuraBase.dark;
+
+  /// Near-black (never pure black) and a soft off-white.
+  static const darkBackground = Color(0xFF121114);
+  static const lightBackground = Color(0xFFF6F4F2);
+
+  /// LULAMA's own colour when nothing is playing or the art is greyscale.
+  static const brandSeed = Color(0xFF64165D);
+
+  static AuraColors resolve({required AuraBase base, Color? artwork}) {
+    final dark = base == AuraBase.dark;
+    final seed = artwork ?? brandSeed;
+    final background = dark ? darkBackground : lightBackground;
+    final white = dark ? Colors.white : Colors.black;
+    // A whisper of the artwork in each surface: same family, calm.
+    final cardBase = Color.alphaBlend(white.withValues(alpha: dark ? 0.07 : 0.045), background);
+    final card = Color.alphaBlend(seed.withValues(alpha: dark ? 0.06 : 0.04), cardBase);
+    final raisedBase = dark ? const Color(0xFF221F25) : Colors.white;
+    final raised = Color.alphaBlend(seed.withValues(alpha: dark ? 0.07 : 0.03), raisedBase);
+    final text = dark ? const Color(0xFFF4F2F5) : const Color(0xFF16141A);
+    final text2 = dark ? const Color(0xFFB9B4BD) : const Color(0xFF55505B);
+    final accent = readableOn(readableOn(seed, background), card);
+    return AuraColors(
+      base: base,
+      background: background,
+      card: card,
+      raised: raised,
+      text: text,
+      text2: text2,
+      text3: text.withValues(alpha: 0.38),
+      hairline: text.withValues(alpha: dark ? 0.12 : 0.1),
+      accent: accent,
+      onAccent: contrast(accent, Colors.white) >= contrast(accent, const Color(0xFF111111)) ? Colors.white : const Color(0xFF111111),
+      tint: _quietTint(_soft(seed, dark), background, text2),
+      danger: dark ? const Color(0xFFFF8A7A) : const Color(0xFFB3261E),
+    );
+  }
+
+  static AuraColors lerp(AuraColors a, AuraColors b, double t) => AuraColors(
+        base: t < 0.5 ? a.base : b.base,
+        background: Color.lerp(a.background, b.background, t)!,
+        card: Color.lerp(a.card, b.card, t)!,
+        raised: Color.lerp(a.raised, b.raised, t)!,
+        text: Color.lerp(a.text, b.text, t)!,
+        text2: Color.lerp(a.text2, b.text2, t)!,
+        text3: Color.lerp(a.text3, b.text3, t)!,
+        hairline: Color.lerp(a.hairline, b.hairline, t)!,
+        accent: Color.lerp(a.accent, b.accent, t)!,
+        onAccent: t < 0.5 ? a.onAccent : b.onAccent,
+        tint: Color.lerp(a.tint, b.tint, t)!,
+        danger: Color.lerp(a.danger, b.danger, t)!,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AuraColors &&
+      other.base == base &&
+      other.background == background &&
+      other.card == card &&
+      other.raised == raised &&
+      other.accent == accent &&
+      other.tint == tint &&
+      other.text == text;
+
+  @override
+  int get hashCode => Object.hash(base, background, card, raised, accent, tint, text);
+}
+
+/// Glow colour: the artwork hue, kept deep on dark and light on light.
+Color _soft(Color seed, bool dark) {
+  final h = HSLColor.fromColor(seed);
+  return dark
+      ? h.withLightness(h.lightness.clamp(0.22, 0.42)).toColor()
+      : h.withLightness(h.lightness.clamp(0.72, 0.86)).withSaturation(math.min(h.saturation, 0.7)).toColor();
+}
+
+/// Strongest glow behind text (headers): the tint at this opacity.
+const headerGlow = 0.6;
+
+/// Darkens (on dark) or lightens (on light) the tint until secondary text
+/// still reads at 4.5:1 where the glow is strongest.
+Color _quietTint(Color tint, Color background, Color text2) {
+  final dark = _lum(background) < 0.5;
+  var h = HSLColor.fromColor(tint);
+  bool ok() => contrast(text2, Color.alphaBlend(h.toColor().withValues(alpha: headerGlow), background)) >= 4.6;
+  for (var i = 0; i < 60 && !ok(); i++) {
+    h = h.withLightness((h.lightness + (dark ? -0.01 : 0.01)).clamp(0.0, 1.0));
+  }
+  return h.toColor();
+}
+
+double _lum(Color c) {
+  double ch(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+}
+
+/// WCAG contrast ratio, 1 … 21.
+double contrast(Color a, Color b) {
+  final la = _lum(a), lb = _lum(b);
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+/// [c] with its lightness moved (keeping its hue) until it reaches [min]
+/// contrast on [bg]: lighter on dark backgrounds, darker on light ones.
+Color readableOn(Color c, Color bg, {double min = 4.5}) {
+  if (contrast(c, bg) >= min) return c;
+  final lighten = _lum(bg) < 0.5;
+  var h = HSLColor.fromColor(c.withValues(alpha: 1));
+  for (var i = 0; i < 100 && contrast(h.toColor(), bg) < min; i++) {
+    final l = (h.lightness + (lighten ? 0.01 : -0.01)).clamp(0.0, 1.0);
+    h = h.withLightness(l);
+    if (l == 0 || l == 1) break;
+  }
+  return h.toColor();
+}
+
+// ── Type ───────────────────────────────────────────────────────────────────
+
+/// The one type scale. Inter Tight for display/title/heading, Inter for
+/// body/caption. Sizes follow the phone's text size (TextScaler).
+abstract final class AuraType {
+  static List<FontVariation> _w(FontWeight w) => [FontVariation('wght', w.value.toDouble())];
+
+  static TextStyle _tight(double size, FontWeight w, double tracking, double height) => TextStyle(
+        fontFamily: 'InterTight',
+        fontSize: size,
+        fontWeight: w,
+        fontVariations: _w(w),
+        letterSpacing: size * tracking,
+        height: height,
+      );
+
+  static TextStyle _inter(double size, FontWeight w, double height) => TextStyle(
+        fontFamily: 'Inter',
+        fontSize: size,
+        fontWeight: w,
+        fontVariations: _w(w),
+        height: height,
+      );
+
+  /// Screen titles and hero text.
+  static final display = _tight(28, FontWeight.w700, -0.03, 1.1);
+
+  /// Big names (Now Playing title, album name).
+  static final title = _tight(20, FontWeight.w600, -0.02, 1.2);
+
+  /// Section headers and card titles.
+  static final heading = _tight(16, FontWeight.w600, -0.01, 1.25);
+
+  /// Lists, buttons, paragraphs.
+  static final body = _inter(15, FontWeight.w400, 1.35);
+
+  /// Secondary lines, labels, times.
+  static final caption = _inter(12.5, FontWeight.w400, 1.3);
+
+  static const all = ['display', 'title', 'heading', 'body', 'caption'];
+
+  static const tabular = [FontFeature.tabularFigures()];
+}
+
+// ── Scope ──────────────────────────────────────────────────────────────────
+
+/// Gives every widget below it the current [AuraColors], fading to new
+/// colours over [AuraMotion.colour] when the song (or base) changes.
+class AuraScope extends StatelessWidget {
+  const AuraScope({super.key, required this.colors, this.reduceMotion = false, required this.child});
+  final AuraColors colors;
+  final bool reduceMotion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = reduceMotion || (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    return TweenAnimationBuilder<AuraColors>(
+      tween: _AuraTween(end: colors),
+      duration: still ? Duration.zero : AuraMotion.colour,
+      curve: AuraMotion.standard,
+      builder: (_, c, child) => Aura(colors: c, reduceMotion: reduceMotion, child: child!),
+      child: child,
+    );
+  }
+}
+
+class _AuraTween extends Tween<AuraColors> {
+  _AuraTween({super.end});
+  @override
+  AuraColors lerp(double t) => AuraColors.lerp(begin ?? end!, end!, t);
+}
+
+class Aura extends InheritedWidget {
+  const Aura({super.key, required this.colors, this.reduceMotion = false, required super.child});
+  final AuraColors colors;
+  final bool reduceMotion;
+
+  static final _fallback = AuraColors.resolve(base: AuraBase.dark);
+
+  static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
+
+  /// The current colours (dark brand colours outside an [AuraScope]).
+  static AuraColors of(BuildContext context) => maybeOf(context)?.colors ?? _fallback;
+
+  @override
+  bool updateShouldNotify(Aura old) => old.colors != colors || old.reduceMotion != reduceMotion;
+}

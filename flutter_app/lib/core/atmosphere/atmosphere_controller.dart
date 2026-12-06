@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../audio/player_controller.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
-import '../../data/repositories/settings_repository.dart';
+import '../theme/aura.dart';
+import 'aura_controller.dart';
 import 'palette_extractor.dart';
 
 /// Resolved cover path for a track (null = use the person artwork).
@@ -39,33 +39,12 @@ Future<ArtPalette> _defaultPalette() => _defaultPaletteFuture ??= extractPalette
 /// Synchronous peek used to avoid a colour flash when scrolling.
 ArtPalette? peekPalette(Track t) => _memory[t.albumId];
 
-/// The glow colour for a track given the skin and settings (section 8).
-Color glowFor(ArtPalette? p, AppSettings s) {
-  final skinGlow = s.skin.glow;
-  if (!s.colourFromArtwork || p == null || !p.chromatic) return skinGlow;
-  return Color.lerp(skinGlow, p.vibrant, s.skin.atmosphereIntensity)!;
-}
+/// The glow colour for any cover (album and artist pages use the cover
+/// they show; the rest of the app follows the playing song).
+Color glowFor(ArtPalette? p) => auraFor(p, AuraBase.dark).tint;
 
 /// App-wide glow, following the song that is playing.
-/// Only these settings affect the glow, so playback-time settings writes
-/// (volume, etc.) don't recompute it or rebuild every background.
-final _glowSettingsProvider = Provider<AppSettings>((ref) {
-  final (skin, fromArt, tint) =
-      ref.watch(settingsProvider.select((s) => (s.skin, s.colourFromArtwork, s.tintWholeApp)));
-  return AppSettings(skin: skin, colourFromArtwork: fromArt, tintWholeApp: tint);
-});
-
-final atmosphereGlowProvider = Provider<Color>((ref) {
-  final s = ref.watch(_glowSettingsProvider);
-  final t = ref.watch(currentTrackProvider);
-  if (t == null || !s.tintWholeApp) return s.skin.glow;
-  return glowFor(ref.watch(paletteProvider(t)).value, s);
-});
+final atmosphereGlowProvider = Provider<Color>((ref) => ref.watch(auraColorsProvider).tint);
 
 /// Glow for the Now Playing family of screens (always follows the song).
-final playerGlowProvider = Provider<Color>((ref) {
-  final s = ref.watch(_glowSettingsProvider);
-  final t = ref.watch(currentTrackProvider);
-  if (t == null) return s.skin.glow;
-  return glowFor(ref.watch(paletteProvider(t)).value, s);
-});
+final playerGlowProvider = Provider<Color>((ref) => ref.watch(auraColorsProvider).tint);

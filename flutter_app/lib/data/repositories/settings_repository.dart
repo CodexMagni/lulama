@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/atmosphere/aura_controller.dart';
 import '../../core/skins/skin_config.dart';
 import '../../core/theme/motion.dart';
 
@@ -25,10 +26,7 @@ class AppSettings {
     this.onboarded = false,
     this.appName = 'LULAMA',
     this.userName = '',
-    this.skin = orchidSkin,
-    this.savedSkins = const [],
-    this.colourFromArtwork = true,
-    this.tintWholeApp = true,
+    this.skin = defaultLook,
     this.holdSeekStep = 5,
     this.eqEnabled = false,
     this.eqBands = const [0, 0, 0, 0, 0],
@@ -76,9 +74,6 @@ class AppSettings {
   final String appName;
   final String userName;
   final SkinConfig skin;
-  final List<SkinConfig> savedSkins;
-  final bool colourFromArtwork;
-  final bool tintWholeApp;
   final int holdSeekStep;
   final bool eqEnabled;
   final List<double> eqBands;
@@ -154,9 +149,6 @@ class AppSettings {
     String? appName,
     String? userName,
     SkinConfig? skin,
-    List<SkinConfig>? savedSkins,
-    bool? colourFromArtwork,
-    bool? tintWholeApp,
     int? holdSeekStep,
     bool? eqEnabled,
     List<double>? eqBands,
@@ -204,9 +196,6 @@ class AppSettings {
         appName: appName ?? this.appName,
         userName: userName ?? this.userName,
         skin: skin ?? this.skin,
-        savedSkins: savedSkins ?? this.savedSkins,
-        colourFromArtwork: colourFromArtwork ?? this.colourFromArtwork,
-        tintWholeApp: tintWholeApp ?? this.tintWholeApp,
         holdSeekStep: holdSeekStep ?? this.holdSeekStep,
         eqEnabled: eqEnabled ?? this.eqEnabled,
         eqBands: eqBands ?? this.eqBands,
@@ -255,9 +244,6 @@ class AppSettings {
         'appName': appName,
         'userName': userName,
         'skin': skin.toJson(),
-        'savedSkins': savedSkins.map((s) => s.toJson()).toList(),
-        'colourFromArtwork': colourFromArtwork,
-        'tintWholeApp': tintWholeApp,
         'holdSeekStep': holdSeekStep,
         'eqEnabled': eqEnabled,
         'eqBands': eqBands,
@@ -310,9 +296,6 @@ class AppSettings {
       appName: j['appName'] as String? ?? d.appName,
       userName: j['userName'] as String? ?? d.userName,
       skin: skin(j['skin']) ?? d.skin,
-      savedSkins: list(j['savedSkins'], skin).whereType<SkinConfig>().toList(),
-      colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
-      tintWholeApp: j['tintWholeApp'] as bool? ?? d.tintWholeApp,
       holdSeekStep: j['holdSeekStep'] as int? ?? d.holdSeekStep,
       eqEnabled: j['eqEnabled'] as bool? ?? d.eqEnabled,
       eqBands: j['eqBands'] is List ? list(j['eqBands'], (e) => (e as num).toDouble()) : d.eqBands,
@@ -359,53 +342,14 @@ class AppSettings {
 }
 
 const _key = 'lulama_settings_v1';
-const _designKey = 'lulama_orchid_design_v1';
-
-/// Moves saved settings to the default colours (LULAMA Orchid). Only colours change:
-/// the player, navigation, buttons, cards and corners stay as chosen. A
-/// look the person made but never saved is kept in their saved skins.
-AppSettings adoptDefaultColours(AppSettings s) {
-  final old = s.skin;
-  final known = skinPresets.contains(old) || s.savedSkins.contains(old);
-  const keptName = 'My previous look';
-  return s.copyWith(
-    skin: old.copyWith(
-      name: orchidSkin.name,
-      tone: orchidSkin.tone,
-      glow: orchidSkin.glow,
-      accent: orchidSkin.accent,
-      atmosphereIntensity: orchidSkin.atmosphereIntensity,
-    ),
-    savedSkins: known
-        ? s.savedSkins
-        : [...s.savedSkins.where((x) => x.name != keptName), old.copyWith(name: keptName)],
-    // Widget colours move too, unless the person picked their own.
-    widgetBg: const {0xFF0B1020, 0xFF313838}.contains(s.widgetBg) ? 0xFF171317 : s.widgetBg,
-    widgetAccent: const {0xFFD4FF24, 0xFF1CBECB}.contains(s.widgetAccent) ? 0xFFA7E8D7 : s.widgetAccent,
-  );
-}
-
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() {
     final prefs = ref.read(prefsProvider);
     final raw = prefs.getString(_key);
-    if (raw == null) {
-      // A fresh install already starts on the default colours. Mark the move as
-      // done, or the next launch would undo a skin picked in between.
-      prefs.setBool(_designKey, true);
-      return const AppSettings();
-    }
+    if (raw == null) return const AppSettings();
     try {
-      var s = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      // One-time move to the default colours (LULAMA Orchid). After this, any skin the
-      // person picks is kept.
-      if (!(prefs.getBool(_designKey) ?? false)) {
-        s = adoptDefaultColours(s);
-        prefs.setString(_key, jsonEncode(s.toJson()));
-        prefs.setBool(_designKey, true);
-      }
-      return s;
+      return AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     } catch (_) {
       return const AppSettings();
     }
@@ -423,7 +367,13 @@ class SettingsNotifier extends Notifier<AppSettings> {
 final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);
 
 /// Narrow selectors so widgets rebuild only when their slice changes.
-final skinProvider = Provider<SkinConfig>((ref) => ref.watch(settingsProvider.select((s) => s.skin)));
+/// The look in use: the layout choices from Design Studio, coloured by Aura
+/// (the playing song's artwork).
+final skinProvider = Provider<SkinConfig>((ref) {
+  final layout = ref.watch(settingsProvider.select((s) => s.skin));
+  final a = ref.watch(auraColorsProvider);
+  return layout.copyWith(tone: a.background, glow: a.tint, accent: a.accent, atmosphereIntensity: 1, cornerScale: 1);
+});
 final appNameProvider = Provider<String>((ref) => ref.watch(settingsProvider.select((s) => s.appName)));
 
 final motionPrefsProvider = Provider<MotionPrefs>((ref) => ref.watch(settingsProvider.select((s) => s.motion)));
