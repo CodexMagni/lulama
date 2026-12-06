@@ -2,6 +2,21 @@
 
 LULAMA is a private, offline music player for Android. It plays the music already on your phone, with no account, no ads and no internet. It is built with Flutter. The repository also contains an older React/Vite web prototype.
 
+## What it does
+
+- **AURA look:** every screen takes its colours from the artwork of the song that's playing, with text kept readable (WCAG AA) on any cover. Works on small phones, in landscape and on tablets, with large text and TalkBack.
+- **Now Playing:** a breathing orb whose light drifts with the music. Swipe to skip or close, double-tap to seek, long-press for lyrics, sleep timer, EQ and more. Optional visualiser.
+- **Up Next timeline:** what played, what you added and what comes next. Drag to reorder, swipe to remove with Undo, save as a playlist. The queue comes back after a restart.
+- **Made from your listening:** mixes for Morning, Focus, Workout, Late night and Forgotten favourites, On this day, listening stats and a shareable yearly recap.
+- **Library:** browse by folder, hide folders, and search that forgives typos and also searches saved lyrics.
+- **Playback:** gapless playback, crossfade, loudness evening from ReplayGain tags, long tracks resume where you stopped, equaliser, sleep timer, voice control, lock mode and home-screen widgets.
+
+See [docs/WHATS_NEW.md](docs/WHATS_NEW.md) for this release and [docs/FEATURES.md](docs/FEATURES.md) for everything.
+
+## Privacy
+
+LULAMA has no account, no ads, no analytics, no trackers and makes no network calls. Your library, listening history, stats and settings stay on the phone. Nothing leaves it unless you share something yourself, for example a recap card through Android's share sheet. Voice control uses the phone's own speech service. Full policy: [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md).
+
 ## Project layout
 
 - `flutter_app/`: the Android app (the product).
@@ -15,6 +30,8 @@ LULAMA is a private, offline music player for Android. It plays the music alread
 
 | Document | For |
 |---|---|
+| [docs/WHATS_NEW.md](docs/WHATS_NEW.md) | This release: what changed, why, how it was tested, and what to check on a phone |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | AURA: colour, type, spacing, motion, components and layout rules |
 | [docs/FEATURES.md](docs/FEATURES.md) | Everything LULAMA can do |
 | [docs/TESTING.md](docs/TESTING.md) | Automated checks and a manual test checklist |
 | [docs/RELEASE_GUIDE.md](docs/RELEASE_GUIDE.md) | Signing, building and publishing on Google Play |
@@ -40,6 +57,16 @@ flutter analyze
 flutter test
 flutter run
 ```
+
+To see every AURA token and component on a phone, open **Settings → About** and tap the version line 7 times. This opens the hidden Design gallery.
+
+To render every screen to `flutter_app/build/audit/*.png` for a visual check:
+
+```powershell
+flutter test test_audit/screens_audit_test.dart
+```
+
+To render at other sizes, set `AUDIT_SIZE` to `small`, `landscape` or `tablet` before running that command.
 
 ### Release builds
 
@@ -70,17 +97,26 @@ Create a production build with `npm run build`.
 
 Never commit API keys, passwords, keystores (`*.jks`), `key.properties` or local `.env` files. Keep real credentials in an ignored local environment file or a trusted secrets manager. The checked-in `.env.example` must contain placeholders only.
 
-## Push this project to GitHub
+## Push changes to GitHub
 
-Create an empty repository on GitHub, then run these commands from the project root, replacing the URL with your repository URL:
+This project is already connected to `https://github.com/CodexMagni/lulama`. Run these from the project root:
 
 ```powershell
-git init -b main
+git status                       # check what will be committed
 git add .
-git status
-git commit -m "Initial commit"
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
+git commit -m "Describe the change"
+git pull --rebase origin main    # bring in anything already on GitHub
+git push origin main
 ```
 
 Review `git status` before committing and make sure no real credentials or other private files are staged.
+
+If the push is rejected with "fetch first", run the `git pull --rebase` line again, then push. If you get "Permission denied" or a 403 error, you're signed in as an account that can't write to the repository. Run `git credential-manager erase https://github.com`, then push again and sign in with the right account.
+
+### First-time setup on a new computer
+
+```powershell
+git clone https://github.com/CodexMagni/lulama.git
+cd lulama/flutter_app
+flutter pub get
+```
