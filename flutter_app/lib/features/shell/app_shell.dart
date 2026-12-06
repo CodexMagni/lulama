@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/skins/skin_config.dart';
 import '../../core/theme/icons.dart';
@@ -44,7 +45,7 @@ class AppShell extends ConsumerWidget {
                   duration: LulamaTokens.ui,
                   transitionBuilder: (c, a) => SizeTransition(sizeFactor: a, child: FadeTransition(opacity: a, child: c)),
                   child: hasTrack
-                      ? const Padding(padding: EdgeInsets.only(bottom: 8), child: MiniPlayer())
+                      ? const Padding(padding: EdgeInsets.only(bottom: AuraSpace.xs), child: MiniPlayer())
                       : const SizedBox(width: double.infinity),
                 ),
                 GlassNav(index: shell.currentIndex, onTap: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex)),
@@ -96,7 +97,7 @@ class GlassNav extends ConsumerWidget {
       child: SizedBox(
         height: 54,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xs),
           child: LayoutBuilder(builder: (context, c) {
             // Same split as before (selected = 2 shares) but as animatable widths.
             final unit = c.maxWidth / (n + (iconsOnly ? 0 : 1));
@@ -115,7 +116,7 @@ class GlassNav extends ConsumerWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: skin.accent,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AuraRadius.full),
                     boxShadow: [BoxShadow(color: skin.accent.withValues(alpha: 0.35), blurRadius: 18)],
                   ),
                 ),
@@ -153,7 +154,7 @@ class GlassNav extends ConsumerWidget {
                                     duration: reduce ? Duration.zero : LulamaTokens.ui,
                                     opacity: i == index ? 1 : 0,
                                     child: Padding(
-                                      padding: const EdgeInsets.only(left: 8),
+                                      padding: const EdgeInsets.only(left: AuraSpace.xs),
                                       child: ConstrainedBox(
                                         constraints: BoxConstraints(maxWidth: math.max(0, unit * 2 - 8 - 23 - 8 - 28)),
                                         child: Text(_items[i].label,
@@ -240,11 +241,11 @@ class MiniPlayer extends ConsumerWidget {
           child: SizedBox(
             height: 56,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 7, 7, 7),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.xs, AuraSpace.xs, AuraSpace.xs, AuraSpace.xs),
               child: Row(
                 children: [
                   Artwork(track: t, size: 42, circle: true),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AuraSpace.sm),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -312,7 +313,7 @@ class _OrbitNav extends StatelessWidget {
     return DecoratedBox(
       // Glowing rim: a light-to-clear gradient stroke around the glass.
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AuraRadius.full),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -321,7 +322,7 @@ class _OrbitNav extends StatelessWidget {
         boxShadow: [BoxShadow(color: skin.glow.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 10))],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(1.2),
+        padding: const EdgeInsets.all(AuraSpace.xxs),
         child: Glass(
           radius: 999,
           sigma: 20,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/logic/album_insights.dart';
 import '../../core/theme/icons.dart';
@@ -62,7 +63,7 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
         glowOpacity: 0.85,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 24, 28, 20),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.lg, AuraSpace.xl, AuraSpace.lg),
             child: FadeTransition(
               opacity: reduce ? const AlwaysStoppedAnimation(1) : fade,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -74,16 +75,16 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
                   header: true,
                   child: Text(album.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(28, weight: FontWeight.w700)),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AuraSpace.xxs),
                 Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: LulamaTokens.text2)),
-                const SizedBox(height: 18),
+                const SizedBox(height: AuraSpace.md),
                 Text(
                   "That's the end of the record · ${album.tracks.length} songs, ${fmtTotalMinutes(album.totalMs)}. "
                   "You've heard ${h.songsHeard} of ${h.totalSongs} songs on it."
                   '${h.favouriteTrack != null ? ' Your favourite so far: ${h.favouriteTrack!.title}.' : ''}',
                   style: T.body(15, height: 1.4),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: AuraSpace.lg),
                 Row(children: [
                   Expanded(
                     child: LimePill(
@@ -96,7 +97,7 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
                       },
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AuraSpace.sm),
                   GlassButton(
                     icon: liked ? Icons.favorite_rounded : LI.heart,
                     label: liked ? 'Remove album from favourites' : 'Add album to favourites',
@@ -105,7 +106,7 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
                     onTap: () => ref.read(settingsProvider.notifier).toggleAlbumLike(album.id),
                   ),
                 ]),
-                const SizedBox(height: 10),
+                const SizedBox(height: AuraSpace.sm),
                 GlassPill(label: 'Done', expand: true, height: 46, onTap: close),
               ]),
             ),

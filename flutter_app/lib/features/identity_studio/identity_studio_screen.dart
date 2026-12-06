@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/logic/validators.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
@@ -95,15 +96,15 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
         child: Container(
           width: 66,
           height: 66,
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(AuraSpace.xxs),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AuraRadius.medium),
             border: Border.all(color: selected ? Colors.white : Colors.transparent, width: 2),
           ),
           child: c == AppIconChoice.person
               ? const Artwork(track: null, radius: 16)
               : Container(
-                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24)),
+                  decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AuraRadius.medium), border: Border.all(color: Colors.white24)),
                   alignment: Alignment.center,
                   child: LulamaLogo(height: 22, color: fg, accent: acc),
                 ),
@@ -138,7 +139,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
                 bottom: 18,
                 child: Row(children: [
                   LulamaLogo(height: 26, accent: skin.accent),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AuraSpace.md),
                   Expanded(
                     child: Text(
                       (check.value.isEmpty ? 'LULAMA' : check.value).toUpperCase(),
@@ -155,7 +156,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
           ),
           if (_image != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, 0),
               child: Row(children: [
                 Text('Dim', style: T.body(15, color: LulamaTokens.text2)),
                 Expanded(
@@ -168,7 +169,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
               trailing: Text('$count / $appNameMax',
                   style: T.body(14, weight: FontWeight.w600, color: atMax ? LulamaTokens.salmon : LulamaTokens.text2))),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: GlassField(
               controller: _name,
               maxLength: appNameMax,
@@ -178,7 +179,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(26, 8, 22, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, 0),
             child: Text(check.ok ? 'Up to 15 letters, e.g. Phathutshedzo.' : check.error!,
                 style: T.body(14, color: check.ok ? LulamaTokens.text2 : LulamaTokens.salmon)),
           ),
@@ -187,19 +188,19 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
             height: 70,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               children: [
-                for (final c in AppIconChoice.values) Padding(padding: const EdgeInsets.only(right: 10), child: iconChoice(c)),
+                for (final c in AppIconChoice.values) Padding(padding: const EdgeInsets.only(right: AuraSpace.sm), child: iconChoice(c)),
               ],
             ),
           ),
           const SectionLabel('Your name in the greeting'),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: GlassField(controller: _user, hint: 'Your name', maxLength: 24, onChanged: (_) => setState(() {})),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
             child: Text.rich(TextSpan(children: [
               TextSpan(text: 'Hi, ', style: T.display(34, weight: FontWeight.w500)),
               TextSpan(
@@ -209,7 +210,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
             ])),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.lg, 0),
             child: Text(
               'The new name shows everywhere inside the app. The name under the home-screen icon can only switch between a few '
               'built-in names on Android, and can\'t change on iPhone. On Android the launcher icon switches to the bundled icon you pick; '
@@ -234,7 +235,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
                   }),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AuraSpace.md),
               Expanded(child: LimePill(label: 'Save', expand: true, height: 60, fontSize: 16, onTap: check.ok ? _save : null)),
             ]),
           ),

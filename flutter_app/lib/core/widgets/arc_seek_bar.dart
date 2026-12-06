@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/aura.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import '../utils/duration_format.dart';
@@ -129,8 +130,8 @@ class _ArcSeekBarState extends State<ArcSeekBar> {
                 Align(
                   alignment: const Alignment(0, 0.15),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(999)),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
+                    decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(AuraRadius.full)),
                     child: Text(fmtDuration(widget.duration * _drag!),
                         style: T.body(15, weight: FontWeight.w600, color: LulamaTokens.midnight)),
                   ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/theme/icons.dart';
@@ -86,7 +87,7 @@ class OrbPlayer extends ConsumerWidget {
           _Header(onClose: () => context.pop()),
           SizedBox(height: math.max(8, d * 0.12)),
           _Orb(track: track, diameter: d, glow: glow),
-          const SizedBox(height: 18),
+          const SizedBox(height: AuraSpace.md),
           Text(
             'PLAYING FROM ${track.album.toUpperCase()}',
             maxLines: 1,
@@ -95,14 +96,14 @@ class OrbPlayer extends ConsumerWidget {
           ),
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
             child: Column(children: [
               Text(track.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: T.display(28, weight: FontWeight.w700, height: 1.1)),
-              const SizedBox(height: 6),
+              const SizedBox(height: AuraSpace.xs),
               Pressable(
                 onTap: () => context.push('/artist/${Uri.encodeComponent(track.artist)}'),
                 semanticLabel: 'Artist ${track.artist}',
@@ -115,13 +116,13 @@ class OrbPlayer extends ConsumerWidget {
             ]),
           ),
           const Spacer(),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 26), child: _Progress(track: track)),
-          const SizedBox(height: 8),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 22), child: TransportRow(playSize: 68)),
-          const SizedBox(height: 2),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: _Progress(track: track)),
+          const SizedBox(height: AuraSpace.xs),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: TransportRow(playSize: 68)),
+          const SizedBox(height: AuraSpace.xxs),
           const HoldBubble(),
           _ActionRow(track: track),
-          const SizedBox(height: 8),
+          const SizedBox(height: AuraSpace.xs),
         ]),
       ),
     );
@@ -134,9 +135,9 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 6, 8, 0),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.sm, AuraSpace.xs, AuraSpace.xs, 0),
         child: Row(children: [
-          const SizedBox(width: 48),
+          const SizedBox(width: AuraSpace.xxl),
           const Spacer(),
           // A soft glass chip, like a tab you can pull down.
           Pressable(
@@ -147,10 +148,10 @@ class _Header extends StatelessWidget {
               blur: false,
               highlight: false,
               fill: const Color(0x1FFFFFFF),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(LI.down, size: 16, color: Colors.white),
-                const SizedBox(width: 6),
+                const SizedBox(width: AuraSpace.xs),
                 Text('Now playing', style: T.body(13, weight: FontWeight.w500)),
               ]),
             ),
@@ -296,7 +297,7 @@ class _Details extends ConsumerWidget {
       decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xCC080808)),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(28),
+          padding: const EdgeInsets.all(AuraSpace.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (final (i, l) in lines.indexed)
               Text(l,
@@ -335,7 +336,7 @@ class _ActionRow extends ConsumerWidget {
     final upNext = ref.watch(upNextProvider).length;
     final accent = ref.watch(skinProvider.select((s) => s.accent));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 30),
+      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         IconButton(
           tooltip: liked ? 'Unlike' : 'Like',
@@ -359,11 +360,11 @@ class _ActionRow extends ConsumerWidget {
           onTap: () => context.push('/queue'),
           semanticLabel: 'Queue, $upNext up next',
           child: Padding(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AuraSpace.sm),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(LI.queue, color: Colors.white, size: 22),
               if (upNext > 0) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: AuraSpace.xs),
                 Text('$upNext', style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
               ],
             ]),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/effects/sound_controller.dart';
 import '../../audio/player_controller.dart';
 import '../../audio/sleep_timer.dart';
@@ -183,12 +184,12 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
         fadeStop: 0.75,
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: AuraSpace.xl),
             children: [
               const ScreenHeader(title: 'Voice', leadingIcon: LI.close, leadingLabel: 'Close voice'),
-              const SizedBox(height: 22),
+              const SizedBox(height: AuraSpace.lg),
               Center(child: Text(_listening ? 'LISTENING' : 'TAP THE MIC AND SPEAK', style: T.label(color: Colors.white70))),
-              const SizedBox(height: 26),
+              const SizedBox(height: AuraSpace.lg),
               // A radiant orb in the skin's colours that breathes while listening,
               // with the mic at its heart.
               Center(
@@ -213,20 +214,20 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: AuraSpace.lg),
               if (_transcript.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                   child: Text('“$_transcript”', textAlign: TextAlign.center, style: T.display(32, weight: FontWeight.w600)),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AuraSpace.md),
               if (_result != null)
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg, vertical: AuraSpace.sm),
                     decoration: BoxDecoration(
                       color: _ok ? skin.accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AuraRadius.full),
                       border: _ok ? null : Border.all(color: LulamaTokens.salmon),
                     ),
                     child: Text(_result!, style: T.body(16, weight: FontWeight.w600, color: _ok ? skin.onAccent : LulamaTokens.salmon)),
@@ -234,7 +235,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                 ),
               const SectionLabel('Try saying · tap to test'),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                 child: Wrap(spacing: 10, runSpacing: 10, children: [
                   for (final e in _examples) GlassPill(label: e, height: 40, onTap: () => _run(e)),
                 ]),
@@ -243,8 +244,8 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                 const SectionLabel('Last commands'),
                 for (final e in log)
                   Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 22),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+                    padding: const EdgeInsets.symmetric(vertical: AuraSpace.md),
                     decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
                     child: Row(children: [
                       Expanded(child: Text('"${e.said}"', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17))),
@@ -253,7 +254,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                   ),
               ],
               Padding(
-                padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.lg, AuraSpace.xl, 0),
                 child: Text(
                   'Uses your phone\'s own speech recogniser (Android or iOS may process speech on-device or on its own servers). '
                   'LULAMA matches commands with simple rules, no AI, and sends nothing anywhere itself.',

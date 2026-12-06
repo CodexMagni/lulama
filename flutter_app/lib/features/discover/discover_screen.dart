@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/logic/album_insights.dart';
 import '../../core/logic/rediscover.dart';
@@ -88,10 +89,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             SliverToBoxAdapter(child: ScreenHeader(title: 'Discover', onLeading: () => context.pop())),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Semantics(header: true, child: Text('Discover', style: T.display(30, weight: FontWeight.w700))),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AuraSpace.xxs),
                   Text('Find your own music again · all on this phone', style: T.body(14, color: LulamaTokens.text2)),
                 ]),
               ),
@@ -102,7 +103,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               )
             else ...[
               // ── Listening Roulette ──
-              const SliverToBoxAdapter(child: SectionLabel('Listening Roulette', padding: EdgeInsets.fromLTRB(22, 24, 22, 10))),
+              const SliverToBoxAdapter(child: SectionLabel('Listening Roulette', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.sm))),
               SliverToBoxAdapter(
                 child: Center(
                   child: RouletteWheel(
@@ -116,7 +117,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                  padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
                   child: AnimatedSwitcher(
                     duration: LulamaTokens.ui,
                     child: _result == null
@@ -139,7 +140,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+                  padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
                   child: GlassPill(
                     label: 'Random treasure · play any song',
                     icon: LI.sparkles,
@@ -155,7 +156,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
 
               // ── Lists ──
-              const SliverToBoxAdapter(child: SectionLabel('Rediscover', padding: EdgeInsets.fromLTRB(22, 28, 22, 6))),
+              const SliverToBoxAdapter(child: SectionLabel('Rediscover', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.lg, AuraSpace.xs))),
               SliverToBoxAdapter(
                 child: _ListRow(
                   icon: LI.clock,
@@ -185,15 +186,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
 
               if (toFinish.isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SectionLabel('Albums to finish', padding: EdgeInsets.fromLTRB(22, 26, 22, 10))),
+                const SliverToBoxAdapter(child: SectionLabel('Albums to finish', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.sm))),
                 SliverToBoxAdapter(
                   child: SizedBox(
                     height: 178,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                       itemCount: toFinish.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 12),
+                      separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.sm),
                       itemBuilder: (_, i) => _AlbumToFinish(album: toFinish[i], accent: skin.accent),
                     ),
                   ),
@@ -201,7 +202,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ],
 
               if (decades.length >= 2) ...[
-                const SliverToBoxAdapter(child: SectionLabel('Decade explorer', padding: EdgeInsets.fromLTRB(22, 24, 22, 10))),
+                const SliverToBoxAdapter(child: SectionLabel('Decade explorer', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.sm))),
                 SliverToBoxAdapter(
                   child: _Chips(
                     items: [for (final e in decades.entries) (e.key, e.value.length)],
@@ -210,7 +211,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ),
               ],
               if (genres.isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SectionLabel('Genre journey', padding: EdgeInsets.fromLTRB(22, 24, 22, 10))),
+                const SliverToBoxAdapter(child: SectionLabel('Genre journey', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.sm))),
                 SliverToBoxAdapter(
                   child: _Chips(
                     items: [for (final e in genres.entries.take(16)) (e.key, e.value.length)],
@@ -236,20 +237,20 @@ class _ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Glass(
         blur: false,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AuraSpace.md),
         child: Row(children: [
           if (result.tracks.isNotEmpty) Artwork(track: result.album?.cover ?? result.tracks.first, size: 56, radius: 10),
-          const SizedBox(width: 12),
+          const SizedBox(width: AuraSpace.sm),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(result.slice.label.toUpperCase(), style: T.label()),
-              const SizedBox(height: 2),
+              const SizedBox(height: AuraSpace.xxs),
               Text(result.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
               Text(result.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
             ]),
           ),
           GlassButton(icon: LI.refresh, label: 'Spin again', size: 40, blur: false, onTap: onSpin),
-          const SizedBox(width: 6),
+          const SizedBox(width: AuraSpace.xs),
           GlassButton(icon: LI.play, label: 'Play ${result.title}', size: 44, active: true, onTap: onPlay),
         ]),
       );
@@ -269,18 +270,18 @@ class _ListRow extends ConsumerWidget {
     return InkWell(
       onTap: empty ? null : () => context.push('/collection/$kind'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg, vertical: AuraSpace.sm),
         child: Row(children: [
           if (empty)
             Container(
               width: 48,
               height: 48,
-              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(AuraRadius.small)),
               child: Icon(icon, color: LulamaTokens.text2, size: 20),
             )
           else
             Artwork(track: tracks.first, size: 48, radius: 10),
-          const SizedBox(width: 14),
+          const SizedBox(width: AuraSpace.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: T.body(15, weight: FontWeight.w600, color: empty ? LulamaTokens.text2 : Colors.white)),
@@ -289,7 +290,7 @@ class _ListRow extends ConsumerWidget {
           ),
           if (!empty) ...[
             Text(fmtCount(tracks.length), style: T.body(13, color: LulamaTokens.text2)),
-            const SizedBox(width: 4),
+            const SizedBox(width: AuraSpace.xxs),
             IconButton(
               tooltip: 'Play $title',
               onPressed: () => ref.read(playerProvider).playList(tracks, from: title),
@@ -317,12 +318,12 @@ class _AlbumToFinish extends StatelessWidget {
         width: 120,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Artwork(track: album.cover, size: 120, radius: 12, cacheSize: 300),
-          const SizedBox(height: 6),
+          const SizedBox(height: AuraSpace.xs),
           ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(AuraRadius.small),
             child: LinearProgressIndicator(value: done, minHeight: 3, color: accent, backgroundColor: Colors.white12),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AuraSpace.xxs),
           Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, weight: FontWeight.w600)),
           Text('${(done * 100).round()}% heard', style: T.body(11, color: LulamaTokens.text2)),
         ]),
@@ -338,7 +339,7 @@ class _Chips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 22),
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
         child: Wrap(spacing: 8, runSpacing: 8, children: [
           for (final (name, n) in items) GlassPill(label: '$name · $n', height: 34, fontSize: 13, onTap: () => onTap(name)),
         ]),

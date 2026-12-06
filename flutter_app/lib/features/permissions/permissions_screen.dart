@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
@@ -187,39 +188,39 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> with Widg
         fadeStop: 0.35,
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: AuraSpace.xl),
             children: [
               const ScreenHeader(title: 'Phone permissions'),
               Padding(
-                padding: const EdgeInsets.fromLTRB(22, 4, 22, 0),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xxs, AuraSpace.lg, 0),
                 child: Text(
                   'LULAMA only asks for what it uses, and nothing leaves your phone. '
                   '${_state.length == _items.length ? '$allowed of ${_items.length} allowed.' : ''}',
                   style: T.body(14, color: LulamaTokens.text2, height: 1.4),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
               for (final i in _items) _PermCard(item: i, state: _state[i.title], onAct: () => _act(i)),
               const SectionLabel('Always on, no prompt'),
               const _InfoRow(icon: LI.play, title: 'Media playback service', text: 'Keeps the song going when you leave the app (Android shows it as a media notification).'),
               const _InfoRow(icon: LI.lock, title: 'Keep screen awake', text: 'Only in Lock Mode, and only if you turn it on.'),
               const SectionLabel('If music stops with the screen off'),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                 child: Glass(
                   radius: 20,
                   blur: false,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AuraSpace.md),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('On Honor and Huawei phones', style: T.body(15, weight: FontWeight.w600)),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AuraSpace.xs),
                     Text(
                       '1. Allow "Run in the background" above.\n'
                       '2. Phone Settings → Battery → App launch → LULAMA: turn off "Manage automatically", '
                       'then turn on Auto-launch, Secondary launch and Run in background.',
                       style: T.body(14, color: LulamaTokens.text2, height: 1.45),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AuraSpace.sm),
                     GlassPill(label: 'Open LULAMA in phone settings', icon: LI.settings, onTap: openAppSettings),
                   ]),
                 ),
@@ -248,39 +249,39 @@ class _PermCard extends ConsumerWidget {
       null => ('Checking…', LulamaTokens.text3),
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 12, 22, 0),
+      padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
       child: Semantics(
         container: true,
         label: '${item.title}: $label',
         child: Glass(
           radius: 20,
           blur: false,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          padding: const EdgeInsets.fromLTRB(AuraSpace.md, AuraSpace.md, AuraSpace.md, AuraSpace.md),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(item.icon, size: 20, color: Colors.white),
-              const SizedBox(width: 10),
+              const SizedBox(width: AuraSpace.sm),
               Expanded(
                 child: Text(item.essential ? '${item.title} · needed' : item.title, style: T.body(16, weight: FontWeight.w600)),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.sm, vertical: AuraSpace.xxs),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AuraRadius.full),
                   border: Border.all(color: color.withValues(alpha: 0.7)),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (state == PermState.allowed) ...[Icon(LI.check, size: 13, color: color), const SizedBox(width: 4)],
+                  if (state == PermState.allowed) ...[Icon(LI.check, size: 13, color: color), const SizedBox(width: AuraSpace.xxs)],
                   Text(label, style: T.body(12, weight: FontWeight.w600, color: color)),
                 ]),
               ),
             ]),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
             Text(item.does, style: T.body(14, height: 1.4)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AuraSpace.xxs),
             Text('Without it: ${item.without}', style: T.body(13, color: LulamaTokens.text2, height: 1.4)),
             if (state != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AuraSpace.sm),
               switch (state!) {
                 PermState.notAllowed => LimePill(label: 'Allow', height: 40, onTap: onAct),
                 PermState.blocked => GlassPill(label: 'Open settings', icon: LI.settings, onTap: onAct),
@@ -302,14 +303,14 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 14),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.md),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 18, color: LulamaTokens.text2)),
-          const SizedBox(width: 12),
+          Padding(padding: const EdgeInsets.only(top: AuraSpace.xxs), child: Icon(icon, size: 18, color: LulamaTokens.text2)),
+          const SizedBox(width: AuraSpace.sm),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: T.body(15, weight: FontWeight.w500)),
-              const SizedBox(height: 2),
+              const SizedBox(height: AuraSpace.xxs),
               Text(text, style: T.body(13, color: LulamaTokens.text2, height: 1.4)),
             ]),
           ),

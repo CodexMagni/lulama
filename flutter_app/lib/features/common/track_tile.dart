@@ -84,7 +84,7 @@ Future<void> showTrackMenu(BuildContext context, WidgetRef ref, Track t) {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+              contentPadding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, AuraSpace.xxs),
               leading: Artwork(track: t, size: 48, radius: 12),
               title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
               subtitle: Text('${t.artist} · ${t.format}', style: T.body(14, color: LulamaTokens.text2)),
@@ -137,7 +137,7 @@ Future<void> showTrackMenu(BuildContext context, WidgetRef ref, Track t) {
               Navigator.of(ctx).pop();
               context.push('/artist/${Uri.encodeComponent(t.artist)}');
             }),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ],
         ),
       );
@@ -152,9 +152,9 @@ Future<void> pickPlaylistFor(BuildContext context, WidgetRef ref, List<int> ids)
     context,
     builder: (ctx) => ListView(
       shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: AuraSpace.sm),
       children: [
-        Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 8), child: Text('Add to playlist', style: T.display(22))),
+        Padding(padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.xs), child: Text('Add to playlist', style: T.display(22))),
         SheetAction(
           icon: LI.plus,
           label: 'New playlist',
@@ -189,23 +189,23 @@ Future<void> editTags(BuildContext context, WidgetRef ref, Track t) async {
   await showLulamaSheet(
     context,
     builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+      padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Edit tags', style: T.display(22)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AuraSpace.xs),
           Text('Changes show everywhere in LULAMA. The audio file itself is not modified.',
               style: T.body(13, color: LulamaTokens.text2)),
-          const SizedBox(height: 16),
-          SectionLabel('Title', padding: const EdgeInsets.only(bottom: 8)),
+          const SizedBox(height: AuraSpace.md),
+          SectionLabel('Title', padding: const EdgeInsets.only(bottom: AuraSpace.xs)),
           GlassField(controller: title),
-          SectionLabel('Artist', padding: const EdgeInsets.only(top: 14, bottom: 8)),
+          SectionLabel('Artist', padding: const EdgeInsets.only(top: AuraSpace.md, bottom: AuraSpace.xs)),
           GlassField(controller: artist),
-          SectionLabel('Album', padding: const EdgeInsets.only(top: 14, bottom: 8)),
+          SectionLabel('Album', padding: const EdgeInsets.only(top: AuraSpace.md, bottom: AuraSpace.xs)),
           GlassField(controller: album),
-          const SizedBox(height: 20),
+          const SizedBox(height: AuraSpace.lg),
           LimePill(
             label: 'Save',
             expand: true,

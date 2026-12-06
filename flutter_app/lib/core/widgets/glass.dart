@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../skins/skin_config.dart';
 import '../theme/tokens.dart';
@@ -151,12 +152,12 @@ class LimePill extends ConsumerWidget {
         child: Container(
           height: height,
           width: expand ? double.infinity : null,
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           // A gentle top-lit sheen and a low glow in its own colour: reads as
           // the one lit thing on the screen. Text contrast is checked on the
           // flat accent; the sheen only lightens the top edge slightly.
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AuraRadius.full),
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -170,7 +171,7 @@ class LimePill extends ConsumerWidget {
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[Icon(icon, size: fontSize + 2, color: fg), const SizedBox(width: 10)],
+              if (icon != null) ...[Icon(icon, size: fontSize + 2, color: fg), const SizedBox(width: AuraSpace.sm)],
               Flexible(
                 child: Text(label,
                     maxLines: 1,
@@ -218,8 +219,8 @@ class GlassPill extends ConsumerWidget {
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 10)],
-        if (icon != null) ...[Icon(icon, size: fontSize + 3, color: fg), const SizedBox(width: 8)],
+        if (leading != null) ...[leading!, const SizedBox(width: AuraSpace.sm)],
+        if (icon != null) ...[Icon(icon, size: fontSize + 3, color: fg), const SizedBox(width: AuraSpace.xs)],
         Flexible(
           child: Text(label,
               maxLines: 1,
@@ -241,8 +242,8 @@ class GlassPill extends ConsumerWidget {
                   key: const ValueKey(true),
                   // AnimatedSwitcher loosens constraints: pin the height explicitly.
                   height: height,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(color: skin.accent, borderRadius: BorderRadius.circular(999)),
+                  padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+                  decoration: BoxDecoration(color: skin.accent, borderRadius: BorderRadius.circular(AuraRadius.full)),
                   child: content,
                 )
               : SizedBox(
@@ -254,7 +255,7 @@ class GlassPill extends ConsumerWidget {
                     highlight: false,
                     fill: const Color(0x1AFFFFFF),
                     stroke: const Color(0x40FFFFFF),
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                     child: content,
                   ),
                 ),
@@ -284,10 +285,10 @@ class GlassSwitch extends ConsumerWidget {
           curve: LulamaTokens.ease,
           width: 50,
           height: 30,
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(AuraSpace.xxs),
           decoration: BoxDecoration(
             color: value ? skin.accent : const Color(0x26FFFFFF),
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(AuraRadius.full),
             border: Border.all(color: value ? skin.accent : LulamaTokens.glassStroke),
           ),
           child: AnimatedAlign(

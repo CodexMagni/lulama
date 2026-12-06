@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/aura.dart';
 import '../../app/app_info.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -38,20 +39,20 @@ class AboutScreen extends ConsumerWidget {
         fadeStop: 0.35,
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: AuraSpace.xl),
             children: [
               const ScreenHeader(title: 'About'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
               Center(child: RadiantOrb(size: 96)),
-              const SizedBox(height: 16),
+              const SizedBox(height: AuraSpace.md),
               Text(AppInfo.name, textAlign: TextAlign.center, style: T.display(24)),
-              const SizedBox(height: 4),
+              const SizedBox(height: AuraSpace.xxs),
               Text(
                 'Version ${AppInfo.version} (${AppInfo.build})',
                 textAlign: TextAlign.center,
                 style: T.body(13, color: LulamaTokens.text2),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AuraSpace.xxs),
               Text(AppInfo.tagline, textAlign: TextAlign.center, style: T.body(14, color: LulamaTokens.text2)),
               const SectionLabel('Privacy'),
               const SettingsNote(

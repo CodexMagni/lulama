@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/aura.dart';
 import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import '../utils/duration_format.dart';
@@ -85,7 +86,7 @@ class _SeekBarState extends State<SeekBar> {
           mainAxisSize: MainAxisSize.min,
           children: [
             bar,
-            const SizedBox(height: 4),
+            const SizedBox(height: AuraSpace.xxs),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -104,8 +105,8 @@ class _SeekBarState extends State<SeekBar> {
         child: Stack(
           alignment: Alignment.centerLeft,
           children: [
-            Container(height: 5, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(9))),
-            Container(width: w * f, height: 5, decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(9))),
+            Container(height: 5, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(AuraRadius.small))),
+            Container(width: w * f, height: 5, decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(AuraRadius.small))),
             if (_drag != null)
               Positioned(
                 left: (w * f - 8).clamp(0, w - 16),
@@ -118,20 +119,20 @@ class _SeekBarState extends State<SeekBar> {
   Widget _glass(double f, double w, String left, String right) => SizedBox(
         height: 40,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AuraRadius.full),
           child: Stack(
             children: [
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AuraRadius.full),
                   border: Border.all(color: LulamaTokens.glassStroke),
                 ),
               ),
               Container(width: w * f, color: Colors.white.withValues(alpha: 0.32)),
               Positioned(left: (w * f - 1.5).clamp(0, w - 3), top: 6, bottom: 6, child: Container(width: 3, color: widget.accent)),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

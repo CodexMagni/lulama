@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -77,7 +78,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         builder: (ctx) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: AuraSpace.sm),
             for (final m in SortMode.values)
               SheetAction(
                 icon: m == _sort ? LI.check : LI.sort,
@@ -87,7 +88,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   setState(() => _sort = m);
                 },
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ],
         ),
       );
@@ -97,7 +98,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         builder: (ctx) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: AuraSpace.sm),
             for (final f in DurationFilter.values)
               SheetAction(
                 icon: f == _length ? LI.check : LI.clock,
@@ -107,7 +108,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   setState(() => _length = f);
                 },
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ],
         ),
       );
@@ -134,7 +135,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, 0),
             child: Row(
               children: [
                 Expanded(
@@ -142,7 +143,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const DuoTitle('Your', 'library', size: 42, oneLine: true),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AuraSpace.xxs),
                       Text(
                         '${fmtCount(lib.tracks.length)} songs · ${fmtCount(lib.albums.length)} albums · ${fmtCount(lib.artists.length)} artists',
                         style: T.body(16, color: LulamaTokens.text2),
@@ -158,11 +159,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             height: 58,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(22, 14, 22, 4),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.xxs),
               children: [
                 for (final t in LibTab.values)
                   Padding(
-                    padding: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.only(right: AuraSpace.sm),
                     child: GlassPill(label: t.label, selected: t == _tab, height: 38, fontSize: 14, onTap: () => setState(() => _tab = t)),
                   ),
               ],
@@ -199,7 +200,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         ...lib.albums.where((a) => !likedIds.contains(a.id)),
       ];
       body = SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 22),
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
         sliver: SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
@@ -228,12 +229,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             top: 10,
                             child: DecoratedBox(
                               decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x99000000)),
-                              child: Padding(padding: EdgeInsets.all(6), child: Icon(Icons.favorite_rounded, size: 16, color: Colors.white)),
+                              child: Padding(padding: EdgeInsets.all(AuraSpace.xs), child: Icon(Icons.favorite_rounded, size: 16, color: Colors.white)),
                             ),
                           ),
                       ]),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AuraSpace.xs),
                     Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
                     Text(a.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: LulamaTokens.text2)),
                   ],
@@ -253,11 +254,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             return InkWell(
               onTap: () => context.push('/artist/${Uri.encodeComponent(a.name)}'),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                 child: Row(
                   children: [
                     Artwork(track: a.cover, size: 54, circle: true),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AuraSpace.md),
                     Expanded(child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17))),
                     Text('${a.tracks.length} song${a.tracks.length == 1 ? '' : 's'}', style: T.body(14, color: LulamaTokens.text2)),
                   ],
@@ -309,7 +310,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               if (showLength && !lib.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 8, 22, 10),
+                    padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.sm),
                     child: Row(
                       children: [
                         Expanded(child: Text('${fmtCount(songList.length)} songs', style: T.body(14, color: LulamaTokens.text2))),
@@ -321,15 +322,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             radius: 999,
                             blur: false,
                             fill: _length == DurationFilter.any ? LulamaTokens.glassFill : const Color(0x33FFFFFF),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               const Icon(LI.clock, size: 18, color: Colors.white),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AuraSpace.xs),
                               Text(_length == DurationFilter.any ? 'Length' : _length.label, style: T.body(14)),
                             ]),
                           ),
                         ),
-                        if (showSort) const SizedBox(width: 8),
+                        if (showSort) const SizedBox(width: AuraSpace.xs),
                         if (showSort) Pressable(
                           onTap: _cycleSort,
                           onLongPress: _sortMenu,
@@ -337,10 +338,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           child: Glass(
                             radius: 999,
                             blur: false,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               const Icon(LI.sort, size: 18, color: Colors.white),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AuraSpace.xs),
                               Text(_sort.label, style: T.body(14)),
                             ]),
                           ),

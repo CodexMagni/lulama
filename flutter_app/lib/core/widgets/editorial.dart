@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
@@ -156,7 +157,7 @@ class EditorialHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(LulamaTokens.pagePad, 26, LulamaTokens.pagePad, 10),
+        padding: const EdgeInsets.fromLTRB(LulamaTokens.pagePad, AuraSpace.lg, LulamaTokens.pagePad, AuraSpace.sm),
         child: Semantics(
           header: true,
           child: Text.rich(TextSpan(children: [

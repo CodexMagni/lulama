@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
@@ -124,15 +125,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                       ),
                     ]),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AuraSpace.sm),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: ExcludeSemantics(child: _DropInWord(text: name, progress: _iv(0.32, 0.72), style: T.wordmark(32))),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AuraSpace.md),
                   FadeTransition(
                     opacity: _iv(0.6, 0.8),
                     child: SlideTransition(
@@ -283,7 +284,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
         );
         action = Column(children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AuraRadius.small),
             child: LinearProgressIndicator(
               value: lib.scanning ? null : 1,
               minHeight: 4,
@@ -291,14 +292,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
               backgroundColor: Colors.white12,
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: AuraSpace.lg),
           LimePill(label: 'Continue', expand: true, height: 52, fontSize: 16, onTap: lib.scanning ? null : () => setState(() => _step = 2)),
         ]);
       default:
         text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const _Copy(a: 'What should', b: 'we call you?', body: ''),
           GlassField(controller: _name, hint: 'Your name', maxLength: 24, onChanged: (_) => setState(() {})),
-          const SizedBox(height: 14),
+          const SizedBox(height: AuraSpace.md),
           Text.rich(TextSpan(children: [
             TextSpan(text: 'Hi, ', style: T.display(30, weight: FontWeight.w500)),
             TextSpan(
@@ -327,7 +328,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
                     Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 12, 22, 0),
+                        padding: const EdgeInsets.fromLTRB(0, AuraSpace.sm, AuraSpace.lg, 0),
                         child: GlassPill(
                           label: 'Skip',
                           height: 50,
@@ -343,7 +344,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
                     const Spacer(),
                     // Each step's copy slides up and in; the old one lifts away.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                       child: AnimatedSwitcher(
                         duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 520),
                         switchInCurve: Curves.easeOutBack,
@@ -359,26 +360,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
                         child: KeyedSubtree(key: ValueKey(_step), child: text),
                       ),
                     ),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: AuraSpace.lg),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                       child: Row(children: [
                         for (var i = 0; i < 3; i++)
                           AnimatedContainer(
                             duration: LulamaTokens.ui,
-                            margin: const EdgeInsets.only(right: 8),
+                            margin: const EdgeInsets.only(right: AuraSpace.xs),
                             width: i == _step ? 22 : 8,
                             height: 8,
                             decoration: BoxDecoration(
                               color: i == _step ? skin.accent : Colors.white38,
-                              borderRadius: BorderRadius.circular(9),
+                              borderRadius: BorderRadius.circular(AuraRadius.small),
                             ),
                           ),
                       ]),
                     ),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AuraSpace.lg),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(30, 0, 30, 24),
+                      padding: const EdgeInsets.fromLTRB(AuraSpace.xl, 0, AuraSpace.xl, AuraSpace.lg),
                       child: AnimatedSwitcher(
                         duration: MediaQuery.of(context).disableAnimations ? Duration.zero : LulamaTokens.ui,
                         transitionBuilder: (child, a) => FadeTransition(
@@ -411,14 +412,14 @@ class _Copy extends StatelessWidget {
         Text(a, style: T.display(54, weight: FontWeight.w700)),
         Text(b, style: T.display(54, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.7))),
         if (body.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          const SizedBox(height: AuraSpace.md),
           Text(body, style: T.body(19, color: LulamaTokens.text2, height: 1.45)),
         ],
         if (note != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AuraSpace.sm),
           Text(note!, style: T.body(14, color: LulamaTokens.text3)),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: AuraSpace.md),
       ]);
 }
 
@@ -475,7 +476,7 @@ class _Orbit extends StatelessWidget {
                   }),
                 Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(34),
+                    borderRadius: BorderRadius.circular(AuraRadius.large),
                     border: Border.all(color: Colors.white38),
                     boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 30)],
                   ),

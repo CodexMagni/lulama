@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/skins/skin_config.dart';
 import '../../core/theme/icons.dart';
@@ -38,7 +39,7 @@ class _DesignStudioScreenState extends ConsumerState<DesignStudioScreen> {
     final d = _draft.copyWith(tone: aura.tone, glow: aura.glow, accent: aura.accent);
 
     Widget chips<V>(List<(V, String)> options, V value, ValueChanged<V> onTap) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           child: Wrap(spacing: 10, runSpacing: 10, children: [
             for (final (v, label) in options) GlassPill(label: label, height: 42, fontSize: 15, selected: v == value, onTap: () => onTap(v)),
           ]),
@@ -61,11 +62,11 @@ class _DesignStudioScreenState extends ConsumerState<DesignStudioScreen> {
             const ScreenHeader(title: 'Design Studio'),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.only(bottom: AuraSpace.md),
                 children: [
                   Center(child: _Preview(skin: d)),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                    padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
                     child: Text(
                       'Colours follow the song that is playing: each cover sets the accent, adjusted so text stays easy to read.',
                       style: T.body(14, color: LulamaTokens.text2, height: 1.4),
@@ -85,7 +86,7 @@ class _DesignStudioScreenState extends ConsumerState<DesignStudioScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 8, 22, 16),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.md),
               child: LimePill(
                 label: 'Use this design',
                 expand: true,
@@ -128,7 +129,7 @@ class _Preview extends ConsumerWidget {
       duration: LulamaTokens.ui,
       width: 220,
       height: 290,
-      margin: const EdgeInsets.only(top: 8),
+      margin: const EdgeInsets.only(top: AuraSpace.xs),
       decoration: BoxDecoration(
         color: skin.tone,
         borderRadius: BorderRadius.circular(r),
@@ -160,7 +161,7 @@ class _Preview extends ConsumerWidget {
               child: Container(
                 width: 130,
                 height: 130,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AuraSpace.xs),
                 decoration: BoxDecoration(shape: BoxShape.circle, color: LulamaTokens.midnight, border: Border.all(color: skin.accent, width: 3)),
                 child: Artwork(track: t, circle: true),
               ),

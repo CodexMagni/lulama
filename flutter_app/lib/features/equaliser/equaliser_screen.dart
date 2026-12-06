@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/effects/sound_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
@@ -30,23 +31,23 @@ class EqualiserScreen extends ConsumerWidget {
         fadeStop: 0.45,
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: AuraSpace.xl),
             children: [
               ScreenHeader(
                 title: 'Sound',
                 trailing: Padding(
-                  padding: const EdgeInsets.only(right: 4),
+                  padding: const EdgeInsets.only(right: AuraSpace.xxs),
                   child: GlassSwitch(value: s.eqEnabled, label: 'Equaliser on', onChanged: eqSupported ? sound.setEnabled : (_) {}),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AuraSpace.md),
               Center(
                 child: BassDial(value: s.bassDb, accent: skin.accent, enabled: eqSupported, onChanged: sound.setBass),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: AuraSpace.lg),
               Center(child: Text('Drag to boost bass (0 to +12 dB)', style: T.body(16, color: LulamaTokens.text2))),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 30),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                 child: SliderTheme(
                   data: const SliderThemeData(
                     activeTrackColor: Colors.white,
@@ -65,15 +66,15 @@ class EqualiserScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AuraSpace.sm),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                 child: Glass(
                   blur: false,
                   radius: 34,
                   fill: skin.surface,
                   highlight: false,
-                  padding: const EdgeInsets.fromLTRB(8, 22, 8, 18),
+                  padding: const EdgeInsets.fromLTRB(AuraSpace.xs, AuraSpace.lg, AuraSpace.xs, AuraSpace.md),
                   child: Row(
                     children: [
                       for (var i = 0; i < 5; i++)
@@ -92,7 +93,7 @@ class EqualiserScreen extends ConsumerWidget {
               ),
               const SectionLabel('Presets'),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                 child: Wrap(
                   spacing: 10,
                   runSpacing: 10,
@@ -122,13 +123,13 @@ class EqualiserScreen extends ConsumerWidget {
                     onChanged: sound.setVolumeMatch,
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                    padding: const EdgeInsets.fromLTRB(AuraSpace.md, AuraSpace.md, AuraSpace.md, AuraSpace.xs),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('Loudness boost', style: T.body(15, weight: FontWeight.w500))),
                         Text('+${s.loudnessBoostDb.round()} dB', style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
                       ]),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AuraSpace.xxs),
                       Text('Extra level for quiet songs or weak speakers.', style: T.body(12.5, color: LulamaTokens.text2)),
                       Slider(
                         value: s.loudnessBoostDb.clamp(0.0, maxLoudnessBoostDb),
@@ -144,9 +145,9 @@ class EqualiserScreen extends ConsumerWidget {
                   ),
                 ]),
               ],
-              const SizedBox(height: 26),
+              const SizedBox(height: AuraSpace.lg),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                 child: Text(
                   eqSupported
                       ? 'Changes the real audio through the phone\'s equaliser. The bass knob lifts the 60 Hz and 230 Hz bands. '
@@ -271,7 +272,7 @@ class _Band extends StatelessWidget {
       onDecrease: enabled ? () => onChanged(math.max(-12, value - 1)) : null,
       child: Column(children: [
         Text('${value > 0 ? '+' : ''}${value.round()}', style: T.body(16, weight: FontWeight.w600)),
-        const SizedBox(height: 10),
+        const SizedBox(height: AuraSpace.sm),
         GestureDetector(
           onVerticalDragUpdate: enabled ? (d) => set(d.localPosition.dy) : null,
           onTapDown: enabled ? (d) => set(d.localPosition.dy) : null,
@@ -279,10 +280,10 @@ class _Band extends StatelessWidget {
             width: 48,
             height: h,
             child: Stack(alignment: Alignment.topCenter, children: [
-              Container(width: 10, height: h, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(9))),
+              Container(width: 10, height: h, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AuraRadius.small))),
               Positioned(
                 top: math.min(y, h / 2),
-                child: Container(width: 10, height: (y - h / 2).abs(), decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(9))),
+                child: Container(width: 10, height: (y - h / 2).abs(), decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(AuraRadius.small))),
               ),
               Positioned(
                 top: y - 18,
@@ -295,7 +296,7 @@ class _Band extends StatelessWidget {
             ]),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AuraSpace.sm),
         Text(label, style: T.body(14, color: LulamaTokens.text2)),
       ]),
     );

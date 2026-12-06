@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../theme/icons.dart';
@@ -77,7 +78,7 @@ class EditorialCard extends ConsumerWidget {
             height: h,
             decoration: BoxDecoration(
               color: LulamaTokens.paper,
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(AuraRadius.large),
               boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 30, offset: Offset(0, 14))],
             ),
             clipBehavior: Clip.antiAlias,
@@ -122,17 +123,17 @@ class EditorialCard extends ConsumerWidget {
                 width: w * 0.56,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xs, vertical: AuraSpace.xxs),
                     color: const Color(0xFFE2DDD8),
                     child: Text(tag.toUpperCase(), style: T.tag(color: ink)),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AuraSpace.sm),
                   Text(title.toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: T.editorial(25, color: ink)),
                   if (highlight != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AuraSpace.xs),
                     Row(children: [
                       Icon(Icons.play_arrow_rounded, size: 14, color: mark),
-                      const SizedBox(width: 2),
+                      const SizedBox(width: AuraSpace.xxs),
                       Flexible(
                         child: Text(highlight!,
                             maxLines: 1,
@@ -142,14 +143,14 @@ class EditorialCard extends ConsumerWidget {
                     ]),
                   ],
                   if (meta != null) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AuraSpace.xxs),
                     Text(meta!, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.slate)),
                   ],
                   const Spacer(),
                   Row(children: [
                     _Pill(label: primaryLabel, dark: true, ink: ink, onTap: onPrimary),
                     if (secondaryLabel != null) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AuraSpace.xs),
                       _Pill(label: secondaryLabel!, dark: false, ink: ink, onTap: onSecondary),
                     ],
                   ]),
@@ -176,15 +177,15 @@ class _Pill extends StatelessWidget {
         semanticLabel: label,
         child: Container(
           height: 38,
-          padding: EdgeInsets.symmetric(horizontal: dark ? 14 : 16),
+          padding: EdgeInsets.symmetric(horizontal: dark ? 14 : AuraSpace.md),
           decoration: BoxDecoration(
             color: dark ? ink : const Color(0xFFE2DDD8),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AuraRadius.small),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(label.toUpperCase(), style: T.editorial(15, color: dark ? Colors.white : ink)),
             if (dark) ...[
-              const SizedBox(width: 8),
+              const SizedBox(width: AuraSpace.xs),
               const Icon(LI.play, size: 14, color: Colors.white),
             ],
           ]),

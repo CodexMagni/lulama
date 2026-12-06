@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../audio/sleep_timer.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
@@ -106,9 +107,9 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
               child: SafeArea(
                 child: Column(
                   children: [
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AuraSpace.lg),
                     const Icon(LI.lock, color: Colors.white, size: 26),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AuraSpace.sm),
                     Text(DateFormat('EEEE, d MMMM').format(now), style: T.body(22, weight: FontWeight.w500, color: LulamaTokens.text2)),
                     FittedBox(
                       child: Text(DateFormat(use24 ? 'HH:mm' : 'h:mm').format(now),
@@ -116,7 +117,7 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
                     ),
                     const Spacer(),
                     if (t != null) _Tile(locked: settings.lockTileButtonsLocked),
-                    const SizedBox(height: 22),
+                    const SizedBox(height: AuraSpace.lg),
                     Wrap(
                       spacing: 10,
                       children: [
@@ -126,9 +127,9 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
                     ),
                     const Spacer(),
                     const Icon(LI.up, color: Colors.white70, size: 28),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AuraSpace.xs),
                     Text('SWIPE UP TO UNLOCK', style: T.body(15, weight: FontWeight.w500, tracking: 0.2, color: LulamaTokens.text2)),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AuraSpace.lg),
                   ],
                 ),
               ),
@@ -145,8 +146,8 @@ class _Chip extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(999)),
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.sm),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AuraRadius.full)),
         child: Text(text, style: T.body(16)),
       );
 }
@@ -189,7 +190,7 @@ class _Tile extends ConsumerWidget {
       width: size,
       height: size * 0.92,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(36),
+        borderRadius: BorderRadius.circular(AuraRadius.large),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -205,7 +206,7 @@ class _Tile extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(AuraSpace.lg),
               child: Column(
                 children: [
                   Row(
@@ -213,11 +214,11 @@ class _Tile extends ConsumerWidget {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: LulamaTokens.midnight, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: LulamaTokens.midnight, borderRadius: BorderRadius.circular(AuraRadius.medium)),
                         alignment: Alignment.center,
                         child: LulamaLogo(height: 20, accent: skin.accent),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: AuraSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +240,7 @@ class _Tile extends ConsumerWidget {
                     enabled: !locked,
                     onSeek: (d) => ref.read(playerProvider).seek(d),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AuraSpace.xxs),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

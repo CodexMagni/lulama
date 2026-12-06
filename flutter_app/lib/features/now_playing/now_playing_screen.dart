@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../audio/radio_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
@@ -106,8 +107,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               if (_tapBubble != null)
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.sm),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AuraRadius.full)),
                     child: Text(_tapBubble!, style: T.body(15, weight: FontWeight.w700, color: LulamaTokens.midnight)),
                   ),
                 ),
@@ -128,7 +129,7 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+          padding: const EdgeInsets.fromLTRB(AuraSpace.xs, AuraSpace.xxs, AuraSpace.xs, 0),
           child: Row(
             children: [
               IconButton(
@@ -160,12 +161,12 @@ void showSpeedSheet(BuildContext context) => showLulamaSheet(
         final now = ref.watch(speedProvider).value ?? 1;
         const steps = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
         return Padding(
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
+          padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.lg),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Playback speed', style: T.display(22)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AuraSpace.xxs),
             Text('Changes tempo, not pitch. Resets when you close LULAMA.', style: T.body(13, color: LulamaTokens.text2)),
-            const SizedBox(height: 16),
+            const SizedBox(height: AuraSpace.md),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final s in steps)
                 GlassPill(
@@ -194,7 +195,7 @@ void showPlayerMenu(BuildContext context) => showLulamaSheet(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: AuraSpace.sm),
               if (t != null)
                 SheetAction(
                   icon: LI.radio,
@@ -228,7 +229,7 @@ void showPlayerMenu(BuildContext context) => showLulamaSheet(
                     showTrackMenu(context, ref, t);
                   },
                 ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
             ],
           ),
         );
@@ -281,7 +282,7 @@ class _TitleRow extends ConsumerWidget {
     final skin = ref.watch(skinProvider);
     final liked = ref.watch(libraryProvider.select((l) => l.byId[track.id]?.liked ?? false));
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
       child: Row(
         children: [
           IconButton(
@@ -310,7 +311,7 @@ class _TitleRow extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: T.display(big, weight: FontWeight.w700)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AuraSpace.xxs),
                 Pressable(
                   onTap: () => context.push('/artist/${Uri.encodeComponent(track.artist)}'),
                   semanticLabel: 'Artist ${track.artist}',
@@ -343,7 +344,7 @@ class _BottomSheetBar extends ConsumerWidget {
     final upNext = ref.watch(upNextProvider).length;
     final glow = ref.watch(playerGlowProvider);
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(AuraRadius.large)),
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -358,7 +359,7 @@ class _BottomSheetBar extends ConsumerWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Flexible(child: GlassPill(label: 'Lyrics', height: 40, fontSize: 15, onTap: () => context.push('/lyrics'))),
-            const SizedBox(width: 12),
+            const SizedBox(width: AuraSpace.sm),
             Flexible(child: LimePill(label: 'Up next · $upNext', height: 40, fontSize: 15, onTap: () => context.push('/queue'))),
           ],
         ),
@@ -423,7 +424,7 @@ class _VinylArc extends ConsumerWidget {
                 Align(
                   alignment: const Alignment(0, -0.35),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
                     child: Text(
                       track.album.toUpperCase(),
                       textAlign: TextAlign.center,
@@ -483,8 +484,8 @@ class _VinylArc extends ConsumerWidget {
               const Spacer(flex: 2),
               _TitleRow(track: track),
               const Spacer(flex: 3),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 26), child: TransportRow()),
-              const SizedBox(height: 10),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: TransportRow()),
+              const SizedBox(height: AuraSpace.sm),
               Stack(
                 alignment: Alignment.center,
                 children: [
@@ -536,7 +537,7 @@ class _Cinematic extends ConsumerWidget {
               center: Text('FROM · ${track.album.toUpperCase()}',
                   textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.label(color: Colors.white)),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
             // prev · current · next strip
             SizedBox(
               height: 52,
@@ -545,11 +546,11 @@ class _Cinematic extends ConsumerWidget {
                 children: [
                   for (final (tr, label) in [(prev, 'Previous song'), (track, 'Current song'), (next, 'Next song')])
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xs),
                       child: Opacity(
                         opacity: tr == track ? 1 : 0.55,
                         child: tr == null
-                            ? const SizedBox(width: 52)
+                            ? const SizedBox(width: AuraSpace.xxl)
                             : Semantics(label: label, child: Artwork(track: tr, size: tr == track ? 64 : 52, radius: 14)),
                       ),
                     ),
@@ -558,23 +559,23 @@ class _Cinematic extends ConsumerWidget {
             ),
             const Spacer(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 26),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(track.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(54, weight: FontWeight.w700, height: 0.98)),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                   Text(track.artist, style: T.body(20, weight: FontWeight.w300, color: LulamaTokens.text2)),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: AuraSpace.lg),
                   _LiveSeekBar(track: track, accent: skin.accent, style: ProgressBarStyle.glass),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AuraSpace.lg),
                   const Center(child: GlassControls(size: 88)),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AuraSpace.sm),
                   const Center(child: HoldBubble()),
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AuraSpace.md),
             const _BottomSheetBar(),
           ],
         ),
@@ -615,12 +616,12 @@ class _CapsuleDrop extends ConsumerWidget {
           const Spacer(),
           _TitleRow(track: track, big: 32),
           Padding(
-            padding: const EdgeInsets.fromLTRB(26, 18, 26, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
             child: _LiveSeekBar(track: track, accent: skin.accent),
           ),
-          const SizedBox(height: 10),
-          const Padding(padding: EdgeInsets.symmetric(horizontal: 26), child: TransportRow(playSize: 70)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AuraSpace.sm),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: TransportRow(playSize: 70)),
+          const SizedBox(height: AuraSpace.xs),
           const HoldBubble(),
           const Spacer(),
           const _BottomSheetBar(),

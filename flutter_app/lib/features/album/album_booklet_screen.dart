@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/logic/album_insights.dart';
 import '../../core/theme/icons.dart';
@@ -66,19 +67,19 @@ class _AlbumBookletScreenState extends ConsumerState<AlbumBookletScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 18, top: 8),
+              padding: const EdgeInsets.only(bottom: AuraSpace.md, top: AuraSpace.xs),
               child: Semantics(
                 label: 'Page ${_page + 1} of ${pages.length}',
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (var i = 0; i < pages.length; i++)
                     AnimatedContainer(
                       duration: LulamaTokens.ui,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
+                      margin: const EdgeInsets.symmetric(horizontal: AuraSpace.xxs),
                       width: i == _page ? 18 : 6,
                       height: 6,
                       decoration: BoxDecoration(
                         color: i == _page ? Colors.white : Colors.white30,
-                        borderRadius: BorderRadius.circular(3),
+                        borderRadius: BorderRadius.circular(AuraRadius.small),
                       ),
                     ),
                 ]),
@@ -97,7 +98,7 @@ class _CoverPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(28, 12, 28, 0),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.sm, AuraSpace.xl, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: LayoutBuilder(
@@ -107,13 +108,13 @@ class _CoverPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AuraSpace.lg),
           Text(album.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(26, weight: FontWeight.w700)),
-          const SizedBox(height: 4),
+          const SizedBox(height: AuraSpace.xxs),
           Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: LulamaTokens.text2)),
-          const SizedBox(height: 16),
+          const SizedBox(height: AuraSpace.md),
           Text('Swipe for liner notes and tracklist', style: T.body(13, color: LulamaTokens.text2)),
-          const SizedBox(height: 8),
+          const SizedBox(height: AuraSpace.xs),
         ]),
       );
 }
@@ -138,15 +139,15 @@ class _NotesPage extends ConsumerWidget {
       ('Format', formats),
       if (bytes > 0) ('Size', '${(bytes / (1024 * 1024)).toStringAsFixed(bytes > 100 * 1024 * 1024 ? 0 : 1)} MB'),
     ];
-    return ListView(padding: const EdgeInsets.fromLTRB(28, 12, 28, 12), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.sm, AuraSpace.xl, AuraSpace.sm), children: [
       Text('Liner notes', style: T.label()),
-      const SizedBox(height: 10),
+      const SizedBox(height: AuraSpace.sm),
       Text(albumDescription(album), style: T.body(16, height: 1.45)),
-      const SizedBox(height: 24),
+      const SizedBox(height: AuraSpace.lg),
       for (final (k, v) in facts) _Fact(k, v),
-      const SizedBox(height: 26),
+      const SizedBox(height: AuraSpace.lg),
       Text('Your history', style: T.label()),
-      const SizedBox(height: 10),
+      const SizedBox(height: AuraSpace.sm),
       if (h.isEmpty)
         Text("You haven't played this album yet.", style: T.body(15, color: LulamaTokens.text2))
       else ...[
@@ -167,7 +168,7 @@ class _Fact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
         decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 120, child: Text(label, style: T.body(14, color: LulamaTokens.text2))),
@@ -187,14 +188,14 @@ class _TracklistPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playingId = ref.watch(currentTrackProvider.select((t) => t?.id));
     final accent = ref.watch(skinProvider.select((s) => s.accent));
-    return ListView(padding: const EdgeInsets.fromLTRB(28, 12, 28, 12), children: [
+    return ListView(padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.sm, AuraSpace.xl, AuraSpace.sm), children: [
       Text(showDisc ? 'Disc $disc' : 'Tracklist', style: T.label()),
-      const SizedBox(height: 8),
+      const SizedBox(height: AuraSpace.xs),
       for (var i = 0; i < tracks.length; i++)
         InkWell(
           onTap: () => ref.read(playerProvider).playFullAlbum(album, index: album.tracks.indexOf(tracks[i])),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: AuraSpace.sm),
             child: Row(children: [
               SizedBox(
                 width: 34,

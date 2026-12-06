@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/sleep_timer.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -73,7 +74,7 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
         child: SafeArea(
           child: Column(children: [
             const ScreenHeader(title: 'Sleep timer'),
-            const SizedBox(height: 16),
+            const SizedBox(height: AuraSpace.md),
             SizedBox.square(
               dimension: 290,
               child: CustomPaint(
@@ -85,10 +86,10 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
                       shape: BoxShape.circle,
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         const Icon(LI.moon, color: Colors.white, size: 30),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AuraSpace.xs),
                         Text(big, style: T.display(64, weight: FontWeight.w200)),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                           child: Text(caption, textAlign: TextAlign.center, style: T.body(15, color: LulamaTokens.text2)),
                         ),
                       ]),
@@ -97,30 +98,30 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: AuraSpace.xl),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Column(children: [
                 Row(children: [
                   Expanded(child: option(15)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AuraSpace.sm),
                   Expanded(child: option(30)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AuraSpace.sm),
                   Expanded(child: option(45)),
                 ]),
-                const SizedBox(height: 12),
+                const SizedBox(height: AuraSpace.sm),
                 Row(children: [
                   Expanded(child: option(60)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AuraSpace.sm),
                   Expanded(child: option(90)),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AuraSpace.sm),
                   Expanded(child: option(null)),
                 ]),
-                const SizedBox(height: 18),
+                const SizedBox(height: AuraSpace.md),
                 Glass(
                   blur: false,
                   radius: 30,
-                  padding: const EdgeInsets.fromLTRB(24, 14, 14, 14),
+                  padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, AuraSpace.md),
                   child: Row(children: [
                     Expanded(child: Text('Fade out over the last 10 seconds', style: T.body(17))),
                     GlassSwitch(
@@ -134,7 +135,7 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
             ),
             const Spacer(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.md),
               child: active
                   ? GlassPill(
                       label: 'Cancel timer',

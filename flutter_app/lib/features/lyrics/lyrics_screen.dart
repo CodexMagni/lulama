@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/logic/embedded_lyrics.dart';
@@ -196,11 +197,11 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                   ),
                   if (data.value != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
+                      padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.sm),
                       child: Glass(
                         radius: 999,
                         blur: false,
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.sm),
                         child: Text(
                           data.value!.synced
                               ? 'Synced from ${data.value!.source} · Tap a line to jump there'
@@ -212,11 +213,11 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                       ),
                     ),
                   Text(fmtDuration(pos), style: T.body(16, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AuraSpace.xxs),
                   Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.display(24, weight: FontWeight.w700)),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AuraSpace.md),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 26),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                     child: TransportRow(
                       playSize: 70,
                       trailing: IconButton(
@@ -227,9 +228,9 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                   const HoldBubble(),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                 ],
               ),
             ),
@@ -280,7 +281,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
       blendMode: BlendMode.dstIn,
       child: ListView.builder(
         controller: _scroll,
-        padding: EdgeInsets.only(left: w * 0.42, right: 22, top: 120, bottom: 160),
+        padding: EdgeInsets.only(left: w * 0.42, right: AuraSpace.lg, top: 120, bottom: 160),
         itemCount: lines.length,
         itemBuilder: (context, i) {
           final key = _keys.putIfAbsent(i, GlobalKey.new);
@@ -293,7 +294,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
               button: synced,
               label: lines[i].text,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: AuraSpace.sm),
                 child: AnimatedDefaultTextStyle(
                   duration: LulamaTokens.ui,
                   curve: LulamaTokens.ease,
@@ -316,7 +317,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
         builder: (ctx) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: AuraSpace.sm),
             SheetAction(icon: LI.edit, label: d == null ? 'Type lyrics' : (d.synced ? 'Edit lyrics' : 'Sync lyrics (tap along)'), onTap: () {
               Navigator.pop(ctx);
               _openEditor(t, d?.raw ?? '');
@@ -336,7 +337,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                 await ref.read(dbProvider).deleteLyrics(t.id);
                 ref.invalidate(lyricsProvider(t));
               }),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ],
         ),
       );
@@ -421,10 +422,10 @@ class _LyricsEditorState extends ConsumerState<LyricsEditor> {
             Expanded(
               child: _syncing
                   ? ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                       itemCount: _plain.length,
                       itemBuilder: (_, i) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
                         child: Row(
                           children: [
                             SizedBox(
@@ -442,17 +443,17 @@ class _LyricsEditorState extends ConsumerState<LyricsEditor> {
                       ),
                     )
                   : Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                       child: GlassField(controller: _text, hint: 'One line per row…', maxLines: 18),
                     ),
             ),
             Padding(
-              padding: const EdgeInsets.all(22),
+              padding: const EdgeInsets.all(AuraSpace.lg),
               child: _syncing
                   ? Row(
                       children: [
                         Expanded(child: GlassPill(label: 'Save', height: 40, expand: true, onTap: () => _save(synced: true))),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AuraSpace.sm),
                         Expanded(
                           child: LimePill(
                             label: _cursor < _plain.length ? 'Stamp line ${_cursor + 1}' : 'Done',
@@ -466,7 +467,7 @@ class _LyricsEditorState extends ConsumerState<LyricsEditor> {
                   : Row(
                       children: [
                         Expanded(child: GlassPill(label: 'Save text', height: 40, expand: true, onTap: () => _save(synced: false))),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AuraSpace.sm),
                         Expanded(child: LimePill(label: 'Tap to sync', height: 40, expand: true, onTap: _startSync)),
                       ],
                     ),

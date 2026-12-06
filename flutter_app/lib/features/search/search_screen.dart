@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -93,11 +94,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       height: 52,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(22, 6, 22, 6),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.xs),
         children: [
           for (final f in shown)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: AuraSpace.xs),
               child: GlassPill(
                 label: f.label,
                 height: 38,
@@ -156,10 +157,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             bottom: false,
             sliver: SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 22, 0),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.md, AuraSpace.sm, AuraSpace.lg, 0),
                 child: Row(children: [
                   GlassButton(icon: LI.back, label: 'Back to home', size: 44, onTap: () => context.go('/')),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AuraSpace.md),
                   const Flexible(child: DuoTitle('Search', 'your music', size: 40, oneLine: true)),
                 ]),
               ),
@@ -167,14 +168,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 22, 8),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.xs),
               child: GlassField(
                 controller: _c,
                 hint: 'Songs, artists, albums, playlists',
                 onChanged: _onChanged,
                 onSubmitted: _remember,
                 textInputAction: TextInputAction.search,
-                prefix: const Padding(padding: EdgeInsets.only(left: 16, right: 12), child: Icon(LI.search, color: Colors.white)),
+                prefix: const Padding(padding: EdgeInsets.only(left: AuraSpace.md, right: AuraSpace.sm), child: Icon(LI.search, color: Colors.white)),
                 suffix: Pressable(
                   onTap: () => context.push('/voice'),
                   semanticLabel: 'Voice control',
@@ -251,7 +252,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: Wrap(spacing: 10, runSpacing: 10, children: [
               for (final r in settings.recentSearches) GlassPill(label: r, height: 40, onTap: () => _setQuery(r)),
             ]),
@@ -260,7 +261,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ],
       const SliverToBoxAdapter(child: SectionLabel('Browse your library')),
       SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 22),
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
         sliver: SliverGrid.count(
           crossAxisCount: 2,
           mainAxisSpacing: 16,
@@ -271,7 +272,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       ),
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+          padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
           child: Text(top.isEmpty ? 'Genres appear here when your songs have genre tags.' : "Genres come from your songs' own tags.",
               style: T.body(14, color: LulamaTokens.text2)),
         ),
@@ -300,7 +301,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     Widget row({required Widget leading, required String title, required String subtitle, required VoidCallback onTap}) => ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 22),
+          contentPadding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           leading: leading,
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17)),
           subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: LulamaTokens.text2)),
@@ -310,7 +311,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     Widget badge(IconData icon) => Container(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(color: ref.read(skinProvider).surface, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: ref.read(skinProvider).surface, borderRadius: BorderRadius.circular(AuraRadius.medium)),
           child: Icon(icon, color: ref.read(skinProvider).accent, size: 22),
         );
 
@@ -409,14 +410,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+          padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (r.didYouMean != null)
               Pressable(
                 onTap: () => _setQuery(r.didYouMean!),
                 semanticLabel: 'Did you mean ${r.didYouMean}? Search for it',
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
                   child: Text.rich(TextSpan(children: [
                     TextSpan(text: 'Did you mean ', style: T.body(15, color: LulamaTokens.text2)),
                     TextSpan(text: r.didYouMean, style: T.body(15, weight: FontWeight.w600, color: accent)),
@@ -425,7 +426,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ),
               ),
             if (r.alternatives.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final a in r.alternatives) GlassPill(label: a, height: 36, fontSize: 13.5, onTap: () => _setQuery(a)),
               ]),
@@ -449,9 +450,9 @@ class _BrowseTile extends StatelessWidget {
         onTap: onTap,
         semanticLabel: '$label, $caption',
         child: Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(AuraSpace.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AuraRadius.large),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,

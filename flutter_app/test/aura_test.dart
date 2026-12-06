@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lulama/core/theme/aura.dart';
+import 'package:lulama/core/theme/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -52,6 +53,17 @@ void main() {
     expect([AuraMotion.fast, AuraMotion.normal, AuraMotion.slow].map((d) => d.inMilliseconds), [150, 250, 450]);
     expect(AuraType.display.fontFamily, 'InterTight');
     expect(AuraType.body.fontFamily, 'Inter');
+  });
+
+  test('every text helper lands on the one type scale', () {
+    final scale = {for (final t in [AuraType.display, AuraType.title, AuraType.heading, AuraType.body, AuraType.caption]) t.fontSize};
+    for (var size = 8.0; size <= 80; size += 0.5) {
+      expect(scale, contains(T.body(size).fontSize), reason: 'T.body($size)');
+      expect(scale, contains(T.display(size).fontSize), reason: 'T.display($size)');
+      expect(scale, contains(T.editorial(size).fontSize), reason: 'T.editorial($size)');
+    }
+    expect(scale, contains(T.label().fontSize));
+    expect(scale, contains(T.tag().fontSize));
   });
 
   testWidgets('a new song fades the accent over ~600 ms; reduce motion switches at once', (tester) async {

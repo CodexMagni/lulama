@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/logic/album_insights.dart';
@@ -33,24 +34,24 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (pill != null)
               Glass(
                 radius: 999,
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                 child: Text(pill!, style: T.body(15, weight: FontWeight.w500)),
               ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AuraSpace.md),
             Semantics(
               header: true,
               child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(56, weight: FontWeight.w700, height: 0.98)),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AuraSpace.sm),
             Text(meta, style: T.body(17, color: LulamaTokens.text2)),
-            const SizedBox(height: 26),
+            const SizedBox(height: AuraSpace.lg),
             actions,
           ],
         ),
@@ -62,7 +63,7 @@ Widget _actions(WidgetRef ref, List<Track> tracks, {bool repeat = false, String?
   return Row(
     children: [
       LimePill(label: 'Listen', icon: LI.play, height: 48, fontSize: 16, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: from)),
-      const SizedBox(width: 12),
+      const SizedBox(width: AuraSpace.sm),
       GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 48, fontSize: 16, blur: true, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: from)),
       if (repeat) ...[
         const Spacer(),
@@ -103,7 +104,7 @@ class NowPlayingBar extends ConsumerWidget {
           child: SizedBox(
             height: 76,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 0, 10, 0),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.xl, 0, AuraSpace.sm, 0),
               child: Row(children: [
                 Expanded(
                   child: Column(
@@ -211,7 +212,7 @@ class AlbumScreen extends ConsumerWidget {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.md),
             child: Align(
               alignment: Alignment.centerLeft,
               child: VinylSleeve(cover: album.cover, spinning: playingHere, size: (width - 44) / 1.45),
@@ -220,33 +221,33 @@ class AlbumScreen extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Semantics(
                 header: true,
                 child: Text(album.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(30, weight: FontWeight.w700, height: 1.05)),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AuraSpace.xs),
               Text(
                 [album.artist, if (album.year > 0) '${album.year}', '${album.tracks.length} songs', fmtTotalMinutes(album.totalMs)].join(' · '),
                 style: T.body(14, color: LulamaTokens.text2),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AuraSpace.md),
               // How much of the album you've heard.
               Semantics(
                 label: 'You have heard ${history.songsHeard} of ${history.totalSongs} songs',
                 child: Row(children: [
                   Expanded(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(AuraRadius.small),
                       child: LinearProgressIndicator(value: done, minHeight: 4, color: skin.accent, backgroundColor: Colors.white12),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AuraSpace.sm),
                   Text(done >= 1 ? 'Complete' : '${(done * 100).round()}% heard', style: T.body(12, color: LulamaTokens.text2)),
                 ]),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: AuraSpace.md),
               Row(children: [
                 Expanded(
                   child: LimePill(
@@ -258,9 +259,9 @@ class AlbumScreen extends ConsumerWidget {
                     onTap: () => player.playFullAlbum(album),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AuraSpace.sm),
                 GlassButton(icon: LI.shuffle, label: 'Shuffle album', size: 44, onTap: () => player.playList(album.tracks, shuffle: true, from: album.title)),
-                const SizedBox(width: 8),
+                const SizedBox(width: AuraSpace.xs),
                 GlassButton(
                   icon: liked ? Icons.favorite_rounded : LI.heart,
                   label: liked ? 'Remove album from favourites' : 'Add album to favourites',
@@ -268,15 +269,15 @@ class AlbumScreen extends ConsumerWidget {
                   active: liked,
                   onTap: () => ref.read(settingsProvider.notifier).toggleAlbumLike(album.id),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AuraSpace.xs),
                 GlassButton(icon: LI.booklet, label: 'Open booklet', size: 44, onTap: () => context.push('/album/${album.id}/booklet')),
               ]),
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
               Text('Play album plays it start to finish, in order, with no crossfade.', style: T.body(12, color: LulamaTokens.text2)),
-              const SizedBox(height: 18),
+              const SizedBox(height: AuraSpace.md),
               Text(albumDescription(album), maxLines: 3, overflow: TextOverflow.ellipsis, style: T.body(14, height: 1.4)),
               if (!history.isEmpty) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AuraSpace.sm),
                 Text(
                   [
                     "You've listened ${listenTimeLabel(history.listenedSeconds)}",
@@ -285,7 +286,7 @@ class AlbumScreen extends ConsumerWidget {
                   style: T.body(13, color: LulamaTokens.text2),
                 ),
               ] else if (album.neverPlayed) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: AuraSpace.sm),
                 Text('Never played · try it', style: T.body(13, color: skin.accent)),
               ],
             ]),
@@ -293,7 +294,7 @@ class AlbumScreen extends ConsumerWidget {
         ),
         for (final (n, tracks) in discs) ...[
           SliverToBoxAdapter(
-            child: discs.length > 1 ? SectionLabel('Disc $n') : const SizedBox(height: 14),
+            child: discs.length > 1 ? SectionLabel('Disc $n') : const SizedBox(height: AuraSpace.md),
           ),
           SliverFixedExtentList(
             itemExtent: trackRowExtent,
@@ -357,7 +358,7 @@ class ArtistScreen extends ConsumerWidget {
             onTap: () => player.playList(top, index: i, from: name),
             child: Container(
               height: 66,
-              margin: const EdgeInsets.symmetric(horizontal: 22),
+              margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
               child: Row(children: [
                 SizedBox(width: 44, child: Text(twoDigits(i + 1), style: T.body(15, color: LulamaTokens.text2))),
@@ -373,9 +374,9 @@ class ArtistScreen extends ConsumerWidget {
             height: 230,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               itemCount: albums.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 16),
+              separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.md),
               itemBuilder: (_, i) {
                 final a = albums[i];
                 return Pressable(
@@ -385,7 +386,7 @@ class ArtistScreen extends ConsumerWidget {
                     width: 180,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Artwork(track: a.cover, size: 180, radius: 26),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AuraSpace.sm),
                       Text(a.year > 0 ? '${a.title} · ${a.year}' : a.title,
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
                     ]),

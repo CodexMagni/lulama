@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../audio/sleep_timer.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
@@ -65,7 +66,7 @@ class LandscapePlayer extends ConsumerWidget {
                 SafeArea(
                   right: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(40, 24, 24, 20),
+                    padding: const EdgeInsets.fromLTRB(AuraSpace.xxl, AuraSpace.lg, AuraSpace.lg, AuraSpace.lg),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -73,7 +74,7 @@ class LandscapePlayer extends ConsumerWidget {
                           children: [
                             Glass(
                               radius: 999,
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                               child: Text(lockMode ? 'Locked' : 'Playing', style: T.body(15, weight: FontWeight.w500)),
                             ),
                             const Spacer(),
@@ -84,9 +85,9 @@ class LandscapePlayer extends ConsumerWidget {
                         const Spacer(),
                         if (t != null) ...[
                           Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.display(44, weight: FontWeight.w700)),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AuraSpace.xxs),
                           Text(t.artist, style: T.body(19, weight: FontWeight.w300, color: LulamaTokens.text2)),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AuraSpace.md),
                           SizedBox(
                             width: 420,
                             child: SeekBar(
@@ -97,7 +98,7 @@ class LandscapePlayer extends ConsumerWidget {
                               onSeek: (d) => ref.read(playerProvider).seek(d),
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: AuraSpace.md),
                           const GlassControls(size: 64),
                         ],
                       ],
@@ -113,7 +114,7 @@ class LandscapePlayer extends ConsumerWidget {
             child: SafeArea(
               left: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 24, 40, 24),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.md, AuraSpace.lg, AuraSpace.xxl, AuraSpace.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -125,20 +126,20 @@ class LandscapePlayer extends ConsumerWidget {
                     const Spacer(),
                     if (upNext.isNotEmpty) ...[
                       Text('UP NEXT', style: T.label()),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AuraSpace.sm),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           for (final u in upNext)
-                            Padding(padding: const EdgeInsets.only(left: 12), child: Artwork(track: u, size: 76, radius: 18)),
+                            Padding(padding: const EdgeInsets.only(left: AuraSpace.sm), child: Artwork(track: u, size: 76, radius: 18)),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AuraSpace.sm),
                       Text(upNext.map((u) => u.title).join(' · '),
                           maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(15, color: LulamaTokens.text2)),
                     ],
                     if (sleep.active) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AuraSpace.sm),
                       Text(sleep.label, style: T.body(15, color: skin.accent)),
                     ],
                   ],

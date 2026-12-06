@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/typography.dart';
@@ -57,10 +58,10 @@ class SettingsSectionScreen extends ConsumerWidget {
         fadeStop: 0.3,
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: AuraSpace.xl),
             children: [
               ScreenHeader(title: section.title),
-              const SizedBox(height: 8),
+              const SizedBox(height: AuraSpace.xs),
               ...switch (section) {
                 SettingsSection.appearance => _appearance(context, ref),
                 SettingsSection.playback => _playback(context, ref),
@@ -244,7 +245,7 @@ List<Widget> _widgets(BuildContext context, WidgetRef ref) {
         context,
         builder: (ctx) => SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: AuraSpace.sm),
             for (final pl in playlists)
               SheetAction(
                 icon: pl.id == s.widgetPlaylistId ? LI.check : LI.playlists,
@@ -254,7 +255,7 @@ List<Widget> _widgets(BuildContext context, WidgetRef ref) {
                   _set(ref, (x) => x.copyWith(widgetPlaylistId: pl.id));
                 },
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ]),
         ),
       );

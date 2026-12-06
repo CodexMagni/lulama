@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/hold_seek_controller.dart';
 import '../../audio/player_controller.dart';
 import '../../core/skins/skin_config.dart';
@@ -114,8 +115,8 @@ class HoldBubble extends ConsumerWidget {
         opacity: text == null ? 0 : 1,
         duration: LulamaTokens.press,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), boxShadow: [
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.sm),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AuraRadius.full), boxShadow: [
             BoxShadow(color: skin.accent.withValues(alpha: 0.4), blurRadius: 24),
           ]),
           child: Text(text ?? '', style: T.body(15, weight: FontWeight.w700, color: LulamaTokens.midnight).copyWith(fontFeatures: T.tabular)),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/atmosphere/palette_extractor.dart';
@@ -86,17 +87,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             else ...[
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(22, 22, 22, 0),
+                  padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, 0),
                   child: Entrance(id: 'home-continue', index: 2, child: ContinueListeningCard()),
                 ),
               ),
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.only(top: 12),
+                  padding: EdgeInsets.only(top: AuraSpace.sm),
                   child: Entrance(id: 'home-quick', index: 3, child: QuickActions()),
                 ),
               ),
-              const SliverToBoxAdapter(child: SizedBox(height: 22)),
+              const SliverToBoxAdapter(child: SizedBox(height: AuraSpace.lg)),
               SliverToBoxAdapter(
                 child: Entrance(id: 'home-carousel', index: 5, child: _CarouselSection(
                   tab: _tab,
@@ -153,12 +154,12 @@ class _Header extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 12, 16, 0),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.md, 0),
         child: Row(
           children: [
             const Expanded(child: Align(alignment: Alignment.centerLeft, child: Wordmark(size: 16, logoHeight: 24))),
             GlassButton(icon: LI.search, label: 'Search', size: 40, onTap: () => context.go('/search')),
-            const SizedBox(width: 8),
+            const SizedBox(width: AuraSpace.xs),
             GlassButton(icon: LI.menu, label: 'Quick menu', size: 40, onTap: () => showQuickMenu(context)),
           ],
         ),
@@ -177,7 +178,7 @@ void showQuickMenu(BuildContext context) => showLulamaSheet(
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 12),
+            const SizedBox(height: AuraSpace.sm),
             SheetAction(icon: LI.sparkles, label: 'Discover · Listening Roulette', onTap: () => go('/discover')),
             SheetAction(icon: LI.eq, label: 'Equaliser & bass', onTap: () => go('/sound')),
             SheetAction(icon: LI.moon, label: 'Sleep timer', onTap: () => go('/sleep')),
@@ -185,7 +186,7 @@ void showQuickMenu(BuildContext context) => showLulamaSheet(
             SheetAction(icon: LI.lock, label: 'Lock Mode', onTap: () => go('/lock')),
             SheetAction(icon: LI.palette, label: 'Design Studio', onTap: () => go('/design')),
             SheetAction(icon: LI.sparkles, label: 'Identity Studio', onTap: () => go('/identity')),
-            const SizedBox(height: 8),
+            const SizedBox(height: AuraSpace.xs),
           ],
         );
       },
@@ -250,29 +251,29 @@ class _CarouselSection extends ConsumerWidget {
     };
 
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: AuraSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 76, right: 22),
+            padding: const EdgeInsets.only(left: 76, right: AuraSpace.lg),
             child: Row(
               children: [
                 Flexible(
                   child: Glass(
                     radius: 999,
                     blur: false,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                     child: Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(15, weight: FontWeight.w500)),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AuraSpace.sm),
                 if (tab == HomeTab.unplayed && discovery != null && discovery.pick.mode != DiscoveryMode.empty)
                   _Countdown(nextAt: discovery.nextAt, onSkip: () => ref.read(discoveryProvider.notifier).pickNow()),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AuraSpace.md),
           SizedBox(
             height: cardH + 20,
             child: Row(
@@ -283,7 +284,7 @@ class _CarouselSection extends ConsumerWidget {
                   child: cards.isEmpty
                       ? Center(
                           child: Padding(
-                            padding: const EdgeInsets.only(right: 22),
+                            padding: const EdgeInsets.only(right: AuraSpace.lg),
                             child: Text(
                               tab == HomeTab.top
                                   ? 'Play a few songs and your favourites will show up here.'
@@ -486,7 +487,7 @@ class HomeCard extends ConsumerWidget {
           builder: (_, c, child) => Container(
             width: width,
             height: height,
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(AuraSpace.xs),
             decoration: BoxDecoration(
               color: glassCard ? Colors.white.withValues(alpha: 0.1) : c,
               borderRadius: BorderRadius.circular(r),
@@ -522,7 +523,7 @@ class HomeCard extends ConsumerWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: T.display(24, weight: FontWeight.w700)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AuraSpace.xxs),
                       Text(track.artist,
                           textAlign: TextAlign.center,
                           maxLines: 1,

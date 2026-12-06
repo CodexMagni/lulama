@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:lulama/audio/audio_handler.dart';
 import 'package:lulama/audio/player_controller.dart';
 import 'package:lulama/data/models/track.dart';
 import 'package:lulama/data/repositories/library_repository.dart';
@@ -102,6 +103,14 @@ Future<void> _loadFonts() async {
   await load('packages/lucide_icons_flutter/Lucide', '${lucide.path}/assets/lucide.ttf');
 }
 
+/// Stands in for the phone's audio player (screens only read it here).
+class _FakeHandler extends Fake implements LulamaAudioHandler {
+  @override
+  List<bool> get manual => const [];
+  @override
+  int? get albumModeId => null;
+}
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -157,6 +166,9 @@ void main() {
           artCacheProvider.overrideWithValue(_NoArt()),
           queueProvider.overrideWith((ref) => Stream.value(_tracks)),
           queueIndexProvider.overrideWith((ref) => Stream.value(8)),
+          queueManualProvider.overrideWith((ref) => Stream.value([for (var i = 0; i < _tracks.length; i++) i == 9])),
+          queueSourceProvider.overrideWith((ref) => Stream.value('Sewe')),
+          audioHandlerProvider.overrideWithValue(_FakeHandler()),
           positionProvider.overrideWith((ref) => Stream.value(const Duration(seconds: 74))),
           durationProvider.overrideWith((ref) => Stream.value(const Duration(minutes: 8, seconds: 8))),
           playingProvider.overrideWith((ref) => Stream.value(true)),

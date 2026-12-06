@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/theme/icons.dart';
@@ -27,15 +28,15 @@ class HomeHeadline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(timeGreeting == null ? 'Hi, $name' : '$timeGreeting, $name', style: T.body(15, color: LulamaTokens.text2)),
-          const SizedBox(height: 6),
+          const SizedBox(height: AuraSpace.xs),
           Semantics(
             header: true,
             child: Text('What are we\nplaying today?', style: T.display(38, weight: FontWeight.w700, height: 1.02)),
           ),
-          if (quote != null) ...[const SizedBox(height: 10), quote!],
+          if (quote != null) ...[const SizedBox(height: AuraSpace.sm), quote!],
         ]),
       );
 }
@@ -82,7 +83,7 @@ class ContinueListeningCard extends ConsumerWidget {
         builder: (_, c, child) => Container(
           height: 116,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AuraRadius.large),
             gradient: LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
@@ -93,20 +94,20 @@ class ContinueListeningCard extends ConsumerWidget {
           child: child,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AuraSpace.sm),
           child: Row(children: [
             Artwork(track: t, size: 92, radius: 20),
-            const SizedBox(width: 14),
+            const SizedBox(width: AuraSpace.md),
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(current != null ? 'NOW PLAYING' : 'CONTINUE LISTENING', style: T.label(color: Colors.white70)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AuraSpace.xxs),
                 Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
                 Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: LulamaTokens.text2)),
-                if (current != null) ...[const SizedBox(height: 10), const _MiniProgress()],
+                if (current != null) ...[const SizedBox(height: AuraSpace.sm), const _MiniProgress()],
               ]),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AuraSpace.sm),
             Pressable(
               onTap: play,
               semanticLabel: playing ? 'Pause' : 'Play',
@@ -139,7 +140,7 @@ class _MiniProgress extends ConsumerWidget {
     final p = ref.watch(progressProvider);
     final accent = ref.watch(skinProvider.select((s) => s.accent));
     return ClipRRect(
-      borderRadius: BorderRadius.circular(2),
+      borderRadius: BorderRadius.circular(AuraRadius.small),
       child: LinearProgressIndicator(value: p, minHeight: 3, color: accent, backgroundColor: Colors.white24),
     );
   }
@@ -159,10 +160,10 @@ class QuickActions extends ConsumerWidget {
             semanticLabel: label,
             child: Container(
               height: 84,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AuraSpace.sm),
               decoration: BoxDecoration(
                 color: skin.surface,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AuraRadius.medium),
                 border: Border.all(color: LulamaTokens.hairline),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -173,17 +174,17 @@ class QuickActions extends ConsumerWidget {
           ),
         );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 22),
+      padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
       child: Row(children: [
         tile(LI.shuffle, 'Shuffle\nall', () {
           final tracks = ref.read(libraryProvider).tracks;
           if (tracks.isNotEmpty) ref.read(playerProvider).playList(tracks, shuffle: true);
         }),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.heart, 'Liked\nsongs', () => context.push('/collection/liked')),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.clock, 'Recently\nplayed', () => context.push('/collection/recent')),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.music, 'All\nsongs', () => context.go('/library?tab=songs')),
       ]),
     );
@@ -198,7 +199,7 @@ class ShelfTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 28, 12, 10),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.sm, AuraSpace.sm),
         child: Row(children: [
           Expanded(child: Semantics(header: true, child: Text(title, style: T.display(20, weight: FontWeight.w700)))),
           if (onSeeAll != null)
@@ -228,9 +229,9 @@ class TrackShelf extends ConsumerWidget {
         height: 190,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           itemCount: shown.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.sm),
           itemBuilder: (_, i) {
             final t = shown[i];
             return Pressable(
@@ -244,7 +245,7 @@ class TrackShelf extends ConsumerWidget {
                 width: 136,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Artwork(track: t, size: 136, radius: 20, cacheSize: 340),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                   Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, weight: FontWeight.w600)),
                   Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
                 ]),
@@ -279,9 +280,9 @@ class AlbumShelf extends ConsumerWidget {
         height: 214,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           itemCount: shown.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 12),
+          separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.sm),
           itemBuilder: (_, i) {
             final a = shown[i];
             return Pressable(
@@ -291,7 +292,7 @@ class AlbumShelf extends ConsumerWidget {
                 width: 158,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Artwork(track: a.cover, size: 158, radius: 24, cacheSize: 400),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                   Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, weight: FontWeight.w600)),
                   Text(a.year > 0 ? '${a.artist} · ${a.year}' : a.artist,
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
@@ -320,9 +321,9 @@ class ArtistShelf extends ConsumerWidget {
         height: 132,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           itemCount: shown.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 14),
+          separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.md),
           itemBuilder: (_, i) {
             final a = shown[i];
             return Pressable(
@@ -332,7 +333,7 @@ class ArtistShelf extends ConsumerWidget {
                 width: 92,
                 child: Column(children: [
                   Artwork(track: a.cover, size: 92, circle: true, cacheSize: 230),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AuraSpace.xs),
                   Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: T.body(12.5, weight: FontWeight.w500)),
                 ]),
               ),
@@ -353,12 +354,12 @@ class EmptyLibraryHero extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 28, 22, 0),
+        padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.lg, 0),
         child: Container(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(AuraSpace.lg),
           decoration: BoxDecoration(
             color: ref.watch(skinProvider).surface,
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AuraRadius.large),
             border: Border.all(color: LulamaTokens.hairline),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -372,12 +373,12 @@ class EmptyLibraryHero extends ConsumerWidget {
               ),
               child: Icon(LI.music, color: accent),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AuraSpace.md),
             Text('Your music lives here', style: T.display(22, weight: FontWeight.w700)),
-            const SizedBox(height: 6),
+            const SizedBox(height: AuraSpace.xs),
             Text('LULAMA plays the songs already on your phone. Nothing leaves your device.',
                 style: T.body(14, color: LulamaTokens.text2, height: 1.4)),
-            const SizedBox(height: 18),
+            const SizedBox(height: AuraSpace.md),
             Row(children: [
               Expanded(
                 child: FilledButton(
@@ -386,7 +387,7 @@ class EmptyLibraryHero extends ConsumerWidget {
                   child: Text('Find my music', style: T.body(15, weight: FontWeight.w600, color: ref.watch(skinProvider).onAccent)),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AuraSpace.sm),
               TextButton(onPressed: onImport, child: Text('Import files', style: T.body(14, color: Colors.white))),
             ]),
           ]),

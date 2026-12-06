@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
@@ -25,7 +26,7 @@ class MotionStudioScreen extends ConsumerWidget {
         ref.read(settingsProvider.notifier).update((s) => s.copyWith(motion: f(s.motion)));
 
     Widget toggle(String title, String about, bool value, ValueChanged<bool> onChanged) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -44,30 +45,30 @@ class MotionStudioScreen extends ConsumerWidget {
         useArtwork: false,
         fadeStop: 0.4,
         child: SafeArea(
-          child: ListView(padding: const EdgeInsets.only(bottom: 32), children: [
+          child: ListView(padding: const EdgeInsets.only(bottom: AuraSpace.xl), children: [
             const ScreenHeader(title: 'Motion Studio'),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Motion Studio', style: T.display(30, weight: FontWeight.w700)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AuraSpace.xxs),
                 Text('How LULAMA moves. Music keeps playing the same either way.', style: T.body(14, color: LulamaTokens.text2)),
                 if (systemOff) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AuraSpace.sm),
                   Glass(
                     blur: false,
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AuraSpace.sm),
                     child: Text("Your phone's \"Remove animations\" setting is on, so LULAMA keeps motion to a minimum.",
                         style: T.body(13)),
                   ),
                 ],
               ]),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: AuraSpace.md),
             Center(child: _Preview(key: ValueKey(m), accent: skin.accent, glow: skin.glow)),
             const SectionLabel('Style'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Column(children: [
                 for (final style in MotionStyle.values)
                   _StyleRow(
@@ -80,7 +81,7 @@ class MotionStudioScreen extends ConsumerWidget {
             ),
             const SectionLabel('Speed'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Row(children: [
                 Text('Faster', style: T.body(12, color: LulamaTokens.text2)),
                 Expanded(
@@ -100,7 +101,7 @@ class MotionStudioScreen extends ConsumerWidget {
             ),
             const SectionLabel('Fine-tune'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Column(children: [
                 toggle('Artwork motion', 'Spinning vinyl, artwork crossfades, screen entrances', m.artwork,
                     (v) => set((p) => p.copyWith(artwork: v))),
@@ -115,7 +116,7 @@ class MotionStudioScreen extends ConsumerWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 0),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
               child: GlassPill(
                 label: 'Reset to Balanced',
                 expand: true,
@@ -145,14 +146,14 @@ class _StyleRow extends StatelessWidget {
         label: '${style.label}. ${style.about}',
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AuraRadius.medium),
           child: AnimatedContainer(
             duration: Motion.fast,
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            margin: const EdgeInsets.only(bottom: AuraSpace.xs),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.sm),
             decoration: BoxDecoration(
               color: selected ? Colors.white.withValues(alpha: 0.1) : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AuraRadius.medium),
               border: Border.all(color: selected ? accent : LulamaTokens.hairline),
             ),
             child: ExcludeSemantics(
@@ -221,7 +222,7 @@ class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin 
             child: Container(width: 30, height: 30, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.glow)),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AuraSpace.md),
         AnimatedBuilder(
           animation: a,
           builder: (_, child) => Opacity(
@@ -231,8 +232,8 @@ class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin 
           child: Container(
             width: 150,
             height: 70,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16), border: Border.all(color: widget.accent)),
+            padding: const EdgeInsets.all(AuraSpace.sm),
+            decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(AuraRadius.medium), border: Border.all(color: widget.accent)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text('Preview', style: T.body(14, weight: FontWeight.w600)),
               Text(Motion.reduced ? 'Motion reduced' : '${Motion.expressive.inMilliseconds} ms', style: T.body(12, color: LulamaTokens.text2)),

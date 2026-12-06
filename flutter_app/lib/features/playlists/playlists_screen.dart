@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
@@ -107,10 +108,10 @@ class PlaylistsScreen extends ConsumerWidget {
           semanticLabel: '$label, $n songs',
           child: Container(
             height: 150,
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(AuraSpace.md),
             decoration: BoxDecoration(
               color: lime ? skin.accent : Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(AuraRadius.large),
               border: lime ? null : Border.all(color: LulamaTokens.glassStroke),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -133,7 +134,7 @@ class PlaylistsScreen extends ConsumerWidget {
           bottom: false,
           sliver: SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, 0),
               child: Row(children: [
                 Expanded(child: const DuoTitle('Your', 'playlists', size: 42, oneLine: true)),
                 LimePill(label: 'New', icon: LI.plus, height: 40, fontSize: 16, onTap: () => _create(context, ref)),
@@ -143,19 +144,19 @@ class PlaylistsScreen extends ConsumerWidget {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 0),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.lg, 0),
             child: _SmartMixCard(enabled: lib.tracks.isNotEmpty),
           ),
         ),
-        const SliverToBoxAdapter(child: SectionLabel('Smart lists · built from your listening', padding: EdgeInsets.fromLTRB(22, 28, 22, 12))),
+        const SliverToBoxAdapter(child: SectionLabel('Smart lists · built from your listening', padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xl, AuraSpace.lg, AuraSpace.sm))),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: Row(children: [
               smart(SmartList.never, LI.clock, 'Never played'),
-              const SizedBox(width: 12),
+              const SizedBox(width: AuraSpace.sm),
               smart(SmartList.most, LI.chart, 'Most played'),
-              const SizedBox(width: 12),
+              const SizedBox(width: AuraSpace.sm),
               smart(SmartList.liked, Icons.favorite_rounded, 'Liked'),
             ]),
           ),
@@ -188,11 +189,11 @@ class PlaylistsScreen extends ConsumerWidget {
                     onTap: () => context.push('/playlist/${p.id}'),
                     child: Container(
                       height: 104,
-                      margin: const EdgeInsets.symmetric(horizontal: 22),
+                      margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
                       child: Row(children: [
                         Mosaic(tracks: tracks, size: 80),
-                        const SizedBox(width: 18),
+                        const SizedBox(width: AuraSpace.md),
                         Expanded(
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(20, weight: FontWeight.w600)),
@@ -226,15 +227,15 @@ class PlaylistsScreen extends ConsumerWidget {
   void _confirmDelete(BuildContext context, WidgetRef ref, Playlist p) => showLulamaSheet(
         context,
         builder: (ctx) => Padding(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(AuraSpace.lg),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('Delete "${p.name}"?', style: T.display(22)),
-            const SizedBox(height: 6),
+            const SizedBox(height: AuraSpace.xs),
             Text('The songs stay on your phone.', style: T.body(14, color: LulamaTokens.text2)),
-            const SizedBox(height: 18),
+            const SizedBox(height: AuraSpace.md),
             Row(children: [
               Expanded(child: GlassPill(label: 'Cancel', expand: true, height: 52, onTap: () => Navigator.pop(ctx))),
-              const SizedBox(width: 12),
+              const SizedBox(width: AuraSpace.sm),
               Expanded(
                 child: LimePill(
                   label: 'Delete',
@@ -264,7 +265,7 @@ class Mosaic extends StatelessWidget {
     if (covers.length < 4) return Artwork(track: covers.isEmpty ? null : covers.first, size: size, radius: 20);
     final h = size / 2;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AuraRadius.medium),
       child: SizedBox.square(
         dimension: size,
         child: Wrap(children: [for (final c in covers) Artwork(track: c, size: h, radius: 0)]),
@@ -306,7 +307,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                 onTap: () => showLulamaSheet(
                   context,
                   builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, children: [
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AuraSpace.sm),
                     SheetAction(icon: LI.edit, label: 'Rename', onTap: () async {
                       Navigator.pop(ctx);
                       final name = await promptText(context, title: 'Rename playlist', initial: p.name, maxLength: 40);
@@ -321,20 +322,20 @@ class PlaylistDetailScreen extends ConsumerWidget {
                       notifier.delete(p.id);
                       context.pop();
                     }),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AuraSpace.xs),
                   ]),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.lg, AuraSpace.lg, AuraSpace.md),
               child: Row(children: [
                 Mosaic(tracks: tracks, size: 110),
-                const SizedBox(width: 18),
+                const SizedBox(width: AuraSpace.md),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(32, weight: FontWeight.w700)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AuraSpace.xxs),
                     Text('${tracks.length} songs · ${fmtTotalMinutes(tracks.fold(0, (a, t) => a + t.durationMs))}',
                         style: T.body(15, color: LulamaTokens.text2)),
                     if (p.liked) Text('Liked playlist', style: T.body(13, color: ref.watch(skinProvider).accent)),
@@ -343,14 +344,14 @@ class PlaylistDetailScreen extends ConsumerWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Row(children: [
                 LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: p.name)),
-                const SizedBox(width: 12),
+                const SizedBox(width: AuraSpace.sm),
                 GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: p.name)),
               ]),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AuraSpace.sm),
             Expanded(
               child: tracks.isEmpty
                   ? const EmptyState(title: 'Empty playlist', message: 'Add songs with "Add to playlist" from any song menu.')
@@ -369,7 +370,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                         background: Container(
                           color: LulamaTokens.salmon.withValues(alpha: 0.25),
                           alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 28),
+                          padding: const EdgeInsets.only(right: AuraSpace.xl),
                           child: const Icon(LI.trash, color: LulamaTokens.salmon),
                         ),
                         onDismissed: (_) => notifier.setTracks(p.id, [...p.trackIds]..removeAt(i)),
@@ -422,14 +423,14 @@ class CollectionScreen extends ConsumerWidget {
             SliverToBoxAdapter(child: ScreenHeader(title: title)),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(22, 18, 22, 14),
+                padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.md),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: T.display(46, weight: FontWeight.w700)),
                   Text('${fmtCount(tracks.length)} songs', style: T.body(16, color: LulamaTokens.text2)),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: AuraSpace.md),
                   Row(children: [
                     LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: title)),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AuraSpace.sm),
                     GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: title)),
                   ]),
                 ]),
@@ -450,7 +451,7 @@ class CollectionScreen extends ConsumerWidget {
                             ? Glass(
                                 radius: 999,
                                 blur: false,
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: AuraSpace.sm, vertical: AuraSpace.xxs),
                                 child: Text(tracks[i].format, style: T.body(12, weight: FontWeight.w600)),
                               )
                             : null,

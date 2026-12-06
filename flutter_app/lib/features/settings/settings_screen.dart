@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/aura.dart';
 import '../../app/app_info.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
@@ -49,12 +50,12 @@ class SettingsScreen extends ConsumerWidget {
           SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.md),
               child: const DuoTitle('Settings', 'make it yours', size: 38, oneLine: true),
             ),
           ),
           const _ProfileCard(),
-          const SizedBox(height: 12),
+          const SizedBox(height: AuraSpace.sm),
           const _QuickTools(),
           const ShelfTitle('Make it yours'),
           SettingsCard(children: [
@@ -118,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ]),
           Padding(
-            padding: const EdgeInsets.fromLTRB(32, 26, 32, 8),
+            padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.lg, AuraSpace.xl, AuraSpace.xs),
             child: Text(
               '${AppInfo.name} ${AppInfo.version} · offline, no AI\n'
               'No account, no servers and no analytics. Your music, stats and settings stay on this phone.',
@@ -148,9 +149,9 @@ class _ProfileCard extends ConsumerWidget {
         scale: 0.985,
         semanticLabel: '${name.isEmpty ? 'Add your name' : name}. $minutes minutes this month. Open Identity Studio',
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AuraSpace.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(AuraRadius.large),
             gradient: LinearGradient(colors: [skin.glow.withValues(alpha: 0.55), skin.surface]),
             border: Border.all(color: LulamaTokens.hairline),
           ),
@@ -158,7 +159,7 @@ class _ProfileCard extends ConsumerWidget {
             image != null
                 ? ClipOval(child: Image(image: artProvider(image, cacheSize: 160), width: 56, height: 56, fit: BoxFit.cover))
                 : const Artwork(track: null, size: 56, circle: true),
-            const SizedBox(width: 14),
+            const SizedBox(width: AuraSpace.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(
@@ -167,7 +168,7 @@ class _ProfileCard extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: T.body(18, weight: FontWeight.w600),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AuraSpace.xxs),
                 Text('${fmtCount(minutes)} minutes this month', style: T.body(13, color: LulamaTokens.text2)),
               ]),
             ),
@@ -192,10 +193,10 @@ class _QuickTools extends ConsumerWidget {
             semanticLabel: label.replaceAll('\n', ' '),
             child: Container(
               height: 84,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AuraSpace.sm),
               decoration: BoxDecoration(
                 color: skin.surface,
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AuraRadius.medium),
                 border: Border.all(color: LulamaTokens.hairline),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -209,11 +210,11 @@ class _QuickTools extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: LulamaTokens.pagePad),
       child: Row(children: [
         tile(LI.eq, 'EQ and\nbass', '/sound'),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.moon, 'Sleep\ntimer', '/sleep'),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.mic, 'Voice\ncontrol', '/voice'),
-        const SizedBox(width: 8),
+        const SizedBox(width: AuraSpace.xs),
         tile(LI.lock, 'Lock\nMode', '/lock'),
       ]),
     );
@@ -228,11 +229,11 @@ void _showGreetingLines(BuildContext context) => showLulamaSheet<void>(
         void set(AppSettings Function(AppSettings) f) => ref.read(settingsProvider.notifier).update(f);
         return ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(0, 16, 0, 16),
+          padding: const EdgeInsets.fromLTRB(0, AuraSpace.md, 0, AuraSpace.md),
           children: [
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: Text('Greeting lines', style: T.display(24))),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: Text('Greeting lines', style: T.display(24))),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 24, 10),
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.sm),
               child: Text('60+ lines are built in. Add your own, or pin one to always see it.', style: T.body(14, color: LulamaTokens.text2)),
             ),
             if (current != null)

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/aura.dart';
 import '../../core/theme/motion.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/spinning.dart';
@@ -53,7 +54,7 @@ class _VinylSleeveState extends State<VinylSleeve> with SingleTickerProviderStat
     final record = Spinning(spinning: widget.spinning, child: _Record(cover: widget.cover, size: disc));
     final sleeve = DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AuraRadius.small),
         boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(6, 10))],
       ),
       child: Artwork(track: widget.cover, size: s, radius: 10, cacheSize: (s * 2.5).round()),
