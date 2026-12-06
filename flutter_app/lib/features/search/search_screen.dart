@@ -462,9 +462,17 @@ class _BrowseTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(caption, style: T.body(14, color: Colors.white70)),
+              Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: Colors.white70)),
               const Spacer(),
-              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(26, weight: FontWeight.w700)),
+              // Small tiles: the label takes the room it can and shrinks to fit.
+              Flexible(
+                flex: 6,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.bottomLeft,
+                  child: Text(label, maxLines: 2, style: T.display(26, weight: FontWeight.w700)),
+                ),
+              ),
             ],
           ),
         ),

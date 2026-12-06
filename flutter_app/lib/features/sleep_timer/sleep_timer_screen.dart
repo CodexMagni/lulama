@@ -56,13 +56,13 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
     }
 
     Widget option(int? m) => GlassPill(
-          label: m == null ? 'End of song' : '$m min',
-          height: 52,
-          fontSize: 15,
-          expand: true,
-          selected: !active && _minutes == m,
-          onTap: active ? null : () => setState(() => _minutes = m),
-        );
+      label: m == null ? 'End of song' : '$m min',
+      height: 52,
+      fontSize: 15,
+      expand: true,
+      selected: !active && _minutes == m,
+      onTap: active ? null : () => setState(() => _minutes = m),
+    );
 
     return Scaffold(
       backgroundColor: s.skin.tone,
@@ -71,95 +71,132 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
         useArtwork: false,
         fadeStop: 0.7,
         child: SafeArea(
-          child: Column(children: [
-            const ScreenHeader(title: 'Sleep timer'),
-            const SizedBox(height: AuraSpace.md),
-            SizedBox.square(
-              dimension: 290,
-              child: CustomPaint(
-                painter: _Ring(ring.clamp(0.0, 1.0), s.skin.accent),
-                child: Center(
-                  child: SizedBox.square(
-                    dimension: 236,
-                    child: Glass(
-                      shape: BoxShape.circle,
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(LI.moon, color: Colors.white, size: 30),
-                        const SizedBox(height: AuraSpace.xs),
-                        Text(big, style: T.display(64, weight: FontWeight.w200)),
+          // Small phones and landscape: the ring shrinks to fit and the page
+          // scrolls if it still doesn't; the button stays at the bottom.
+          child: LayoutBuilder(
+            builder: (context, k) {
+              final dial = math.max(160.0, math.min(290.0, math.min(k.maxWidth - 2 * AuraSpace.lg, k.maxHeight * 0.42)));
+              return SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: k.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: [
+                        const ScreenHeader(title: 'Sleep timer'),
+                        const SizedBox(height: AuraSpace.md),
+                        SizedBox.square(
+                          dimension: dial,
+                          child: CustomPaint(
+                            painter: _Ring(ring.clamp(0.0, 1.0), s.skin.accent),
+                            child: Center(
+                              child: SizedBox.square(
+                                dimension: dial * 0.814,
+                                child: Glass(
+                                  shape: BoxShape.circle,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(dial * 0.08),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(
+                                        width: 236 - 2 * AuraSpace.lg,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            const Icon(LI.moon, color: Colors.white, size: 30),
+                                            const SizedBox(height: AuraSpace.xs),
+                                            Text(big, style: T.display(64, weight: FontWeight.w200)),
+                                            Text(
+                                              caption,
+                                              textAlign: TextAlign.center,
+                                              style: T.body(15, color: Aura.of(context).text2),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AuraSpace.xl),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-                          child: Text(caption, textAlign: TextAlign.center, style: T.body(15, color: Aura.of(context).text2)),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(child: option(15)),
+                                  const SizedBox(width: AuraSpace.sm),
+                                  Expanded(child: option(30)),
+                                  const SizedBox(width: AuraSpace.sm),
+                                  Expanded(child: option(45)),
+                                ],
+                              ),
+                              const SizedBox(height: AuraSpace.sm),
+                              Row(
+                                children: [
+                                  Expanded(child: option(60)),
+                                  const SizedBox(width: AuraSpace.sm),
+                                  Expanded(child: option(90)),
+                                  const SizedBox(width: AuraSpace.sm),
+                                  Expanded(child: option(null)),
+                                ],
+                              ),
+                              const SizedBox(height: AuraSpace.md),
+                              Glass(
+                                blur: false,
+                                radius: 30,
+                                padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, AuraSpace.md),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Text('Fade out over the last 10 seconds', style: T.body(17))),
+                                    GlassSwitch(
+                                      value: s.sleepFade,
+                                      label: 'Fade out',
+                                      onChanged: (v) => ref.read(settingsProvider.notifier).update((x) => x.copyWith(sleepFade: v)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ]),
+                        const Spacer(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.md),
+                          child: active
+                              ? GlassPill(
+                                  label: 'Cancel timer',
+                                  expand: true,
+                                  height: 52,
+                                  fontSize: 16,
+                                  onTap: () => ref.read(sleepTimerProvider.notifier).cancel(),
+                                )
+                              : LimePill(
+                                  label: 'Start timer',
+                                  expand: true,
+                                  height: 52,
+                                  fontSize: 16,
+                                  onTap: () {
+                                    final n = ref.read(sleepTimerProvider.notifier);
+                                    if (_minutes == null) {
+                                      n.startEndOfSong(fade: s.sleepFade);
+                                    } else {
+                                      n.start(Duration(minutes: _minutes!), fade: s.sleepFade);
+                                    }
+                                    showToast(context, _minutes == null ? 'Stops after this song' : 'Sleep in $_minutes min');
+                                  },
+                                ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: AuraSpace.xl),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-              child: Column(children: [
-                Row(children: [
-                  Expanded(child: option(15)),
-                  const SizedBox(width: AuraSpace.sm),
-                  Expanded(child: option(30)),
-                  const SizedBox(width: AuraSpace.sm),
-                  Expanded(child: option(45)),
-                ]),
-                const SizedBox(height: AuraSpace.sm),
-                Row(children: [
-                  Expanded(child: option(60)),
-                  const SizedBox(width: AuraSpace.sm),
-                  Expanded(child: option(90)),
-                  const SizedBox(width: AuraSpace.sm),
-                  Expanded(child: option(null)),
-                ]),
-                const SizedBox(height: AuraSpace.md),
-                Glass(
-                  blur: false,
-                  radius: 30,
-                  padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, AuraSpace.md),
-                  child: Row(children: [
-                    Expanded(child: Text('Fade out over the last 10 seconds', style: T.body(17))),
-                    GlassSwitch(
-                      value: s.sleepFade,
-                      label: 'Fade out',
-                      onChanged: (v) => ref.read(settingsProvider.notifier).update((x) => x.copyWith(sleepFade: v)),
-                    ),
-                  ]),
-                ),
-              ]),
-            ),
-            const Spacer(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.md),
-              child: active
-                  ? GlassPill(
-                      label: 'Cancel timer',
-                      expand: true,
-                      height: 52,
-                      fontSize: 16,
-                      onTap: () => ref.read(sleepTimerProvider.notifier).cancel(),
-                    )
-                  : LimePill(
-                      label: 'Start timer',
-                      expand: true,
-                      height: 52,
-                      fontSize: 16,
-                      onTap: () {
-                        final n = ref.read(sleepTimerProvider.notifier);
-                        if (_minutes == null) {
-                          n.startEndOfSong(fade: s.sleepFade);
-                        } else {
-                          n.start(Duration(minutes: _minutes!), fade: s.sleepFade);
-                        }
-                        showToast(context, _minutes == null ? 'Stops after this song' : 'Sleep in $_minutes min');
-                      },
-                    ),
-            ),
-          ]),
+              );
+            },
+          ),
         ),
       ),
     );

@@ -104,7 +104,7 @@ class ContinueListeningCard extends ConsumerWidget {
                 const SizedBox(height: AuraSpace.xxs),
                 Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
                 Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: Aura.of(context).text2)),
-                if (current != null) ...[const SizedBox(height: AuraSpace.sm), const _MiniProgress()],
+                if (current != null) ...[const SizedBox(height: AuraSpace.xs), const _MiniProgress()],
               ]),
             ),
             const SizedBox(width: AuraSpace.sm),

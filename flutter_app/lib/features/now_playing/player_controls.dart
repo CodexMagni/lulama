@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
@@ -229,6 +231,24 @@ class TransportRow extends ConsumerWidget {
                 )
               : Icon(fwd ? LI.ffwd : LI.rewind, size: 30, color: Colors.white),
         );
+    // Small phones: shrink the play button first (not below 64), then scale
+    // the row down slightly so it never overflows.
+    return LayoutBuilder(builder: (context, k) {
+      const others = 2 * 52.0 + 2 * 56.0 + 18; // shuffle, repeat, two skips, play glow
+      final ps = k.maxWidth.isFinite ? math.min(playSize, math.max(64.0, k.maxWidth - others)) : playSize;
+      final row = _row(mode, skip, ps, shuffle, loop, player);
+      return k.maxWidth < others + ps ? FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: others + ps, child: row)) : row;
+    });
+  }
+
+  Widget _row(
+    Widget Function({required IconData icon, required bool on, required String label, required VoidCallback onTap, String? badge}) mode,
+    Widget Function(bool) skip,
+    double playSize,
+    bool shuffle,
+    LoopMode loop,
+    Player player,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

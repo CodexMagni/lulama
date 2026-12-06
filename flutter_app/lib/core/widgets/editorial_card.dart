@@ -147,13 +147,19 @@ class EditorialCard extends ConsumerWidget {
                     Text(meta!, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.slate)),
                   ],
                   const Spacer(),
-                  Row(children: [
-                    _Pill(label: primaryLabel, dark: true, ink: ink, onTap: onPrimary),
-                    if (secondaryLabel != null) ...[
-                      const SizedBox(width: AuraSpace.xs),
-                      _Pill(label: secondaryLabel!, dark: false, ink: ink, onTap: onSecondary),
-                    ],
-                  ]),
+                  // Narrow cards: the two pills shrink together rather than
+                  // running off the edge.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      _Pill(label: primaryLabel, dark: true, ink: ink, onTap: onPrimary),
+                      if (secondaryLabel != null) ...[
+                        const SizedBox(width: AuraSpace.xs),
+                        _Pill(label: secondaryLabel!, dark: false, ink: ink, onTap: onSecondary),
+                      ],
+                    ]),
+                  ),
                 ]),
               ),
             ]),

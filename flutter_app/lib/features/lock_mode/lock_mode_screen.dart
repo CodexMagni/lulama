@@ -111,9 +111,13 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
                     const Icon(LI.lock, color: Colors.white, size: 26),
                     const SizedBox(height: AuraSpace.sm),
                     Text(DateFormat('EEEE, d MMMM').format(now), style: T.body(22, weight: FontWeight.w500, color: Aura.of(context).text2)),
-                    FittedBox(
-                      child: Text(DateFormat(use24 ? 'HH:mm' : 'h:mm').format(now),
-                          style: T.clock(128, weight: FontWeight.w300).copyWith(fontFeatures: T.tabular)),
+                    // Short phones: the clock gives way to the controls.
+                    Flexible(
+                      flex: 4,
+                      child: FittedBox(
+                        child: Text(DateFormat(use24 ? 'HH:mm' : 'h:mm').format(now),
+                            style: T.clock(128, weight: FontWeight.w300).copyWith(fontFeatures: T.tabular)),
+                      ),
                     ),
                     const Spacer(),
                     if (t != null) _Tile(locked: settings.lockTileButtonsLocked),
@@ -241,14 +245,18 @@ class _Tile extends ConsumerWidget {
                     onSeek: (d) => ref.read(playerProvider).seek(d),
                   ),
                   const SizedBox(height: AuraSpace.xxs),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      round(LI.rewind, player.previous, 'Previous'),
-                      round(playing ? LI.pause : LI.play, player.toggle, playing ? 'Pause' : 'Play', lime: true, d: 92),
-                      round(LI.ffwd, player.next, 'Next'),
-                    ],
-                  ),
+                  LayoutBuilder(builder: (context, k) {
+                    final row = Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        round(LI.rewind, player.previous, 'Previous'),
+                        round(playing ? LI.pause : LI.play, player.toggle, playing ? 'Pause' : 'Play', lime: true, d: 92),
+                        round(LI.ffwd, player.next, 'Next'),
+                      ],
+                    );
+                    const need = 248.0;
+                    return k.maxWidth >= need ? row : FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: need, child: row));
+                  }),
                 ],
               ),
             ),

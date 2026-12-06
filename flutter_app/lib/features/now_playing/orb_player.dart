@@ -84,8 +84,14 @@ class OrbPlayer extends ConsumerWidget {
       child: SafeArea(
         child: Column(children: [
           _Header(onClose: () => context.pop()),
-          SizedBox(height: math.max(8, d * 0.12)),
-          _Orb(track: track, diameter: d, glow: glow),
+          // The orb takes what's left after the title and controls, so short
+          // phones shrink the orb instead of overflowing.
+          Expanded(
+            child: LayoutBuilder(builder: (context, k) {
+              final od = math.max(96.0, math.min(d, k.maxHeight - 160));
+              return Column(children: [
+          SizedBox(height: math.max(8, od * 0.12)),
+          _Orb(track: track, diameter: od, glow: glow),
           const SizedBox(height: AuraSpace.md),
           Text(
             'PLAYING FROM ${track.album.toUpperCase()}',
@@ -115,6 +121,9 @@ class OrbPlayer extends ConsumerWidget {
             ]),
           ),
           const Spacer(),
+              ]);
+            }),
+          ),
           Padding(padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: _Progress(track: track)),
           const SizedBox(height: AuraSpace.xs),
           const Padding(padding: EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: TransportRow(playSize: 68)),

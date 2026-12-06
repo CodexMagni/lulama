@@ -143,10 +143,17 @@ void main() {
 
   for (final e in screens.entries) {
     testWidgets('audit ${e.key}', (tester) async {
-      tester.view.physicalSize = const Size(720, 1604);
-      tester.view.devicePixelRatio = 1.7;
-      tester.view.padding = const FakeViewPadding(top: 78, bottom: 40);
-      tester.view.viewPadding = const FakeViewPadding(top: 78, bottom: 40);
+      // AUDIT_SIZE=small | landscape | tablet (default: a 424x944 dp phone).
+      final (size, dpr, top, bottom) = switch (Platform.environment['AUDIT_SIZE']) {
+        'small' => (const Size(640, 1136), 2.0, 40.0, 0.0),
+        'landscape' => (const Size(1604, 720), 1.7, 0.0, 0.0),
+        'tablet' => (const Size(1600, 2560), 2.0, 48.0, 32.0),
+        _ => (const Size(720, 1604), 1.7, 78.0, 40.0),
+      };
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = dpr;
+      tester.view.padding = FakeViewPadding(top: top, bottom: bottom);
+      tester.view.viewPadding = FakeViewPadding(top: top, bottom: bottom);
       addTearDown(tester.view.reset);
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -154,7 +161,8 @@ void main() {
       final old = FlutterError.onError;
       FlutterError.onError = (d) {
         final first = d.exceptionAsString().split('\n').first;
-        final ours = d.stack.toString().split('\n').where((l) => l.contains('lulama')).take(6).join('\n');
+        final creator = d.toString().split('\n').where((l) => l.contains('/lib/')).take(2);
+        final ours = [...creator, ...d.stack.toString().split('\n').where((l) => l.contains('lulama')).take(6)].join('\n');
         print('FLUTTER ERROR in ${e.key}: $first\n$ours');
       };
       addTearDown(() => FlutterError.onError = old);
@@ -194,9 +202,10 @@ void main() {
       }
       final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       await tester.runAsync(() async {
-        final img = await boundary.toImage(pixelRatio: 1.7);
+        final img = await boundary.toImage(pixelRatio: dpr);
         final png = await img.toByteData(format: ui.ImageByteFormat.png);
-        final out = File('build/audit/${e.key}.png')..createSync(recursive: true);
+        final suffix = Platform.environment['AUDIT_SIZE'] == null ? '' : '_${Platform.environment['AUDIT_SIZE']}';
+        final out = File('build/audit/${e.key}$suffix.png')..createSync(recursive: true);
         out.writeAsBytesSync(png!.buffer.asUint8List());
       });
     });

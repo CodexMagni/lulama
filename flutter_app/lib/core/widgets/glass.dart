@@ -222,10 +222,17 @@ class GlassPill extends ConsumerWidget {
         if (leading != null) ...[leading!, const SizedBox(width: AuraSpace.sm)],
         if (icon != null) ...[Icon(icon, size: fontSize + 3, color: fg), const SizedBox(width: AuraSpace.xs)],
         Flexible(
-          child: Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: T.body(fontSize, weight: selected ? FontWeight.w600 : FontWeight.w400, color: fg)),
+          // Pills that share a row (expand) shrink their words to fit rather
+          // than cutting them off on small phones.
+          child: expand
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, maxLines: 1, style: T.body(fontSize, weight: selected ? FontWeight.w600 : FontWeight.w400, color: fg)),
+                )
+              : Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: T.body(fontSize, weight: selected ? FontWeight.w600 : FontWeight.w400, color: fg)),
         ),
       ],
     );
@@ -242,7 +249,7 @@ class GlassPill extends ConsumerWidget {
                   key: const ValueKey(true),
                   // AnimatedSwitcher loosens constraints: pin the height explicitly.
                   height: height,
-                  padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+                  padding: EdgeInsets.symmetric(horizontal: expand ? AuraSpace.sm : AuraSpace.lg),
                   decoration: BoxDecoration(color: skin.accent, borderRadius: BorderRadius.circular(AuraRadius.full)),
                   child: content,
                 )
@@ -255,7 +262,7 @@ class GlassPill extends ConsumerWidget {
                     highlight: false,
                     fill: const Color(0x1AFFFFFF),
                     stroke: const Color(0x40FFFFFF),
-                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+                    padding: EdgeInsets.symmetric(horizontal: expand ? AuraSpace.sm : AuraSpace.lg),
                     child: content,
                   ),
                 ),
