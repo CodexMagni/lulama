@@ -1,0 +1,138 @@
+# What's new in LULAMA
+
+This release adds:
+- a new look, AURA;
+- a rebuilt Up Next;
+- twelve listening features.
+
+Everything still happens on the phone: no account, no ads, no analytics, no network calls. Each section
+says what changed, why, where the code is, and how it was tested. The last section lists what could not
+be tested on a computer and needs checking on a phone.
+
+---
+
+## 1. AURA: one look, coloured by the music
+
+**What.** Every screen takes its colours from the artwork of the song that's playing.
+- Colours fade over 600 ms when the song changes.
+- Text sizes, spacing, corners and animation speeds come from one shared set of values.
+- Lists use one song row; Home's shelves use one album card and one artist circle.
+- A hidden **Design gallery** shows everything with live contrast ratios: About → tap the version 7 times.
+
+**Why.**
+- The 15+ fixed designs gave each screen its own sizes and colours.
+- Some text fell below readable contrast on bright artwork.
+- AURA makes every screen consistent and keeps text readable (WCAG AA) on any cover.
+
+**Removed (as agreed).** The fixed colour designs and Design Studio's colour pickers. Design Studio still
+sets the player style, buttons, navigation and Home cards.
+
+**Files.**
+- Tokens and colour: `lib/core/theme/aura.dart`, `lib/core/atmosphere/aura_controller.dart`.
+- Components: `lib/core/widgets/aura_components.dart`, `common.dart`, `like_button.dart`.
+- Gallery: `lib/features/design_gallery/`.
+- About 470 spacing and corner values and 106+ text colours across the screens were moved onto the tokens.
+
+**Small phones, landscape, tablets.** Every screen was rendered at 320 × 568 dp, in landscape and on a tablet. These overflows were fixed:
+- Now Playing: the orb shrinks to fit.
+- Sleep timer: the dial sizes to the space and the page scrolls.
+- Transport and lock-screen controls.
+- Search tiles, the Smart Mix card and the Home card.
+
+**Tested.**
+- Contrast on bright, dark and grey artwork.
+- A guard test that fails if old fixed colours or loose animation times come back.
+- Screen-reader activation of every component.
+- 1.3× text.
+- Small-phone and landscape layout tests, confirmed to fail on the old layout.
+- The gallery at small and tablet sizes.
+
+See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+## 2. Up Next timeline
+
+**What.** Up Next reads as a timeline:
+- **Played**: the last 3 songs, with "Show all history".
+- A **Now playing** card with a progress line.
+- **Playing next**: songs you added.
+- **From <album / playlist / search>**: the rest of the queue.
+
+Actions:
+- Tap a song to jump to it or replay it.
+- Drag to reorder.
+- Swipe to remove, with **Undo**.
+- Shuffle, Repeat, Clear upcoming, Save as playlist.
+- A "Jump to now playing" button, and the time left in the queue.
+
+**Removed (as agreed).** The queue card deck and the full-screen artwork view.
+
+**Why.** It was hard to see what had played, what you added and what came from the album.
+
+**Data.**
+- Every play is recorded on the phone: when it started, how long you heard it, and whether you finished it.
+- The full queue, your added songs, the source and the position come back after a restart.
+
+Two bugs were fixed along the way:
+- Long queues could resume on the wrong song.
+- Deleted songs could shift the restored position.
+
+**Files.**
+- `lib/core/logic/queue_model.dart`, `queue_timeline.dart`.
+- `lib/features/queue/queue_screen.dart`, `lib/audio/audio_handler.dart`.
+- `lib/data/models/play_event.dart`, `lib/data/repositories/resume_store.dart`.
+- Database version 3 adds the `play_history` table.
+
+**Tested.**
+- History, reorder rules, remove and undo, clear, shuffle of upcoming songs only.
+- Restore with deleted songs, and the 500-song window.
+- The play rules: under 3 s is not a play, under 30 s is a skip, 80% counts as finished.
+- The screen: sections, jump button, undo.
+
+## 3. Listening features
+
+| # | Feature | What it does | Files | Tested by |
+|---|---|---|---|---|
+| 1 | **Living Now Playing** | The orb breathes and its light drifts in colour while music plays. Swipe left/right to skip (haptic tick and a "Next" bubble), down to close, up for Up Next. **Long-press** for lyrics, sleep timer, EQ, add to playlist, album, artist, share. | `core/atmosphere/color_drift.dart`, `features/now_playing/` | `living_now_playing_test.dart`: drift maths, stepping and stopping, long-press sheet |
+| 2 | **Visualiser** | Bars, Wave or Dots above the progress bar (Settings → Playback, **off by default**). It is **decorative**: it moves with playback, not with the sound. Reacting to the sound would need the microphone permission. ~30 fps, paint only, stops when paused, hidden or with reduce motion. | `features/now_playing/visualiser.dart` | `visualiser_test.dart`: patterns, no frames when paused/off/reduce motion, all styles paint |
+| 3 | **Mixes for you** (Home) | Morning, Focus, Workout, Late night and Forgotten favourites, made from *when and how you* listen. A mix appears once it has 5 songs; the one for this time of day comes first. Long-press a mix to see how it's chosen. The greeting was already there. | `core/logic/listening_insights.dart`, `features/insights/` | `listening_insights_test.dart`, `insights_screens_test.dart` |
+| 4 | **On this day** (Home) | What you played on today's date in earlier years. Leap days are handled. | same | same |
+| 5 | **Yearly recap** | Story cards: minutes, song of the year, top artists, album, when you listened, new artists. Shown from 20 plays. **Share** turns the card into a picture and opens the phone's share sheet. Nothing is sent unless you choose where. | `features/insights/recap_screen.dart` | card order, not-enough state, share button present |
+| 6 | **Listening stats** (Settings → Listening stats) | Time, plays, skip rate, best streak, minutes by hour and by weekday, top songs and artists, for this week, month, year or all time. | `features/insights/stats_screen.dart` | numbers, period switch, charts read out as text |
+| 7 | **Crossfade, normalisation, gapless** | New: **Even out loudness** (Settings → Playback, off by default) uses ReplayGain tags in MP3, FLAC, Ogg and M4A files to turn loud songs down. It never boosts, untagged songs are unchanged, and a crossfade keeps each song's own level. Crossfade and gapless were already there. | `core/logic/replay_gain.dart`, `data/sources/replay_gain_reader.dart`, `audio/audio_handler.dart` | `replay_gain_test.dart`: real tag layouts for each format, a real file on disk, volume maths |
+| 8 | **Resume long tracks** | Songs of 20 minutes or more (mixes, audiobooks, podcasts) start where you stopped. Finished or barely started ones start over. Up to 200 are remembered. Settings → Playback. | `data/repositories/long_track_positions.dart`, `audio/player_controller.dart` | `long_track_positions_test.dart` |
+| 9 | **Folders** | Library → **Folders** browses music as it's stored. A folder can be played, hidden, or made one of the only folders shown. Settings → Your library lists the rules. Files are never touched. | `core/logic/folders.dart`, `features/library/folders_screen.dart` | `folders_test.dart`: rules, browsing, hide with Undo, settings card |
+| 10 | **Search** | New: words from **saved lyrics** find the song and show the line. Typo-tolerant search and recent searches were already there. | `core/search/lyrics_search.dart`, `features/search/` | `lyrics_search_test.dart`, `search_screen_test.dart` |
+| 11 | **Haptics, squishy buttons, like animation** | New: the heart pops with a six-dot burst and a firmer haptic. Haptics and press-squish were already there. | `core/widgets/like_button.dart` | `like_button_test.dart`: pop, burst, haptics, reduce motion, toggle semantics |
+| 12 | **Home-screen widget** | Already there: 7 widget layouts (small, medium, large, artwork, favourites, playlist, play/pause), kept in step with the app. No change this release. | `features/widgets/`, `android/…/LulamaWidgets.kt` | `playback_widgets_test.dart` (existing) |
+
+---
+
+## Not tested on a computer: please check these on your phone
+
+The automated tests run without a phone, so they can't play audio, open the database file or
+draw Android home-screen widgets. These need a check by hand:
+
+1. **Database upgrade.** Install over the previous version and confirm your library, playlists, likes and stats are all there. After a few songs, **Settings → Listening stats** should show plays. This creates the new `play_history` table.
+2. **Up Next on a real queue:**
+   - drag to reorder;
+   - swipe to remove, then **Undo**;
+   - Save as playlist;
+   - close and reopen the app: the queue, your added songs and the position should come back.
+3. **Even out loudness:**
+   - Turn it on and play a loud tagged song next to a quiet one.
+   - Try it with crossfade on: there should be no jump in volume at the overlap.
+   - Untagged songs should sound unchanged.
+4. **Resume long tracks:**
+   - Play a mix of 20 minutes or more partway, play something else, then go back to the mix.
+   - Also check that **holding the skip buttons** still seeks. Now Playing has a new long-press, and it should not take over that hold.
+5. **Folders:** Library → Folders shows your real folders. Hiding one removes its songs everywhere; removing the rule (×) in Settings → Your library brings them back.
+6. **Share a recap card:** the share sheet opens with a picture.
+7. **Visualiser and colour drift:** these look right and the phone doesn't get warm over a long session. Both stop when paused.
+8. **Haptics:** feel right on your phone (liking, swiping songs).
+9. **Home-screen widgets** still update and their buttons work.
+10. **TalkBack and large text:** move through Home, Up Next, Stats and Folders.
+
+Known limits:
+- The light colour scheme isn't offered yet.
+- The visualiser does not react to the sound itself.
+- ReplayGain in UTF-16 ID3 tags isn't read; those songs play unchanged.
