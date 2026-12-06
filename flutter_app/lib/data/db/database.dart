@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../models/play_event.dart';
 import '../models/track.dart';
 
 /// Local SQLite store: library, play stats, playlists, palettes, lyrics,
@@ -13,7 +14,7 @@ class LulamaDb {
     final dir = await getDatabasesPath();
     final db = await openDatabase(
       p.join(dir, 'lulama.db'),
-      version: 2,
+      version: 3,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
         final b = db.batch();
@@ -43,6 +44,7 @@ class LulamaDb {
           track_id INTEGER NOT NULL, day TEXT NOT NULL, seconds INTEGER NOT NULL,
           PRIMARY KEY(track_id, day))''');
         _indexes(b);
+        _history(b);
         await b.commit(noResult: true);
       },
       // Version 2: when each file last changed (for quick rescans) and
@@ -53,10 +55,39 @@ class LulamaDb {
           b.execute('ALTER TABLE tracks ADD COLUMN modified INTEGER NOT NULL DEFAULT 0');
           _indexes(b);
         }
+        // Version 3: play history (each play with its time), for Up Next
+        // history, stats, "On this day" and the yearly recap.
+        if (from < 3) _history(b);
         await b.commit(noResult: true);
       },
     );
     return LulamaDb._(db);
+  }
+
+  static void _history(Batch b) {
+    b.execute('''CREATE TABLE IF NOT EXISTS play_history(
+      id INTEGER PRIMARY KEY AUTOINCREMENT, track_id INTEGER NOT NULL,
+      started INTEGER NOT NULL, listened_ms INTEGER NOT NULL, completed INTEGER NOT NULL)''');
+    b.execute('CREATE INDEX IF NOT EXISTS history_started ON play_history(started)');
+  }
+
+  /// How long play history is kept: a little over two years, enough for
+  /// "On this day" last year and a full yearly recap.
+  static const historyDays = 800;
+
+  Future<void> addPlay(PlayEvent e) async {
+    await db.insert('play_history', e.toRow());
+    // Trim now and then (about one insert in 50), not every time.
+    if (e.startedMs % 50 == 0) {
+      final cutoff = e.startedMs - const Duration(days: historyDays).inMilliseconds;
+      await db.delete('play_history', where: 'started < ?', whereArgs: [cutoff]);
+    }
+  }
+
+  /// Plays from [fromMs] (inclusive) to [toMs] (exclusive), oldest first.
+  Future<List<PlayEvent>> playsBetween(int fromMs, int toMs) async {
+    final rows = await db.query('play_history', where: 'started >= ? AND started < ?', whereArgs: [fromMs, toMs], orderBy: 'started');
+    return rows.map(PlayEvent.fromRow).toList(growable: false);
   }
 
   /// Lookups used by album pages, sorting, Home's sections and rescans.
@@ -259,11 +290,13 @@ class LulamaDb {
         'playlist_items': await db.query('playlist_items'),
         'lyrics': await db.query('lyrics'),
         'listen_log': await db.query('listen_log'),
+        'play_history': await db.query('play_history'),
       };
 
   Future<void> importBackup(Map<String, Object?> data) => db.transaction((txn) async {
-        for (final table in ['stats', 'tag_edits', 'playlists', 'playlist_items', 'lyrics', 'listen_log']) {
+        for (final table in ['stats', 'tag_edits', 'playlists', 'playlist_items', 'lyrics', 'listen_log', 'play_history']) {
           final rows = data[table];
+          // Older backups have no play history: keep the phone's own.
           if (rows is! List) continue;
           await txn.delete(table);
           final b = txn.batch();

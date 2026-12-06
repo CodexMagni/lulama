@@ -387,7 +387,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               trailing: const SizedBox(),
               onTap: () {
                 _remember(_query);
-                player.playList(r.songs, index: i);
+                player.playList(r.songs, index: i, from: 'your search');
               },
             ),
           ),

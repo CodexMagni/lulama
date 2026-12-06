@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../core/logic/crossfade.dart';
+import '../core/logic/queue_model.dart' as qm;
 import '../core/logic/queue_ops.dart' as qops;
 import '../core/logic/volume.dart';
 import '../data/models/track.dart';
@@ -41,11 +42,34 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   final _tracks = BehaviorSubject<List<Track>>.seeded(const []);
   final _index = BehaviorSubject<int>.seeded(0);
   final _shuffle = BehaviorSubject<bool>.seeded(false);
-  List<Track>? _unshuffled;
+  final _manual = BehaviorSubject<List<bool>>.seeded(const []);
+  final _from = BehaviorSubject<String?>.seeded(null);
+
+  /// Ids of the songs to come, in their order before shuffle was turned on.
+  List<int>? _unshuffled;
 
   Stream<List<Track>> get tracksStream => _tracks.stream;
   Stream<int> get indexStream => _index.stream;
   Stream<bool> get shuffleStream => _shuffle.stream;
+
+  /// Per queue entry: added by hand ("Playing next").
+  Stream<List<bool>> get manualStream => _manual.stream;
+  List<bool> get manual => _manual.value.length == tracks.length ? _manual.value : List.filled(tracks.length, false);
+
+  /// Where the queue came from ("Kid Cudi", "Morning run", "Smart Mix").
+  Stream<String?> get sourceStream => _from.stream;
+  String? get source => _from.value;
+
+  qm.QueueModel get _model => qm.QueueModel([for (final t in tracks) t.id], manual, index);
+
+  /// Publishes a queue edit already made to the player.
+  void _commit(qm.QueueModel m, Map<int, Track> byId) {
+    _tracks.add(List.unmodifiable([for (final id in m.ids) byId[id]!]));
+    _manual.add(List.unmodifiable(m.manual));
+    _index.add(m.index);
+  }
+
+  Map<int, Track> _byId([Iterable<Track> extra = const []]) => {for (final t in tracks) t.id: t, for (final t in extra) t.id: t};
   List<Track> get tracks => _tracks.value;
   int get index => _index.value;
   bool get shuffleOn => _shuffle.value;
@@ -420,26 +444,31 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   String? _queueTag;
 
   /// Replaces the queue and starts playing [startIndex].
-  Future<void> playTracks(List<Track> list, {int startIndex = 0, bool shuffle = false, bool autoplay = true, Duration position = Duration.zero, String? tag}) async {
+  /// [source] names where the songs came from, for the Up Next screen.
+  /// [manual] restores which entries were added by hand (after a restart).
+  Future<void> playTracks(List<Track> list,
+      {int startIndex = 0, bool shuffle = false, bool autoplay = true, Duration position = Duration.zero, String? tag, String? source, List<bool>? manual}) async {
     if (list.isEmpty) return;
     _queueTag = tag;
+    _from.add(source);
     _cancelCrossfade();
-    await _mutate(() => _load(list, startIndex, shuffle, position));
+    await _mutate(() => _load(list, startIndex, shuffle, position, manual));
     if (autoplay) unawaited(player.play());
   }
 
-  Future<void> _load(List<Track> list, int startIndex, bool shuffle, Duration position) async {
+  Future<void> _load(List<Track> list, int startIndex, bool shuffle, Duration position, [List<bool>? manual]) async {
     var order = list;
     var idx = startIndex.clamp(0, list.length - 1);
     _unshuffled = null;
     if (shuffle) {
-      _unshuffled = list;
+      _unshuffled = [for (final t in list) t.id];
       final s = qops.shuffleKeepingCurrent(qops.QueueState(list.map((t) => t.id).toList(), idx));
       final byId = {for (final t in list) t.id: t};
       order = [for (final id in s.ids) byId[id]!];
       idx = 0;
     }
     _tracks.add(List.unmodifiable(order));
+    _manual.add(List.unmodifiable(manual != null && manual.length == order.length && !shuffle ? manual : List.filled(order.length, false)));
     _index.add(idx);
     _shuffle.add(shuffle);
     unawaited(_publishMediaItem());
@@ -565,18 +594,17 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
       _broadcast(player.playbackEvent);
       return;
     }
-    final cur = current!;
+    final m = _model;
+    final byId = _byId();
     if (on) {
-      _unshuffled = tracks;
-      final rest = [...tracks]..removeAt(index);
-      rest.shuffle(math.Random());
-      await _mutate(() => _applyOrder([cur, ...rest], 0));
+      _unshuffled = m.ids.sublist(m.manualEnd);
+      final next = qm.shuffleUpcoming(m, math.Random());
+      await _mutate(() => _applyOrder([for (final id in next.ids) byId[id]!], next.index));
+      _manual.add(List.unmodifiable(next.manual));
     } else {
-      final original = _unshuffled ?? tracks;
-      // Keep anything queued while shuffled that isn't in the original order.
-      final extra = tracks.where((t) => !original.contains(t)).toList();
-      final restored = [...original.where(tracks.contains), ...extra];
-      await _mutate(() => _applyOrder(restored, restored.indexOf(cur)));
+      final next = qm.unshuffleUpcoming(m, _unshuffled ?? const []);
+      await _mutate(() => _applyOrder([for (final id in next.ids) byId[id]!], next.index));
+      _manual.add(List.unmodifiable(next.manual));
       _unshuffled = null;
     }
     _shuffle.add(on);
@@ -611,65 +639,62 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
     _index.add(newIndex);
   }
 
-  Future<void> playNextTrack(Track t) => _mutate(() => _playNextTrack(t));
+  /// Straight after the playing song, at the front of "Playing next".
+  Future<void> playNextTrack(Track t) => _mutate(() async {
+        if (tracks.isEmpty) return playTracks([t]);
+        final m = _model;
+        final later = m.ids.indexOf(t.id, m.index + 1);
+        if (later >= 0) await player.removeAudioSourceAt(later);
+        final next = qm.playNext(m, t.id);
+        if (next.length != m.length - (later >= 0 ? 1 : 0)) await player.insertAudioSource(next.index + 1, _source(t));
+        _commit(next, _byId([t]));
+      });
 
-  Future<void> _playNextTrack(Track t) async {
-    if (tracks.isEmpty) return playTracks([t]);
-    final existing = tracks.indexOf(t);
-    if (existing == index) return;
-    if (existing >= 0) await _removeAt(existing);
-    final pos = index + 1;
-    await player.insertAudioSource(pos, _source(t));
-    _tracks.add(List.unmodifiable([...tracks]..insert(pos, t)));
-  }
-
-  Future<void> addToQueue(Track t) => _mutate(() => _addToQueue(t));
-
-  Future<void> _addToQueue(Track t) async {
-    if (tracks.isEmpty) return playTracks([t]);
-    await player.addAudioSource(_source(t));
-    _tracks.add(List.unmodifiable([...tracks, t]));
-    if (_unshuffled != null) _unshuffled = [..._unshuffled!, t];
-  }
+  /// At the end of "Playing next", before the rest of the album or playlist.
+  Future<void> addToQueue(Track t) => _mutate(() async {
+        if (tracks.isEmpty) return playTracks([t]);
+        final m = _model;
+        await player.insertAudioSource(m.manualEnd, _source(t));
+        _commit(qm.addToQueue(m, t.id), _byId([t]));
+      });
 
   /// Appends several songs in one playlist edit (Radio refills).
   Future<void> addAllToQueue(List<Track> list) => _mutate(() async {
         if (list.isEmpty) return;
         await player.addAudioSources(list.map(_source).toList());
-        _tracks.add(List.unmodifiable([...tracks, ...list]));
-        if (_unshuffled != null) _unshuffled = [..._unshuffled!, ...list];
+        _commit(qm.append(_model, [for (final t in list) t.id]), _byId(list));
+      });
+
+  /// Puts a removed song back (Undo).
+  Future<void> insertAt(int at, Track t, {required bool manual}) => _mutate(() async {
+        if (tracks.isEmpty) return playTracks([t]);
+        final pos = at.clamp(0, tracks.length);
+        await player.insertAudioSource(pos, _source(t));
+        _commit(qm.insertAt(_model, pos, t.id, manual: manual), _byId([t]));
       });
 
   Future<void> removeAt(int at) => _mutate(() => _removeAt(at));
 
   Future<void> _removeAt(int at) async {
     if (at < 0 || at >= tracks.length || at == index) return;
+    final m = _model;
     await player.removeAudioSourceAt(at);
-    final list = [...tracks]..removeAt(at);
-    _tracks.add(List.unmodifiable(list));
-    if (at < index) _index.add(index - 1);
+    _commit(qm.removeAt(m, at), _byId());
   }
 
-  Future<void> moveTrack(int from, int to) => _mutate(() => _moveTrack(from, to));
+  Future<void> moveTrack(int from, int to) => _mutate(() async {
+        if (from == to || from < 0 || to < 0 || from >= tracks.length || to >= tracks.length) return;
+        final m = _model;
+        await player.moveAudioSource(from, to);
+        _commit(qm.move(m, from, to), _byId());
+      });
 
-  Future<void> _moveTrack(int from, int to) async {
-    if (from == to || from < 0 || to < 0 || from >= tracks.length || to >= tracks.length) return;
-    final q = qops.move(qops.QueueState(tracks.map((t) => t.id).toList(), index), from, to);
-    await player.moveAudioSource(from, to);
-    final list = [...tracks];
-    final item = list.removeAt(from);
-    list.insert(to, item);
-    _tracks.add(List.unmodifiable(list));
-    _index.add(q.index);
-  }
-
-  Future<void> clearUpNext() => _mutate(() => _clearUpNext());
-
-  Future<void> _clearUpNext() async {
-    final len = tracks.length;
-    if (index + 1 < len) await player.removeAudioSourceRange(index + 1, len);
-    _tracks.add(List.unmodifiable(tracks.sublist(0, math.min(len, index + 1))));
-  }
+  /// Removes every song after the playing one.
+  Future<void> clearUpNext() => _mutate(() async {
+        final len = tracks.length;
+        if (index + 1 < len) await player.removeAudioSourceRange(index + 1, len);
+        _commit(qm.clearUpcoming(_model), _byId());
+      });
 
   /// Applies edited tags/likes to queued copies so the UI stays in sync.
   void refreshTracks(Map<int, Track> byId) {

@@ -292,7 +292,7 @@ class _ListRow extends ConsumerWidget {
             const SizedBox(width: 4),
             IconButton(
               tooltip: 'Play $title',
-              onPressed: () => ref.read(playerProvider).playList(tracks),
+              onPressed: () => ref.read(playerProvider).playList(tracks, from: title),
               icon: Icon(LI.play, size: 20, color: ref.watch(skinProvider.select((s) => s.accent))),
             ),
           ],

@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../core/logic/queue_timeline.dart';
 import '../core/logic/smart_mix.dart';
+import '../data/models/play_event.dart';
 import '../data/models/track.dart';
 import '../data/repositories/library_repository.dart';
 import '../data/repositories/resume_store.dart';
@@ -43,6 +45,21 @@ final currentTrackProvider = Provider<Track?>((ref) {
   return ref.watch(libraryProvider.select((l) => l.byId[t.id])) ?? t;
 });
 
+/// Per queue entry: added by hand ("Playing next").
+final queueManualProvider = StreamProvider<List<bool>>((ref) => ref.watch(audioHandlerProvider).manualStream);
+
+/// Where the queue came from ("Kid Cudi", "Morning run"), if known.
+final queueSourceProvider = StreamProvider<String?>((ref) => ref.watch(audioHandlerProvider).sourceStream);
+
+/// The queue as the Up Next timeline: played, playing, Playing next, the
+/// rest of the source, and the time left.
+final queueTimelineProvider = Provider<QueueTimeline>((ref) {
+  final queue = ref.watch(queueProvider).value ?? const [];
+  final i = ref.watch(queueIndexProvider).value ?? 0;
+  final manual = ref.watch(queueManualProvider).value ?? const [];
+  return QueueTimeline.from(queue, manual, i);
+});
+
 /// The next songs after the current one.
 final upNextProvider = Provider<List<Track>>((ref) {
   final queue = ref.watch(queueProvider).value ?? const [];
@@ -64,9 +81,10 @@ class Player {
   final Ref ref;
   LulamaAudioHandler get h => ref.read(audioHandlerProvider);
 
-  Future<void> playList(List<Track> list, {int index = 0, bool shuffle = false}) {
+  /// [from] names the album, playlist or mix, for "From …" in Up Next.
+  Future<void> playList(List<Track> list, {int index = 0, bool shuffle = false, String? from}) {
     if (shuffle && list.isNotEmpty) index = math.Random().nextInt(list.length);
-    return h.playTracks(list, startIndex: index, shuffle: shuffle);
+    return h.playTracks(list, startIndex: index, shuffle: shuffle, source: from);
   }
 
   Future<void> toggle() async {
@@ -92,14 +110,14 @@ class Player {
     }
     final mix = buildSmartMix(tracks: lib.tracks, recentSeconds: recent);
     if (mix.isEmpty) return 0;
-    await h.playTracks(mix.tracks);
+    await h.playTracks(mix.tracks, source: 'Smart Mix');
     return mix.tracks.length;
   }
 
   /// Full-album mode: the album in track order, shuffle off, no crossfade.
   /// When it plays to the end, LULAMA shows the album-complete screen.
   Future<void> playFullAlbum(Album a, {int index = 0}) =>
-      h.playTracks(a.tracks, startIndex: index, tag: 'album:${a.id}');
+      h.playTracks(a.tracks, startIndex: index, tag: 'album:${a.id}', source: a.title);
 
   Future<void> next() => h.skipToNext();
   Future<void> previous() => h.skipToPrevious();
@@ -132,6 +150,7 @@ class PlaybackObserver {
     _subs.add(h.indexStream.listen((_) {
       _countedId = null;
       _flushListen();
+      _finishPlay();
     }));
     _subs.add(h.player.playingStream.listen((playing) {
       if (!playing) {
@@ -163,10 +182,35 @@ class PlaybackObserver {
     unawaited(ref.read(dbProvider).addListenSecondsBatch(day, batch).catchError((Object _) {}));
   }
 
+  // The song being heard now, for play history.
+  int? _playId;
+  int _playStarted = 0;
+  int _playHeardMs = 0;
+  int _playDurationMs = 0;
+
+  /// Logs the song that was playing (if it was really heard) and starts
+  /// timing the new one.
+  void _finishPlay() {
+    final id = _playId;
+    if (id != null) {
+      final e = PlayEvent.finish(trackId: id, startedMs: _playStarted, listenedMs: _playHeardMs, durationMs: _playDurationMs);
+      if (e != null) unawaited(ref.read(dbProvider).addPlay(e).catchError((Object _) {}));
+    }
+    _playId = null;
+    _playHeardMs = 0;
+  }
+
   void _tick() {
     final h = ref.read(audioHandlerProvider);
     final t = h.current;
     if (t == null || !h.player.playing) return;
+    if (_playId != t.id) {
+      _finishPlay();
+      _playId = t.id;
+      _playStarted = DateTime.now().millisecondsSinceEpoch;
+      _playDurationMs = t.durationMs;
+    }
+    _playHeardMs += 5000;
     final today = _day.format(DateTime.now());
     if (_pendingDay != today) _flushListen(); // keep each day's minutes on its own day
     _pendingDay = today;
@@ -187,14 +231,17 @@ class PlaybackObserver {
     final h = ref.read(audioHandlerProvider);
     if (h.tracks.isEmpty) return;
     ref.read(resumeStoreProvider).save(
-          queue: [for (final t in h.tracks.take(ResumeStore.maxQueue)) t.id],
+          queue: [for (final t in h.tracks) t.id],
           index: h.index,
           positionMs: h.player.position.inMilliseconds,
+          manual: h.manual,
+          source: h.source,
         );
   }
 
   void dispose() {
     _flushListen();
+    _finishPlay();
     _ticker.cancel();
     for (final s in _subs) {
       s.cancel();

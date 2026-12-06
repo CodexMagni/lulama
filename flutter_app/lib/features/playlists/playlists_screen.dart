@@ -204,7 +204,7 @@ class PlaylistsScreen extends ConsumerWidget {
                           label: 'Play ${p.name}',
                           size: 58,
                           blur: false,
-                          onTap: tracks.isEmpty ? null : () => ref.read(playerProvider).playList(tracks),
+                          onTap: tracks.isEmpty ? null : () => ref.read(playerProvider).playList(tracks, from: p.name),
                         ),
                         IconButton(
                           tooltip: 'Delete ${p.name}',
@@ -345,9 +345,9 @@ class PlaylistDetailScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 22),
               child: Row(children: [
-                LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks)),
+                LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: p.name)),
                 const SizedBox(width: 12),
-                GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true)),
+                GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: p.name)),
               ]),
             ),
             const SizedBox(height: 10),
@@ -373,7 +373,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                           child: const Icon(LI.trash, color: LulamaTokens.salmon),
                         ),
                         onDismissed: (_) => notifier.setTracks(p.id, [...p.trackIds]..removeAt(i)),
-                        child: TrackTile(track: tracks[i], onTap: () => player.playList(tracks, index: i)),
+                        child: TrackTile(track: tracks[i], onTap: () => player.playList(tracks, index: i, from: p.name)),
                       ),
                     ),
             ),
@@ -428,9 +428,9 @@ class CollectionScreen extends ConsumerWidget {
                   Text('${fmtCount(tracks.length)} songs', style: T.body(16, color: LulamaTokens.text2)),
                   const SizedBox(height: 18),
                   Row(children: [
-                    LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks)),
+                    LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: title)),
                     const SizedBox(width: 12),
-                    GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true)),
+                    GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 52, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: title)),
                   ]),
                 ]),
               ),
@@ -454,7 +454,7 @@ class CollectionScreen extends ConsumerWidget {
                                 child: Text(tracks[i].format, style: T.body(12, weight: FontWeight.w600)),
                               )
                             : null,
-                    onTap: () => player.playList(tracks, index: i),
+                    onTap: () => player.playList(tracks, index: i, from: title),
                   ),
                 ),
               ),

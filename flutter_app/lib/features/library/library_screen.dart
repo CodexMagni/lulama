@@ -288,7 +288,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               itemExtent: trackRowExtent,
               delegate: SliverChildBuilderDelegate(
                 childCount: list.length,
-                (context, i) => TrackTile(track: list[i], onTap: () => ref.read(playerProvider).playList(list, index: i)),
+                (context, i) => TrackTile(track: list[i], onTap: () => ref.read(playerProvider).playList(list, index: i, from: 'your library')),
               ),
             );
     }

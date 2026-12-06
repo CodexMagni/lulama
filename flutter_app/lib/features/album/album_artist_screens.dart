@@ -57,13 +57,13 @@ class _Hero extends StatelessWidget {
       );
 }
 
-Widget _actions(WidgetRef ref, List<Track> tracks, {bool repeat = false}) {
+Widget _actions(WidgetRef ref, List<Track> tracks, {bool repeat = false, String? from}) {
   final player = ref.read(playerProvider);
   return Row(
     children: [
-      LimePill(label: 'Listen', icon: LI.play, height: 48, fontSize: 16, onTap: tracks.isEmpty ? null : () => player.playList(tracks)),
+      LimePill(label: 'Listen', icon: LI.play, height: 48, fontSize: 16, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: from)),
       const SizedBox(width: 12),
-      GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 48, fontSize: 16, blur: true, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true)),
+      GlassPill(label: 'Shuffle', icon: LI.shuffle, height: 48, fontSize: 16, blur: true, onTap: tracks.isEmpty ? null : () => player.playList(tracks, shuffle: true, from: from)),
       if (repeat) ...[
         const Spacer(),
         Consumer(builder: (context, ref, _) {
@@ -259,7 +259,7 @@ class AlbumScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                GlassButton(icon: LI.shuffle, label: 'Shuffle album', size: 44, onTap: () => player.playList(album.tracks, shuffle: true)),
+                GlassButton(icon: LI.shuffle, label: 'Shuffle album', size: 44, onTap: () => player.playList(album.tracks, shuffle: true, from: album.title)),
                 const SizedBox(width: 8),
                 GlassButton(
                   icon: liked ? Icons.favorite_rounded : LI.heart,
@@ -347,14 +347,14 @@ class ArtistScreen extends ConsumerWidget {
             pill: isTop ? 'Your #1 artist this month' : null,
             title: name,
             meta: '${artist.tracks.length} songs · ${albums.length} album${albums.length == 1 ? '' : 's'} · ${fmtCount(secs ~/ 60)} minutes played',
-            actions: _actions(ref, artist.tracks),
+            actions: _actions(ref, artist.tracks, from: name),
           ),
         ),
         const SliverToBoxAdapter(child: SectionLabel('Top songs · by your plays')),
         SliverList.builder(
           itemCount: math.min(top.length, 5),
           itemBuilder: (_, i) => InkWell(
-            onTap: () => player.playList(top, index: i),
+            onTap: () => player.playList(top, index: i, from: name),
             child: Container(
               height: 66,
               margin: const EdgeInsets.symmetric(horizontal: 22),

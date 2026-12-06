@@ -60,7 +60,7 @@ class RadioController extends Notifier<RadioSeed?> {
     _played.addAll(batch.map((t) => t.id));
 
     state = seed;
-    await h.playTracks(queue, tag: tag);
+    await h.playTracks(queue, tag: tag, source: 'Radio');
     _sub ??= h.indexStream.listen((_) => unawaited(_maybeRefill()));
     return queue.length;
   }

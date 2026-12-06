@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../audio/audio_handler.dart';
 import '../audio/player_controller.dart';
+import '../core/logic/queue_model.dart';
 import '../core/theme/tokens.dart';
 import '../data/db/database.dart';
 import '../data/repositories/library_repository.dart';
@@ -58,10 +59,16 @@ Future<List<Override>> bootstrap() async {
   final lastQueue = resume.queue;
   if (lastQueue.isNotEmpty) {
     // Load just the saved songs, not the whole library (faster cold start).
-    final queue = await db.tracksByIds(lastQueue);
-    if (queue.isNotEmpty) {
-      final idx = resume.index.clamp(0, queue.length - 1);
-      await handler.playTracks(queue, startIndex: idx, autoplay: false, position: Duration(milliseconds: resume.positionMs));
+    final found = {for (final t in await db.tracksByIds(lastQueue)) t.id: t};
+    // Songs deleted since are dropped; the same song still comes back.
+    final r = restoreQueue(lastQueue, resume.manual, resume.index, found.keys.toSet());
+    if (!r.queue.isEmpty) {
+      await handler.playTracks([for (final id in r.queue.ids) found[id]!],
+          startIndex: r.queue.index,
+          autoplay: false,
+          position: r.sameSong ? Duration(milliseconds: resume.positionMs) : Duration.zero,
+          source: resume.source,
+          manual: r.queue.manual);
     }
   }
 
