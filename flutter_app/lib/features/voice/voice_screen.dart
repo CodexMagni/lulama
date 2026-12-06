@@ -228,9 +228,9 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                     decoration: BoxDecoration(
                       color: _ok ? skin.accent : Colors.transparent,
                       borderRadius: BorderRadius.circular(AuraRadius.full),
-                      border: _ok ? null : Border.all(color: LulamaTokens.salmon),
+                      border: _ok ? null : Border.all(color: Aura.of(context).danger),
                     ),
-                    child: Text(_result!, style: T.body(16, weight: FontWeight.w600, color: _ok ? skin.onAccent : LulamaTokens.salmon)),
+                    child: Text(_result!, style: T.body(16, weight: FontWeight.w600, color: _ok ? skin.onAccent : Aura.of(context).danger)),
                   ),
                 ),
               const SectionLabel('Try saying · tap to test'),
@@ -246,10 +246,10 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                   Container(
                     margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
                     padding: const EdgeInsets.symmetric(vertical: AuraSpace.md),
-                    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Aura.of(context).hairline))),
                     child: Row(children: [
                       Expanded(child: Text('"${e.said}"', maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17))),
-                      Text(e.result, style: T.body(15, color: e.ok ? LulamaTokens.text2 : LulamaTokens.salmon)),
+                      Text(e.result, style: T.body(15, color: e.ok ? Aura.of(context).text2 : Aura.of(context).danger)),
                     ]),
                   ),
               ],
@@ -259,7 +259,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                   'Uses your phone\'s own speech recogniser (Android or iOS may process speech on-device or on its own servers). '
                   'LULAMA matches commands with simple rules, no AI, and sends nothing anywhere itself.',
                   textAlign: TextAlign.center,
-                  style: T.body(14, color: LulamaTokens.text2, height: 1.4),
+                  style: T.body(14, color: Aura.of(context).text2, height: 1.4),
                 ),
               ),
             ],

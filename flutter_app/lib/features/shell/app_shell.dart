@@ -252,7 +252,7 @@ class MiniPlayer extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
-                        Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: LulamaTokens.text2)),
+                        Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: Aura.of(context).text2)),
                       ],
                     ),
                   ),

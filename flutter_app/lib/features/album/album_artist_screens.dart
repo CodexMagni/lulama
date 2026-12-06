@@ -10,7 +10,6 @@ import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/logic/album_insights.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
@@ -50,7 +49,7 @@ class _Hero extends StatelessWidget {
               child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(56, weight: FontWeight.w700, height: 0.98)),
             ),
             const SizedBox(height: AuraSpace.sm),
-            Text(meta, style: T.body(17, color: LulamaTokens.text2)),
+            Text(meta, style: T.body(17, color: Aura.of(context).text2)),
             const SizedBox(height: AuraSpace.lg),
             actions,
           ],
@@ -230,7 +229,7 @@ class AlbumScreen extends ConsumerWidget {
               const SizedBox(height: AuraSpace.xs),
               Text(
                 [album.artist, if (album.year > 0) '${album.year}', '${album.tracks.length} songs', fmtTotalMinutes(album.totalMs)].join(' · '),
-                style: T.body(14, color: LulamaTokens.text2),
+                style: T.body(14, color: Aura.of(context).text2),
               ),
               const SizedBox(height: AuraSpace.md),
               // How much of the album you've heard.
@@ -244,7 +243,7 @@ class AlbumScreen extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: AuraSpace.sm),
-                  Text(done >= 1 ? 'Complete' : '${(done * 100).round()}% heard', style: T.body(12, color: LulamaTokens.text2)),
+                  Text(done >= 1 ? 'Complete' : '${(done * 100).round()}% heard', style: T.body(12, color: Aura.of(context).text2)),
                 ]),
               ),
               const SizedBox(height: AuraSpace.md),
@@ -273,7 +272,7 @@ class AlbumScreen extends ConsumerWidget {
                 GlassButton(icon: LI.booklet, label: 'Open booklet', size: 44, onTap: () => context.push('/album/${album.id}/booklet')),
               ]),
               const SizedBox(height: AuraSpace.xs),
-              Text('Play album plays it start to finish, in order, with no crossfade.', style: T.body(12, color: LulamaTokens.text2)),
+              Text('Play album plays it start to finish, in order, with no crossfade.', style: T.body(12, color: Aura.of(context).text2)),
               const SizedBox(height: AuraSpace.md),
               Text(albumDescription(album), maxLines: 3, overflow: TextOverflow.ellipsis, style: T.body(14, height: 1.4)),
               if (!history.isEmpty) ...[
@@ -283,7 +282,7 @@ class AlbumScreen extends ConsumerWidget {
                     "You've listened ${listenTimeLabel(history.listenedSeconds)}",
                     if (history.lastPlayed != null) 'last played ${agoLabel(history.lastPlayed!)}',
                   ].join(' · '),
-                  style: T.body(13, color: LulamaTokens.text2),
+                  style: T.body(13, color: Aura.of(context).text2),
                 ),
               ] else if (album.neverPlayed) ...[
                 const SizedBox(height: AuraSpace.sm),
@@ -359,11 +358,11 @@ class ArtistScreen extends ConsumerWidget {
             child: Container(
               height: 66,
               margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Aura.of(context).hairline))),
               child: Row(children: [
-                SizedBox(width: 44, child: Text(twoDigits(i + 1), style: T.body(15, color: LulamaTokens.text2))),
+                SizedBox(width: 44, child: Text(twoDigits(i + 1), style: T.body(15, color: Aura.of(context).text2))),
                 Expanded(child: Text(top[i].title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(19))),
-                Text('${top[i].playCount} play${top[i].playCount == 1 ? '' : 's'}', style: T.body(15, color: LulamaTokens.text2)),
+                Text('${top[i].playCount} play${top[i].playCount == 1 ? '' : 's'}', style: T.body(15, color: Aura.of(context).text2)),
               ]),
             ),
           ),

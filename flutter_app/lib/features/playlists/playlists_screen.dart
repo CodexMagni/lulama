@@ -190,14 +190,14 @@ class PlaylistsScreen extends ConsumerWidget {
                     child: Container(
                       height: 104,
                       margin: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-                      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
+                      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Aura.of(context).hairline))),
                       child: Row(children: [
                         Mosaic(tracks: tracks, size: 80),
                         const SizedBox(width: AuraSpace.md),
                         Expanded(
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(20, weight: FontWeight.w600)),
-                            Text('${tracks.length} songs · ${(ms / 60000).round()} min', style: T.body(15, color: LulamaTokens.text2)),
+                            Text('${tracks.length} songs · ${(ms / 60000).round()} min', style: T.body(15, color: Aura.of(context).text2)),
                           ]),
                         ),
                         GlassButton(
@@ -210,7 +210,7 @@ class PlaylistsScreen extends ConsumerWidget {
                         IconButton(
                           tooltip: 'Delete ${p.name}',
                           onPressed: () => _confirmDelete(context, ref, p),
-                          icon: const Icon(LI.trash, color: LulamaTokens.text2),
+                          icon: Icon(LI.trash, color: Aura.of(context).text2),
                         ),
                       ]),
                     ),
@@ -231,7 +231,7 @@ class PlaylistsScreen extends ConsumerWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('Delete "${p.name}"?', style: T.display(22)),
             const SizedBox(height: AuraSpace.xs),
-            Text('The songs stay on your phone.', style: T.body(14, color: LulamaTokens.text2)),
+            Text('The songs stay on your phone.', style: T.body(14, color: Aura.of(context).text2)),
             const SizedBox(height: AuraSpace.md),
             Row(children: [
               Expanded(child: GlassPill(label: 'Cancel', expand: true, height: 52, onTap: () => Navigator.pop(ctx))),
@@ -337,7 +337,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                     Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(32, weight: FontWeight.w700)),
                     const SizedBox(height: AuraSpace.xxs),
                     Text('${tracks.length} songs · ${fmtTotalMinutes(tracks.fold(0, (a, t) => a + t.durationMs))}',
-                        style: T.body(15, color: LulamaTokens.text2)),
+                        style: T.body(15, color: Aura.of(context).text2)),
                     if (p.liked) Text('Liked playlist', style: T.body(13, color: ref.watch(skinProvider).accent)),
                   ]),
                 ),
@@ -368,10 +368,10 @@ class PlaylistDetailScreen extends ConsumerWidget {
                         key: ValueKey('pl-${tracks[i].id}-$i'),
                         direction: DismissDirection.endToStart,
                         background: Container(
-                          color: LulamaTokens.salmon.withValues(alpha: 0.25),
+                          color: Aura.of(context).danger.withValues(alpha: 0.25),
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: AuraSpace.xl),
-                          child: const Icon(LI.trash, color: LulamaTokens.salmon),
+                          child: Icon(LI.trash, color: Aura.of(context).danger),
                         ),
                         onDismissed: (_) => notifier.setTracks(p.id, [...p.trackIds]..removeAt(i)),
                         child: TrackTile(track: tracks[i], onTap: () => player.playList(tracks, index: i, from: p.name)),
@@ -426,7 +426,7 @@ class CollectionScreen extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.md),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(title, style: T.display(46, weight: FontWeight.w700)),
-                  Text('${fmtCount(tracks.length)} songs', style: T.body(16, color: LulamaTokens.text2)),
+                  Text('${fmtCount(tracks.length)} songs', style: T.body(16, color: Aura.of(context).text2)),
                   const SizedBox(height: AuraSpace.md),
                   Row(children: [
                     LimePill(label: 'Listen', icon: LI.play, onTap: tracks.isEmpty ? null : () => player.playList(tracks, from: title)),
@@ -446,7 +446,7 @@ class CollectionScreen extends ConsumerWidget {
                   (_, i) => TrackTile(
                     track: tracks[i],
                     trailing: kind == 'most'
-                        ? Text('${tracks[i].playCount} plays', style: T.body(14, color: LulamaTokens.text2))
+                        ? Text('${tracks[i].playCount} plays', style: T.body(14, color: Aura.of(context).text2))
                         : kind == 'hires'
                             ? Glass(
                                 radius: 999,

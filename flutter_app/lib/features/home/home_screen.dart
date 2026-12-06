@@ -56,8 +56,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       glow: cardGlow,
       imagePath: settings.headerImagePath,
       child: RefreshIndicator(
-        color: LulamaTokens.midnight,
-        backgroundColor: settings.skin.accent,
+        color: Aura.of(context).onAccent,
+        backgroundColor: Aura.of(context).accent,
         onRefresh: () async => ref.read(quoteProvider.notifier).refresh(),
         child: CustomScrollView(
           slivers: [
@@ -208,7 +208,7 @@ class TypewriterText extends StatelessWidget {
         child: TweenAnimationBuilder<int>(
           key: ValueKey(text),
           tween: IntTween(begin: reduce ? text.length : 0, end: text.length),
-          duration: const Duration(milliseconds: 400),
+          duration: AuraMotion.slow,
           builder: (_, n, _) => Text.rich(
             TextSpan(children: [
               TextSpan(text: text.substring(0, n)),
@@ -289,7 +289,7 @@ class _CarouselSection extends ConsumerWidget {
                               tab == HomeTab.top
                                   ? 'Play a few songs and your favourites will show up here.'
                                   : 'Nothing here yet.',
-                              style: T.body(15, color: LulamaTokens.text2),
+                              style: T.body(15, color: Aura.of(context).text2),
                             ),
                           ),
                         )
@@ -319,7 +319,7 @@ class _Countdown extends StatelessWidget {
             final left = nextAt.difference(DateTime.now());
             final s = left.isNegative ? Duration.zero : left;
             return Text('New pick in ${fmtDuration(s)}',
-                style: T.body(15, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular));
+                style: T.body(15, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular));
           },
         ),
       );
@@ -528,7 +528,7 @@ class HomeCard extends ConsumerWidget {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: T.body(17, color: LulamaTokens.text2)),
+                          style: T.body(17, color: Aura.of(context).text2)),
                     ],
                   ),
                 ),
@@ -572,6 +572,6 @@ class _Quote extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final quote = ref.watch(quoteProvider);
     if (quote == null) return const SizedBox.shrink();
-    return TypewriterText(quote, style: T.body(14, color: LulamaTokens.text2, height: 1.35));
+    return TypewriterText(quote, style: T.body(14, color: Aura.of(context).text2, height: 1.35));
   }
 }

@@ -139,7 +139,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
                     child: SlideTransition(
                       position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(_iv(0.6, 0.8, Curves.easeOutCubic)),
                       child: ExcludeSemantics(
-                        child: Text('YOUR MUSIC · YOUR WAY', style: T.body(14, color: LulamaTokens.text2, tracking: 0.22)),
+                        child: Text('YOUR MUSIC · YOUR WAY', style: T.body(14, color: Aura.of(context).text2, tracking: 0.22)),
                       ),
                     ),
                   ),
@@ -346,8 +346,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                       child: AnimatedSwitcher(
-                        duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 520),
-                        switchInCurve: Curves.easeOutBack,
+                        duration: AuraMotion.of(context, AuraMotion.slow),
+                        switchInCurve: AuraMotion.spring,
                         switchOutCurve: Curves.easeIn,
                         layoutBuilder: (current, previous) => Stack(alignment: Alignment.bottomLeft, children: [...previous, ?current]),
                         transitionBuilder: (child, a) => FadeTransition(
@@ -413,11 +413,11 @@ class _Copy extends StatelessWidget {
         Text(b, style: T.display(54, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.7))),
         if (body.isNotEmpty) ...[
           const SizedBox(height: AuraSpace.md),
-          Text(body, style: T.body(19, color: LulamaTokens.text2, height: 1.45)),
+          Text(body, style: T.body(19, color: Aura.of(context).text2, height: 1.45)),
         ],
         if (note != null) ...[
           const SizedBox(height: AuraSpace.sm),
-          Text(note!, style: T.body(14, color: LulamaTokens.text3)),
+          Text(note!, style: T.body(14, color: Aura.of(context).text3)),
         ],
         const SizedBox(height: AuraSpace.md),
       ]);

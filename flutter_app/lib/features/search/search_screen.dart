@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/search/search_engine.dart';
@@ -247,7 +246,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               trailing: Pressable(
                 onTap: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(recentSearches: const [])),
                 semanticLabel: 'Clear recent searches',
-                child: Text('Clear', style: T.body(13, color: LulamaTokens.text2)),
+                child: Text('Clear', style: T.body(13, color: Aura.of(context).text2)),
               )),
         ),
         SliverToBoxAdapter(
@@ -274,7 +273,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
           child: Text(top.isEmpty ? 'Genres appear here when your songs have genre tags.' : "Genres come from your songs' own tags.",
-              style: T.body(14, color: LulamaTokens.text2)),
+              style: T.body(14, color: Aura.of(context).text2)),
         ),
       ),
     ];
@@ -304,7 +303,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           contentPadding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
           leading: leading,
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17)),
-          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: LulamaTokens.text2)),
+          subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: Aura.of(context).text2)),
           onTap: onTap,
         );
 
@@ -419,9 +418,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
                   child: Text.rich(TextSpan(children: [
-                    TextSpan(text: 'Did you mean ', style: T.body(15, color: LulamaTokens.text2)),
+                    TextSpan(text: 'Did you mean ', style: T.body(15, color: Aura.of(context).text2)),
                     TextSpan(text: r.didYouMean, style: T.body(15, weight: FontWeight.w600, color: accent)),
-                    TextSpan(text: '?', style: T.body(15, color: LulamaTokens.text2)),
+                    TextSpan(text: '?', style: T.body(15, color: Aura.of(context).text2)),
                   ])),
                 ),
               ),
@@ -458,7 +457,7 @@ class _BrowseTile extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [Color.lerp(color, Colors.white, 0.12)!, Color.lerp(color, Colors.black, 0.35)!],
             ),
-            border: Border.all(color: LulamaTokens.hairline),
+            border: Border.all(color: Aura.of(context).hairline),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

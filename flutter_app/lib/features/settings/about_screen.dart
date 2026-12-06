@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/aura.dart';
 import '../../app/app_info.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
@@ -50,10 +49,10 @@ class AboutScreen extends ConsumerWidget {
               Text(
                 'Version ${AppInfo.version} (${AppInfo.build})',
                 textAlign: TextAlign.center,
-                style: T.body(13, color: LulamaTokens.text2),
+                style: T.body(13, color: Aura.of(context).text2),
               ),
               const SizedBox(height: AuraSpace.xxs),
-              Text(AppInfo.tagline, textAlign: TextAlign.center, style: T.body(14, color: LulamaTokens.text2)),
+              Text(AppInfo.tagline, textAlign: TextAlign.center, style: T.body(14, color: Aura.of(context).text2)),
               const SectionLabel('Privacy'),
               const SettingsNote(
                 'LULAMA never connects to the internet. No account, no ads, no analytics and no trackers. '

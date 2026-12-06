@@ -7,7 +7,6 @@ import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/motion.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/pressable.dart';
@@ -30,7 +29,7 @@ class HomeHeadline extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(timeGreeting == null ? 'Hi, $name' : '$timeGreeting, $name', style: T.body(15, color: LulamaTokens.text2)),
+          Text(timeGreeting == null ? 'Hi, $name' : '$timeGreeting, $name', style: T.body(15, color: Aura.of(context).text2)),
           const SizedBox(height: AuraSpace.xs),
           Semantics(
             header: true,
@@ -89,7 +88,7 @@ class ContinueListeningCard extends ConsumerWidget {
               end: Alignment.centerRight,
               colors: [(c ?? glow).withValues(alpha: 0.55), skin.surface],
             ),
-            border: Border.all(color: LulamaTokens.hairline),
+            border: Border.all(color: Aura.of(context).hairline),
           ),
           child: child,
         ),
@@ -103,7 +102,7 @@ class ContinueListeningCard extends ConsumerWidget {
                 Text(current != null ? 'NOW PLAYING' : 'CONTINUE LISTENING', style: T.label(color: Colors.white70)),
                 const SizedBox(height: AuraSpace.xxs),
                 Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
-                Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: LulamaTokens.text2)),
+                Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: Aura.of(context).text2)),
                 if (current != null) ...[const SizedBox(height: AuraSpace.sm), const _MiniProgress()],
               ]),
             ),
@@ -164,7 +163,7 @@ class QuickActions extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: skin.surface,
                 borderRadius: BorderRadius.circular(AuraRadius.medium),
-                border: Border.all(color: LulamaTokens.hairline),
+                border: Border.all(color: Aura.of(context).hairline),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Icon(icon, size: 18, color: accent),
@@ -205,7 +204,7 @@ class ShelfTitle extends StatelessWidget {
           if (onSeeAll != null)
             TextButton(
               onPressed: onSeeAll,
-              child: Text('See all', style: T.body(13, color: LulamaTokens.text2)),
+              child: Text('See all', style: T.body(13, color: Aura.of(context).text2)),
             ),
         ]),
       );
@@ -247,7 +246,7 @@ class TrackShelf extends ConsumerWidget {
                   Artwork(track: t, size: 136, radius: 20, cacheSize: 340),
                   const SizedBox(height: AuraSpace.xs),
                   Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, weight: FontWeight.w600)),
-                  Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
+                  Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
                 ]),
               ),
             );
@@ -295,7 +294,7 @@ class AlbumShelf extends ConsumerWidget {
                   const SizedBox(height: AuraSpace.xs),
                   Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, weight: FontWeight.w600)),
                   Text(a.year > 0 ? '${a.artist} · ${a.year}' : a.artist,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
                 ]),
               ),
             );
@@ -360,7 +359,7 @@ class EmptyLibraryHero extends ConsumerWidget {
           decoration: BoxDecoration(
             color: ref.watch(skinProvider).surface,
             borderRadius: BorderRadius.circular(AuraRadius.large),
-            border: Border.all(color: LulamaTokens.hairline),
+            border: Border.all(color: Aura.of(context).hairline),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
@@ -377,7 +376,7 @@ class EmptyLibraryHero extends ConsumerWidget {
             Text('Your music lives here', style: T.display(22, weight: FontWeight.w700)),
             const SizedBox(height: AuraSpace.xs),
             Text('LULAMA plays the songs already on your phone. Nothing leaves your device.',
-                style: T.body(14, color: LulamaTokens.text2, height: 1.4)),
+                style: T.body(14, color: Aura.of(context).text2, height: 1.4)),
             const SizedBox(height: AuraSpace.md),
             Row(children: [
               Expanded(

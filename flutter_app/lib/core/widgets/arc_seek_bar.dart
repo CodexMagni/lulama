@@ -133,7 +133,7 @@ class _ArcSeekBarState extends State<ArcSeekBar> {
                     padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                     decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(AuraRadius.full)),
                     child: Text(fmtDuration(widget.duration * _drag!),
-                        style: T.body(15, weight: FontWeight.w600, color: LulamaTokens.midnight)),
+                        style: T.body(15, weight: FontWeight.w600, color: Aura.of(context).onAccent)),
                   ),
                 ),
             ],

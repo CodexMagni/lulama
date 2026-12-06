@@ -9,7 +9,6 @@ import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/motion.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/glass.dart';
@@ -111,7 +110,7 @@ class OrbPlayer extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: T.body(17, color: LulamaTokens.text2)),
+                    style: T.body(17, color: Aura.of(context).text2)),
               ),
             ]),
           ),
@@ -304,7 +303,7 @@ class _Details extends ConsumerWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: i == 0 ? T.body(15, weight: FontWeight.w600) : T.body(13, color: LulamaTokens.text2)),
+                  style: i == 0 ? T.body(15, weight: FontWeight.w600) : T.body(13, color: Aura.of(context).text2)),
           ]),
         ),
       ),
@@ -365,7 +364,7 @@ class _ActionRow extends ConsumerWidget {
               const Icon(LI.queue, color: Colors.white, size: 22),
               if (upNext > 0) ...[
                 const SizedBox(width: AuraSpace.xs),
-                Text('$upNext', style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+                Text('$upNext', style: T.body(13, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular)),
               ],
             ]),
           ),

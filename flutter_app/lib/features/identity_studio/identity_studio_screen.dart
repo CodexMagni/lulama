@@ -158,16 +158,16 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, 0),
               child: Row(children: [
-                Text('Dim', style: T.body(15, color: LulamaTokens.text2)),
+                Text('Dim', style: T.body(15, color: Aura.of(context).text2)),
                 Expanded(
                   child: Slider(value: _dim, max: 0.8, activeColor: skin.accent, inactiveColor: Colors.white24, onChanged: (v) => setState(() => _dim = v)),
                 ),
-                TextButton(onPressed: () => setState(() => _image = null), child: Text('Remove', style: T.body(15, color: LulamaTokens.salmon))),
+                TextButton(onPressed: () => setState(() => _image = null), child: Text('Remove', style: T.body(15, color: Aura.of(context).danger))),
               ]),
             ),
           SectionLabel('App name',
               trailing: Text('$count / $appNameMax',
-                  style: T.body(14, weight: FontWeight.w600, color: atMax ? LulamaTokens.salmon : LulamaTokens.text2))),
+                  style: T.body(14, weight: FontWeight.w600, color: atMax ? Aura.of(context).danger : Aura.of(context).text2))),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: GlassField(
@@ -181,7 +181,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, 0),
             child: Text(check.ok ? 'Up to 15 letters, e.g. Phathutshedzo.' : check.error!,
-                style: T.body(14, color: check.ok ? LulamaTokens.text2 : LulamaTokens.salmon)),
+                style: T.body(14, color: check.ok ? Aura.of(context).text2 : Aura.of(context).danger)),
           ),
           const SectionLabel('App icon'),
           SizedBox(
@@ -215,7 +215,7 @@ class _IdentityStudioScreenState extends ConsumerState<IdentityStudioScreen> {
               'The new name shows everywhere inside the app. The name under the home-screen icon can only switch between a few '
               'built-in names on Android, and can\'t change on iPhone. On Android the launcher icon switches to the bundled icon you pick; '
               'on iPhone the choice applies inside the app.',
-              style: T.body(14, color: LulamaTokens.text2, height: 1.4),
+              style: T.body(14, color: Aura.of(context).text2, height: 1.4),
             ),
           ),
           Padding(

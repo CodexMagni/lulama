@@ -6,7 +6,6 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/theme/aura.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
@@ -196,7 +195,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> with Widg
                 child: Text(
                   'LULAMA only asks for what it uses, and nothing leaves your phone. '
                   '${_state.length == _items.length ? '$allowed of ${_items.length} allowed.' : ''}',
-                  style: T.body(14, color: LulamaTokens.text2, height: 1.4),
+                  style: T.body(14, color: Aura.of(context).text2, height: 1.4),
                 ),
               ),
               const SizedBox(height: AuraSpace.xs),
@@ -218,7 +217,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> with Widg
                       '1. Allow "Run in the background" above.\n'
                       '2. Phone Settings → Battery → App launch → LULAMA: turn off "Manage automatically", '
                       'then turn on Auto-launch, Secondary launch and Run in background.',
-                      style: T.body(14, color: LulamaTokens.text2, height: 1.45),
+                      style: T.body(14, color: Aura.of(context).text2, height: 1.45),
                     ),
                     const SizedBox(height: AuraSpace.sm),
                     GlassPill(label: 'Open LULAMA in phone settings', icon: LI.settings, onTap: openAppSettings),
@@ -244,9 +243,9 @@ class _PermCard extends ConsumerWidget {
     final skin = ref.watch(skinProvider);
     final (label, color) = switch (state) {
       PermState.allowed => ('Allowed', skin.accent),
-      PermState.blocked => ('Blocked', LulamaTokens.salmon),
-      PermState.notAllowed => ('Not allowed', LulamaTokens.text2),
-      null => ('Checking…', LulamaTokens.text3),
+      PermState.blocked => ('Blocked', Aura.of(context).danger),
+      PermState.notAllowed => ('Not allowed', Aura.of(context).text2),
+      null => ('Checking…', Aura.of(context).text3),
     };
     return Padding(
       padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, 0),
@@ -279,7 +278,7 @@ class _PermCard extends ConsumerWidget {
             const SizedBox(height: AuraSpace.xs),
             Text(item.does, style: T.body(14, height: 1.4)),
             const SizedBox(height: AuraSpace.xxs),
-            Text('Without it: ${item.without}', style: T.body(13, color: LulamaTokens.text2, height: 1.4)),
+            Text('Without it: ${item.without}', style: T.body(13, color: Aura.of(context).text2, height: 1.4)),
             if (state != null) ...[
               const SizedBox(height: AuraSpace.sm),
               switch (state!) {
@@ -305,13 +304,13 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AuraSpace.lg, 0, AuraSpace.lg, AuraSpace.md),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: AuraSpace.xxs), child: Icon(icon, size: 18, color: LulamaTokens.text2)),
+          Padding(padding: const EdgeInsets.only(top: AuraSpace.xxs), child: Icon(icon, size: 18, color: Aura.of(context).text2)),
           const SizedBox(width: AuraSpace.sm),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: T.body(15, weight: FontWeight.w500)),
               const SizedBox(height: AuraSpace.xxs),
-              Text(text, style: T.body(13, color: LulamaTokens.text2, height: 1.4)),
+              Text(text, style: T.body(13, color: Aura.of(context).text2, height: 1.4)),
             ]),
           ),
         ]),

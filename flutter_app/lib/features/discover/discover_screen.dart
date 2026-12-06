@@ -93,7 +93,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Semantics(header: true, child: Text('Discover', style: T.display(30, weight: FontWeight.w700))),
                   const SizedBox(height: AuraSpace.xxs),
-                  Text('Find your own music again · all on this phone', style: T.body(14, color: LulamaTokens.text2)),
+                  Text('Find your own music again · all on this phone', style: T.body(14, color: Aura.of(context).text2)),
                 ]),
               ),
             ),
@@ -246,7 +246,7 @@ class _ResultCard extends StatelessWidget {
               Text(result.slice.label.toUpperCase(), style: T.label()),
               const SizedBox(height: AuraSpace.xxs),
               Text(result.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
-              Text(result.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
+              Text(result.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
             ]),
           ),
           GlassButton(icon: LI.refresh, label: 'Spin again', size: 40, blur: false, onTap: onSpin),
@@ -277,19 +277,19 @@ class _ListRow extends ConsumerWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(AuraRadius.small)),
-              child: Icon(icon, color: LulamaTokens.text2, size: 20),
+              child: Icon(icon, color: Aura.of(context).text2, size: 20),
             )
           else
             Artwork(track: tracks.first, size: 48, radius: 10),
           const SizedBox(width: AuraSpace.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: T.body(15, weight: FontWeight.w600, color: empty ? LulamaTokens.text2 : Colors.white)),
-              Text(empty ? '$about · nothing yet' : about, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
+              Text(title, style: T.body(15, weight: FontWeight.w600, color: empty ? Aura.of(context).text2 : Colors.white)),
+              Text(empty ? '$about · nothing yet' : about, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
             ]),
           ),
           if (!empty) ...[
-            Text(fmtCount(tracks.length), style: T.body(13, color: LulamaTokens.text2)),
+            Text(fmtCount(tracks.length), style: T.body(13, color: Aura.of(context).text2)),
             const SizedBox(width: AuraSpace.xxs),
             IconButton(
               tooltip: 'Play $title',
@@ -325,7 +325,7 @@ class _AlbumToFinish extends StatelessWidget {
           ),
           const SizedBox(height: AuraSpace.xxs),
           Text(album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, weight: FontWeight.w600)),
-          Text('${(done * 100).round()}% heard', style: T.body(11, color: LulamaTokens.text2)),
+          Text('${(done * 100).round()}% heard', style: T.body(11, color: Aura.of(context).text2)),
         ]),
       ),
     );

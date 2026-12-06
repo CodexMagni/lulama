@@ -124,7 +124,7 @@ class SettingsScreen extends ConsumerWidget {
               '${AppInfo.name} ${AppInfo.version} · offline, no AI\n'
               'No account, no servers and no analytics. Your music, stats and settings stay on this phone.',
               textAlign: TextAlign.center,
-              style: T.body(12.5, color: LulamaTokens.text2, height: 1.5),
+              style: T.body(12.5, color: Aura.of(context).text2, height: 1.5),
             ),
           ),
         ],
@@ -153,7 +153,7 @@ class _ProfileCard extends ConsumerWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AuraRadius.large),
             gradient: LinearGradient(colors: [skin.glow.withValues(alpha: 0.55), skin.surface]),
-            border: Border.all(color: LulamaTokens.hairline),
+            border: Border.all(color: Aura.of(context).hairline),
           ),
           child: Row(children: [
             image != null
@@ -169,7 +169,7 @@ class _ProfileCard extends ConsumerWidget {
                   style: T.body(18, weight: FontWeight.w600),
                 ),
                 const SizedBox(height: AuraSpace.xxs),
-                Text('${fmtCount(minutes)} minutes this month', style: T.body(13, color: LulamaTokens.text2)),
+                Text('${fmtCount(minutes)} minutes this month', style: T.body(13, color: Aura.of(context).text2)),
               ]),
             ),
             const Icon(LI.forward, color: Colors.white, size: 18),
@@ -197,7 +197,7 @@ class _QuickTools extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: skin.surface,
                 borderRadius: BorderRadius.circular(AuraRadius.medium),
-                border: Border.all(color: LulamaTokens.hairline),
+                border: Border.all(color: Aura.of(context).hairline),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Icon(icon, size: 18, color: skin.accent),
@@ -234,7 +234,7 @@ void _showGreetingLines(BuildContext context) => showLulamaSheet<void>(
             Padding(padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: Text('Greeting lines', style: T.display(24))),
             Padding(
               padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.sm),
-              child: Text('60+ lines are built in. Add your own, or pin one to always see it.', style: T.body(14, color: LulamaTokens.text2)),
+              child: Text('60+ lines are built in. Add your own, or pin one to always see it.', style: T.body(14, color: Aura.of(context).text2)),
             ),
             if (current != null)
               SheetAction(
@@ -263,7 +263,7 @@ void _showGreetingLines(BuildContext context) => showLulamaSheet<void>(
                 title: q,
                 trailing: IconButton(
                   tooltip: 'Delete line',
-                  icon: const Icon(LI.trash, color: LulamaTokens.salmon),
+                  icon: Icon(LI.trash, color: Aura.of(context).danger),
                   onPressed: () => set((x) => x.copyWith(customQuotes: x.customQuotes.where((c) => c != q).toList())),
                 ),
               ),

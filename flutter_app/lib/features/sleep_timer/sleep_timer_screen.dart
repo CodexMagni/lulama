@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 import '../../core/theme/aura.dart';
 import '../../audio/sleep_timer.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/atmosphere_background.dart';
@@ -90,7 +89,7 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
                         Text(big, style: T.display(64, weight: FontWeight.w200)),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-                          child: Text(caption, textAlign: TextAlign.center, style: T.body(15, color: LulamaTokens.text2)),
+                          child: Text(caption, textAlign: TextAlign.center, style: T.body(15, color: Aura.of(context).text2)),
                         ),
                       ]),
                     ),

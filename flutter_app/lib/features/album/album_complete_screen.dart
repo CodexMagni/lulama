@@ -5,7 +5,6 @@ import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/logic/album_insights.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/atmosphere_background.dart';
@@ -25,7 +24,7 @@ class AlbumCompleteScreen extends ConsumerStatefulWidget {
 }
 
 class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _in = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+  late final AnimationController _in = AnimationController(vsync: this, duration: AuraMotion.slow);
 
   @override
   void initState() {
@@ -76,7 +75,7 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
                   child: Text(album.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(28, weight: FontWeight.w700)),
                 ),
                 const SizedBox(height: AuraSpace.xxs),
-                Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: LulamaTokens.text2)),
+                Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: Aura.of(context).text2)),
                 const SizedBox(height: AuraSpace.md),
                 Text(
                   "That's the end of the record · ${album.tracks.length} songs, ${fmtTotalMinutes(album.totalMs)}. "

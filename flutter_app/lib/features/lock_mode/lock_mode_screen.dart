@@ -110,7 +110,7 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
                     const SizedBox(height: AuraSpace.lg),
                     const Icon(LI.lock, color: Colors.white, size: 26),
                     const SizedBox(height: AuraSpace.sm),
-                    Text(DateFormat('EEEE, d MMMM').format(now), style: T.body(22, weight: FontWeight.w500, color: LulamaTokens.text2)),
+                    Text(DateFormat('EEEE, d MMMM').format(now), style: T.body(22, weight: FontWeight.w500, color: Aura.of(context).text2)),
                     FittedBox(
                       child: Text(DateFormat(use24 ? 'HH:mm' : 'h:mm').format(now),
                           style: T.clock(128, weight: FontWeight.w300).copyWith(fontFeatures: T.tabular)),
@@ -128,7 +128,7 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
                     const Spacer(),
                     const Icon(LI.up, color: Colors.white70, size: 28),
                     const SizedBox(height: AuraSpace.xs),
-                    Text('SWIPE UP TO UNLOCK', style: T.body(15, weight: FontWeight.w500, tracking: 0.2, color: LulamaTokens.text2)),
+                    Text('SWIPE UP TO UNLOCK', style: T.body(15, weight: FontWeight.w500, tracking: 0.2, color: Aura.of(context).text2)),
                     const SizedBox(height: AuraSpace.lg),
                   ],
                 ),
@@ -224,7 +224,7 @@ class _Tile extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(20, weight: FontWeight.w600)),
-                            Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, color: LulamaTokens.text2)),
+                            Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, color: Aura.of(context).text2)),
                           ],
                         ),
                       ),

@@ -125,7 +125,7 @@ class _BreathingOrbState extends State<BreathingOrb> with SingleTickerProviderSt
     if (widget.active && !Motion.reduced) {
       if (!_c.isAnimating) _c.repeat(reverse: true);
     } else if (_c.isAnimating || _c.value > 0) {
-      _c.animateTo(0, duration: const Duration(milliseconds: 400));
+      _c.animateTo(0, duration: AuraMotion.slow, curve: AuraMotion.standard);
     }
   }
 
@@ -162,7 +162,7 @@ class EditorialHeading extends StatelessWidget {
           header: true,
           child: Text.rich(TextSpan(children: [
             TextSpan(text: title, style: T.display(20, weight: FontWeight.w700)),
-            if (count != null) TextSpan(text: '  $count', style: T.body(13, color: LulamaTokens.text2)),
+            if (count != null) TextSpan(text: '  $count', style: T.body(13, color: Aura.of(context).text2)),
           ])),
         ),
       );

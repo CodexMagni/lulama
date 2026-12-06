@@ -111,9 +111,9 @@ class _CoverPage extends StatelessWidget {
           const SizedBox(height: AuraSpace.lg),
           Text(album.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(26, weight: FontWeight.w700)),
           const SizedBox(height: AuraSpace.xxs),
-          Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: LulamaTokens.text2)),
+          Text([album.artist, if (album.year > 0) '${album.year}'].join(' · '), style: T.body(15, color: Aura.of(context).text2)),
           const SizedBox(height: AuraSpace.md),
-          Text('Swipe for liner notes and tracklist', style: T.body(13, color: LulamaTokens.text2)),
+          Text('Swipe for liner notes and tracklist', style: T.body(13, color: Aura.of(context).text2)),
           const SizedBox(height: AuraSpace.xs),
         ]),
       );
@@ -149,7 +149,7 @@ class _NotesPage extends ConsumerWidget {
       Text('Your history', style: T.label()),
       const SizedBox(height: AuraSpace.sm),
       if (h.isEmpty)
-        Text("You haven't played this album yet.", style: T.body(15, color: LulamaTokens.text2))
+        Text("You haven't played this album yet.", style: T.body(15, color: Aura.of(context).text2))
       else ...[
         _Fact('Listened', listenTimeLabel(h.listenedSeconds)),
         _Fact('Plays', '${h.plays}'),
@@ -169,9 +169,9 @@ class _Fact extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: AuraSpace.xs),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: LulamaTokens.hairline))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: Aura.of(context).hairline))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 120, child: Text(label, style: T.body(14, color: LulamaTokens.text2))),
+          SizedBox(width: 120, child: Text(label, style: T.body(14, color: Aura.of(context).text2))),
           Expanded(child: Text(value, style: T.body(14, weight: FontWeight.w500))),
         ]),
       );
@@ -200,7 +200,7 @@ class _TracklistPage extends ConsumerWidget {
               SizedBox(
                 width: 34,
                 child: Text(twoDigits(tracks[i].number > 0 ? tracks[i].number : i + 1),
-                    style: T.body(14, color: tracks[i].id == playingId ? accent : LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+                    style: T.body(14, color: tracks[i].id == playingId ? accent : Aura.of(context).text2).copyWith(fontFeatures: T.tabular)),
               ),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -209,10 +209,10 @@ class _TracklistPage extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: T.body(15, weight: tracks[i].id == playingId ? FontWeight.w600 : FontWeight.w400)),
                   if (tracks[i].artist != album.artist)
-                    Text(tracks[i].artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.text2)),
+                    Text(tracks[i].artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
                 ]),
               ),
-              Text(fmtMs(tracks[i].durationMs), style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+              Text(fmtMs(tracks[i].durationMs), style: T.body(13, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular)),
             ]),
           ),
         ),

@@ -85,7 +85,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
     if (MediaQuery.of(context).disableAnimations) {
       _scroll.jumpTo(target);
     } else {
-      _scroll.animateTo(target, duration: const Duration(milliseconds: 500), curve: Curves.linear);
+      _scroll.animateTo(target, duration: AuraMotion.slow, curve: AuraMotion.standard);
     }
   }
 
@@ -208,11 +208,11 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                               : 'From ${data.value!.source} · Scrolling with the song (no timings)',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: T.body(14, color: LulamaTokens.text2),
+                          style: T.body(14, color: Aura.of(context).text2),
                         ),
                       ),
                     ),
-                  Text(fmtDuration(pos), style: T.body(16, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+                  Text(fmtDuration(pos), style: T.body(16, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular)),
                   const SizedBox(height: AuraSpace.xxs),
                   Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.display(24, weight: FontWeight.w700)),
                   const SizedBox(height: AuraSpace.md),
@@ -431,12 +431,12 @@ class _LyricsEditorState extends ConsumerState<LyricsEditor> {
                             SizedBox(
                               width: 64,
                               child: Text(_stamps[i] == null ? '--:--' : fmtDuration(_stamps[i]!),
-                                  style: T.body(14, color: i == _cursor ? skin.accent : LulamaTokens.text2)),
+                                  style: T.body(14, color: i == _cursor ? skin.accent : Aura.of(context).text2)),
                             ),
                             Expanded(
                               child: Text(_plain[i],
                                   style: T.body(18, weight: i == _cursor ? FontWeight.w700 : FontWeight.w400,
-                                      color: i < _cursor ? LulamaTokens.text3 : Colors.white)),
+                                      color: i < _cursor ? Aura.of(context).text3 : Colors.white)),
                             ),
                           ],
                         ),

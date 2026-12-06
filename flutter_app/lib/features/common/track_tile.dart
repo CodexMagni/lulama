@@ -8,7 +8,6 @@ import '../../audio/radio_controller.dart';
 import '../../core/logic/radio.dart';
 import '../../core/theme/aura.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/aura_components.dart';
@@ -87,7 +86,7 @@ Future<void> showTrackMenu(BuildContext context, WidgetRef ref, Track t) {
               contentPadding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.sm, AuraSpace.lg, AuraSpace.xxs),
               leading: Artwork(track: t, size: 48, radius: 12),
               title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
-              subtitle: Text('${t.artist} · ${t.format}', style: T.body(14, color: LulamaTokens.text2)),
+              subtitle: Text('${t.artist} · ${t.format}', style: T.body(14, color: Aura.of(context).text2)),
             ),
             SheetAction(icon: LI.listPlus, label: 'Play next', onTap: () {
               h.playNextTrack(t);
@@ -197,7 +196,7 @@ Future<void> editTags(BuildContext context, WidgetRef ref, Track t) async {
           Text('Edit tags', style: T.display(22)),
           const SizedBox(height: AuraSpace.xs),
           Text('Changes show everywhere in LULAMA. The audio file itself is not modified.',
-              style: T.body(13, color: LulamaTokens.text2)),
+              style: T.body(13, color: Aura.of(context).text2)),
           const SizedBox(height: AuraSpace.md),
           SectionLabel('Title', padding: const EdgeInsets.only(bottom: AuraSpace.xs)),
           GlassField(controller: title),

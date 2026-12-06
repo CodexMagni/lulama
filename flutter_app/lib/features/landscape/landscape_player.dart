@@ -86,7 +86,7 @@ class LandscapePlayer extends ConsumerWidget {
                         if (t != null) ...[
                           Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.display(44, weight: FontWeight.w700)),
                           const SizedBox(height: AuraSpace.xxs),
-                          Text(t.artist, style: T.body(19, weight: FontWeight.w300, color: LulamaTokens.text2)),
+                          Text(t.artist, style: T.body(19, weight: FontWeight.w300, color: Aura.of(context).text2)),
                           const SizedBox(height: AuraSpace.md),
                           SizedBox(
                             width: 420,
@@ -122,7 +122,7 @@ class LandscapePlayer extends ConsumerWidget {
                       child: Text(DateFormat(use24 ? 'HH:mm' : 'h:mm').format(now),
                           style: T.clock(112).copyWith(fontFeatures: T.tabular)),
                     ),
-                    Text(DateFormat('EEEE · d MMMM').format(now), style: T.body(20, color: LulamaTokens.text2)),
+                    Text(DateFormat('EEEE · d MMMM').format(now), style: T.body(20, color: Aura.of(context).text2)),
                     const Spacer(),
                     if (upNext.isNotEmpty) ...[
                       Text('UP NEXT', style: T.label()),
@@ -136,7 +136,7 @@ class LandscapePlayer extends ConsumerWidget {
                       ),
                       const SizedBox(height: AuraSpace.sm),
                       Text(upNext.map((u) => u.title).join(' · '),
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(15, color: LulamaTokens.text2)),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(15, color: Aura.of(context).text2)),
                     ],
                     if (sleep.active) ...[
                       const SizedBox(height: AuraSpace.sm),

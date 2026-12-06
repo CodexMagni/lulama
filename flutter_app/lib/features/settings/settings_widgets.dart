@@ -26,12 +26,12 @@ class SettingsCard extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AuraRadius.large),
-          side: const BorderSide(color: LulamaTokens.hairline),
+          side: BorderSide(color: Aura.of(context).hairline),
         ),
         child: Column(
           children: [
             for (final (i, child) in children.indexed) ...[
-              if (i > 0) const Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: LulamaTokens.hairline),
+              if (i > 0) Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: Aura.of(context).hairline),
               child,
             ],
           ],
@@ -84,7 +84,7 @@ class SettingsRow extends ConsumerWidget {
                           subtitle!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: T.body(12.5, color: LulamaTokens.text2, height: 1.3),
+                          style: T.body(12.5, color: Aura.of(context).text2, height: 1.3),
                         ),
                       ],
                     ],
@@ -95,7 +95,7 @@ class SettingsRow extends ConsumerWidget {
                   trailing!,
                 ] else if (onTap != null) ...[
                   const SizedBox(width: AuraSpace.xs),
-                  const Icon(LI.forward, color: LulamaTokens.text2, size: 18),
+                  Icon(LI.forward, color: Aura.of(context).text2, size: 18),
                 ],
               ],
             ),
@@ -147,7 +147,7 @@ class SettingsChoices<V> extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: T.body(15, weight: FontWeight.w500)),
-        if (subtitle != null) ...[const SizedBox(height: AuraSpace.xxs), Text(subtitle!, style: T.body(12.5, color: LulamaTokens.text2, height: 1.35))],
+        if (subtitle != null) ...[const SizedBox(height: AuraSpace.xxs), Text(subtitle!, style: T.body(12.5, color: Aura.of(context).text2, height: 1.35))],
         const SizedBox(height: AuraSpace.sm),
         Wrap(
           spacing: 8,
@@ -185,7 +185,7 @@ class SettingsSlider extends ConsumerWidget {
               ),
               Text(
                 percent,
-                style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular),
+                style: T.body(13, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular),
               ),
             ],
           ),
@@ -213,6 +213,6 @@ class SettingsNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(LulamaTokens.pagePad + 16, AuraSpace.sm, LulamaTokens.pagePad + 16, 0),
-    child: Text(text, style: T.body(12.5, color: LulamaTokens.text2, height: 1.45)),
+    child: Text(text, style: T.body(12.5, color: Aura.of(context).text2, height: 1.45)),
   );
 }

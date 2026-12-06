@@ -69,7 +69,7 @@ class _DesignStudioScreenState extends ConsumerState<DesignStudioScreen> {
                     padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
                     child: Text(
                       'Colours follow the song that is playing: each cover sets the accent, adjusted so text stays easy to read.',
-                      style: T.body(14, color: LulamaTokens.text2, height: 1.4),
+                      style: T.body(14, color: Aura.of(context).text2, height: 1.4),
                     ),
                   ),
                   const SectionLabel('Now playing style'),

@@ -146,7 +146,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       const SizedBox(height: AuraSpace.xxs),
                       Text(
                         '${fmtCount(lib.tracks.length)} songs · ${fmtCount(lib.albums.length)} albums · ${fmtCount(lib.artists.length)} artists',
-                        style: T.body(16, color: LulamaTokens.text2),
+                        style: T.body(16, color: Aura.of(context).text2),
                       ),
                     ],
                   ),
@@ -236,7 +236,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     ),
                     const SizedBox(height: AuraSpace.xs),
                     Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
-                    Text(a.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: LulamaTokens.text2)),
+                    Text(a.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: Aura.of(context).text2)),
                   ],
                 ),
               );
@@ -260,7 +260,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     Artwork(track: a.cover, size: 54, circle: true),
                     const SizedBox(width: AuraSpace.md),
                     Expanded(child: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17))),
-                    Text('${a.tracks.length} song${a.tracks.length == 1 ? '' : 's'}', style: T.body(14, color: LulamaTokens.text2)),
+                    Text('${a.tracks.length} song${a.tracks.length == 1 ? '' : 's'}', style: T.body(14, color: Aura.of(context).text2)),
                   ],
                 ),
               ),
@@ -313,7 +313,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, AuraSpace.sm),
                     child: Row(
                       children: [
-                        Expanded(child: Text('${fmtCount(songList.length)} songs', style: T.body(14, color: LulamaTokens.text2))),
+                        Expanded(child: Text('${fmtCount(songList.length)} songs', style: T.body(14, color: Aura.of(context).text2))),
                         Pressable(
                           onTap: _lengthMenu,
                           onLongPress: () => setState(() => _length = DurationFilter.any),
@@ -399,7 +399,7 @@ class _AzScroller extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 for (final l in _letters.split(''))
-                  Text(l, style: T.body(10, weight: FontWeight.w600, color: LulamaTokens.text2)),
+                  Text(l, style: T.body(10, weight: FontWeight.w600, color: Aura.of(context).text2)),
               ],
             ),
           ),

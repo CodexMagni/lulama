@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/aura.dart';
 import '../../audio/effects/sound_controller.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
@@ -45,7 +44,7 @@ class EqualiserScreen extends ConsumerWidget {
                 child: BassDial(value: s.bassDb, accent: skin.accent, enabled: eqSupported, onChanged: sound.setBass),
               ),
               const SizedBox(height: AuraSpace.lg),
-              Center(child: Text('Drag to boost bass (0 to +12 dB)', style: T.body(16, color: LulamaTokens.text2))),
+              Center(child: Text('Drag to boost bass (0 to +12 dB)', style: T.body(16, color: Aura.of(context).text2))),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                 child: SliderTheme(
@@ -127,10 +126,10 @@ class EqualiserScreen extends ConsumerWidget {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         Expanded(child: Text('Loudness boost', style: T.body(15, weight: FontWeight.w500))),
-                        Text('+${s.loudnessBoostDb.round()} dB', style: T.body(13, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
+                        Text('+${s.loudnessBoostDb.round()} dB', style: T.body(13, color: Aura.of(context).text2).copyWith(fontFeatures: T.tabular)),
                       ]),
                       const SizedBox(height: AuraSpace.xxs),
-                      Text('Extra level for quiet songs or weak speakers.', style: T.body(12.5, color: LulamaTokens.text2)),
+                      Text('Extra level for quiet songs or weak speakers.', style: T.body(12.5, color: Aura.of(context).text2)),
                       Slider(
                         value: s.loudnessBoostDb.clamp(0.0, maxLoudnessBoostDb),
                         max: maxLoudnessBoostDb,
@@ -154,7 +153,7 @@ class EqualiserScreen extends ConsumerWidget {
                           'Your volume stays where you set it: LULAMA keeps the level inside the sound effects instead of turning you down.'
                       : 'Not available on iPhone yet: it needs LULAMA\'s iOS sound module. Nothing here changes the audio until then.',
                   textAlign: TextAlign.center,
-                  style: T.body(14, color: LulamaTokens.text2, height: 1.4),
+                  style: T.body(14, color: Aura.of(context).text2, height: 1.4),
                 ),
               ),
             ],
@@ -212,7 +211,7 @@ class BassDial extends StatelessWidget {
                   shape: BoxShape.circle,
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text('+${value.round()}', style: T.display(58, weight: FontWeight.w300)),
-                    Text('BASS dB', style: T.label(color: LulamaTokens.text2)),
+                    Text('BASS dB', style: T.label(color: Aura.of(context).text2)),
                   ]),
                 ),
               ),
@@ -297,7 +296,7 @@ class _Band extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AuraSpace.sm),
-        Text(label, style: T.body(14, color: LulamaTokens.text2)),
+        Text(label, style: T.body(14, color: Aura.of(context).text2)),
       ]),
     );
   }

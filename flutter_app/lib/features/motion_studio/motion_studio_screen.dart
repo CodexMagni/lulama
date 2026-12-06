@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/aura.dart';
 import '../../core/theme/motion.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
@@ -31,7 +30,7 @@ class MotionStudioScreen extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: T.body(15, weight: FontWeight.w500)),
-                Text(about, style: T.body(12, color: LulamaTokens.text2)),
+                Text(about, style: T.body(12, color: Aura.of(context).text2)),
               ]),
             ),
             GlassSwitch(value: value, onChanged: onChanged, label: title),
@@ -52,7 +51,7 @@ class MotionStudioScreen extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Motion Studio', style: T.display(30, weight: FontWeight.w700)),
                 const SizedBox(height: AuraSpace.xxs),
-                Text('How LULAMA moves. Music keeps playing the same either way.', style: T.body(14, color: LulamaTokens.text2)),
+                Text('How LULAMA moves. Music keeps playing the same either way.', style: T.body(14, color: Aura.of(context).text2)),
                 if (systemOff) ...[
                   const SizedBox(height: AuraSpace.sm),
                   Glass(
@@ -83,7 +82,7 @@ class MotionStudioScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
               child: Row(children: [
-                Text('Faster', style: T.body(12, color: LulamaTokens.text2)),
+                Text('Faster', style: T.body(12, color: Aura.of(context).text2)),
                 Expanded(
                   child: Slider(
                     value: m.pace,
@@ -96,7 +95,7 @@ class MotionStudioScreen extends ConsumerWidget {
                     onChanged: (v) => set((p) => p.copyWith(pace: v)),
                   ),
                 ),
-                Text('Slower', style: T.body(12, color: LulamaTokens.text2)),
+                Text('Slower', style: T.body(12, color: Aura.of(context).text2)),
               ]),
             ),
             const SectionLabel('Fine-tune'),
@@ -154,14 +153,14 @@ class _StyleRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected ? Colors.white.withValues(alpha: 0.1) : Colors.transparent,
               borderRadius: BorderRadius.circular(AuraRadius.medium),
-              border: Border.all(color: selected ? accent : LulamaTokens.hairline),
+              border: Border.all(color: selected ? accent : Aura.of(context).hairline),
             ),
             child: ExcludeSemantics(
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(style.label, style: T.body(15, weight: FontWeight.w600)),
-                    Text(style.about, style: T.body(12, color: LulamaTokens.text2)),
+                    Text(style.about, style: T.body(12, color: Aura.of(context).text2)),
                   ]),
                 ),
                 if (selected) Icon(Icons.check_rounded, color: accent, size: 20),
@@ -236,7 +235,7 @@ class _PreviewState extends State<_Preview> with SingleTickerProviderStateMixin 
             decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(AuraRadius.medium), border: Border.all(color: widget.accent)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text('Preview', style: T.body(14, weight: FontWeight.w600)),
-              Text(Motion.reduced ? 'Motion reduced' : '${Motion.expressive.inMilliseconds} ms', style: T.body(12, color: LulamaTokens.text2)),
+              Text(Motion.reduced ? 'Motion reduced' : '${Motion.expressive.inMilliseconds} ms', style: T.body(12, color: Aura.of(context).text2)),
             ]),
           ),
         ),

@@ -165,7 +165,7 @@ void showSpeedSheet(BuildContext context) => showLulamaSheet(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Playback speed', style: T.display(22)),
             const SizedBox(height: AuraSpace.xxs),
-            Text('Changes tempo, not pitch. Resets when you close LULAMA.', style: T.body(13, color: LulamaTokens.text2)),
+            Text('Changes tempo, not pitch. Resets when you close LULAMA.', style: T.body(13, color: Aura.of(context).text2)),
             const SizedBox(height: AuraSpace.md),
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final s in steps)
@@ -247,7 +247,7 @@ class _TimeReadout extends ConsumerWidget {
     return Text.rich(
       TextSpan(children: [
         TextSpan(text: fmtDuration(pos), style: T.body(19, weight: FontWeight.w700, color: accent)),
-        TextSpan(text: '  /  ${fmtDuration(dur)}', style: T.body(19, color: LulamaTokens.text2)),
+        TextSpan(text: '  /  ${fmtDuration(dur)}', style: T.body(19, color: Aura.of(context).text2)),
       ]),
       style: const TextStyle(fontFeatures: T.tabular),
     );
@@ -319,7 +319,7 @@ class _TitleRow extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: T.body(20, weight: FontWeight.w300, color: LulamaTokens.text2)),
+                      style: T.body(20, weight: FontWeight.w300, color: Aura.of(context).text2)),
                 ),
               ],
             ),
@@ -489,7 +489,7 @@ class _VinylArc extends ConsumerWidget {
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  Text(_hint, style: T.body(15, color: LulamaTokens.text3)),
+                  Text(_hint, style: T.body(15, color: Aura.of(context).text3)),
                   const HoldBubble(),
                 ],
               ),
@@ -565,7 +565,7 @@ class _Cinematic extends ConsumerWidget {
                 children: [
                   Text(track.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: T.display(54, weight: FontWeight.w700, height: 0.98)),
                   const SizedBox(height: AuraSpace.xs),
-                  Text(track.artist, style: T.body(20, weight: FontWeight.w300, color: LulamaTokens.text2)),
+                  Text(track.artist, style: T.body(20, weight: FontWeight.w300, color: Aura.of(context).text2)),
                   const SizedBox(height: AuraSpace.lg),
                   _LiveSeekBar(track: track, accent: skin.accent, style: ProgressBarStyle.glass),
                   const SizedBox(height: AuraSpace.lg),
