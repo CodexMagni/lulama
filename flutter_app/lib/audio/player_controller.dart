@@ -10,6 +10,7 @@ import '../core/logic/smart_mix.dart';
 import '../data/models/play_event.dart';
 import '../data/models/track.dart';
 import '../data/repositories/library_repository.dart';
+import '../data/repositories/long_track_positions.dart';
 import '../data/repositories/resume_store.dart';
 import '../data/repositories/settings_repository.dart';
 import 'audio_handler.dart';
@@ -151,10 +152,12 @@ class PlaybackObserver {
       _countedId = null;
       _flushListen();
       _finishPlay();
+      _resumeLong();
     }));
     _subs.add(h.player.playingStream.listen((playing) {
       if (!playing) {
         _save();
+        _rememberLong();
         _flushListen();
       }
     }));
@@ -225,6 +228,26 @@ class PlaybackObserver {
       ref.read(libraryProvider.notifier).recordPlay(t.id);
     }
     _save();
+    _rememberLong();
+  }
+
+  /// Long tracks (20 min+): keep the place in each one.
+  void _rememberLong() {
+    if (!ref.read(settingsProvider).resumeLongTracks) return;
+    final h = ref.read(audioHandlerProvider);
+    final t = h.current;
+    if (t != null) ref.read(longTrackPositionsProvider).remember(t, h.player.position);
+  }
+
+  /// A long track just became the current one: start where it was left,
+  /// unless playback is already further in (e.g. the app restored it).
+  void _resumeLong() {
+    if (!ref.read(settingsProvider).resumeLongTracks) return;
+    final h = ref.read(audioHandlerProvider);
+    final t = h.current;
+    if (t == null) return;
+    final at = ref.read(longTrackPositionsProvider).positionFor(t);
+    if (at != null && h.player.position < LongTrackPositions.margin) unawaited(h.seek(at));
   }
 
   void _save() {

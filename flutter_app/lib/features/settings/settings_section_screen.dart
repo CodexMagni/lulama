@@ -144,6 +144,12 @@ List<Widget> _playback(BuildContext context, WidgetRef ref) {
         selected: s.holdSeekStep,
         onPick: (v) => _set(ref, (x) => x.copyWith(holdSeekStep: v)),
       ),
+      SettingsToggle(
+        title: 'Resume long tracks',
+        subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped',
+        value: s.resumeLongTracks,
+        onChanged: (v) => _set(ref, (x) => x.copyWith(resumeLongTracks: v)),
+      ),
     ]),
   ];
 }

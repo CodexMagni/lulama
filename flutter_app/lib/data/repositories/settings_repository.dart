@@ -37,6 +37,7 @@ class AppSettings {
     this.loudnessBoostDb = 0,
     this.eqPreset = 'Normal',
     this.sleepFade = true,
+    this.resumeLongTracks = true,
     this.lockKeepAwake = true,
     this.lockOnCharge = false,
     this.lockTileButtonsLocked = false,
@@ -93,6 +94,9 @@ class AppSettings {
   final double loudnessBoostDb;
   final String eqPreset;
   final bool sleepFade;
+
+  /// Start songs of 20 minutes or more where you left them.
+  final bool resumeLongTracks;
   final bool lockKeepAwake;
   final bool lockOnCharge;
   final bool lockTileButtonsLocked;
@@ -159,6 +163,7 @@ class AppSettings {
     double? loudnessBoostDb,
     String? eqPreset,
     bool? sleepFade,
+    bool? resumeLongTracks,
     bool? lockKeepAwake,
     bool? lockOnCharge,
     bool? lockTileButtonsLocked,
@@ -206,6 +211,7 @@ class AppSettings {
         loudnessBoostDb: loudnessBoostDb ?? this.loudnessBoostDb,
         eqPreset: eqPreset ?? this.eqPreset,
         sleepFade: sleepFade ?? this.sleepFade,
+        resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
         lockOnCharge: lockOnCharge ?? this.lockOnCharge,
         lockTileButtonsLocked: lockTileButtonsLocked ?? this.lockTileButtonsLocked,
@@ -254,6 +260,7 @@ class AppSettings {
         'loudnessBoostDb': loudnessBoostDb,
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
+        'resumeLongTracks': resumeLongTracks,
         'lockKeepAwake': lockKeepAwake,
         'lockOnCharge': lockOnCharge,
         'lockTileButtonsLocked': lockTileButtonsLocked,
@@ -306,6 +313,7 @@ class AppSettings {
       loudnessBoostDb: ((j['loudnessBoostDb'] as num?)?.toDouble() ?? d.loudnessBoostDb).clamp(0.0, 6.0),
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
+      resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
       lockOnCharge: j['lockOnCharge'] as bool? ?? d.lockOnCharge,
       lockTileButtonsLocked: j['lockTileButtonsLocked'] as bool? ?? d.lockTileButtonsLocked,
