@@ -53,10 +53,13 @@ class AuraSongRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = Aura.of(context);
     final row = Semantics(
+      container: true,
       button: true,
       label: '${track.title} by ${track.artist}${playing ? ', playing' : ''}${dimmed ? ', played' : ''}',
-      excludeSemantics: true,
+      onTap: onTap,
       onLongPress: onMore,
+      // The ⋯ and drag buttons stay reachable as their own nodes.
+      explicitChildNodes: true,
       child: InkWell(
         onTap: onTap,
         onLongPress: onMore,
@@ -71,30 +74,34 @@ class AuraSongRow extends StatelessWidget {
                 const SizedBox(width: AuraSpace.md),
               ],
               Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      track.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AuraType.body.copyWith(color: playing ? a.accent : a.text, fontWeight: playing ? FontWeight.w600 : FontWeight.w500),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle ?? track.artist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AuraType.caption.copyWith(color: a.text2),
-                    ),
-                  ],
+                child: ExcludeSemantics(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        track.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AuraType.body.copyWith(color: playing ? a.accent : a.text, fontWeight: playing ? FontWeight.w600 : FontWeight.w500),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle ?? track.artist,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AuraType.caption.copyWith(color: a.text2),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               trailing ??
                   Padding(
                     padding: const EdgeInsets.only(left: AuraSpace.xs),
-                    child: Text(fmtMs(track.durationMs), style: AuraType.caption.copyWith(color: a.text2, fontFeatures: AuraType.tabular)),
+                    child: ExcludeSemantics(
+                      child: Text(fmtMs(track.durationMs), style: AuraType.caption.copyWith(color: a.text2, fontFeatures: AuraType.tabular)),
+                    ),
                   ),
               if (onMore != null) AuraIconButton(icon: LI.more, label: 'More for ${track.title}', onTap: onMore, small: true),
             ]),
@@ -157,9 +164,11 @@ class AuraIconButton extends StatelessWidget {
     final size = small ? AuraIcon.small : AuraIcon.large;
     final color = filled ? a.onAccent : (selected ? a.accent : (onTap == null ? a.text3 : a.text2));
     return Semantics(
+      container: true,
       button: true,
+      enabled: onTap != null,
       label: label,
-      toggled: selected ? true : null,
+      onTap: onTap,
       excludeSemantics: true,
       child: Tooltip(
         message: label,
@@ -200,9 +209,11 @@ class AuraButton extends StatelessWidget {
     final a = Aura.of(context);
     final fg = primary ? a.onAccent : a.text;
     return Semantics(
+      container: true,
       button: true,
       enabled: onTap != null,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -244,9 +255,11 @@ class AuraChip extends StatelessWidget {
     final a = Aura.of(context);
     final fg = selected ? a.onAccent : a.text;
     return Semantics(
+      container: true,
       button: true,
       selected: selected,
       label: label,
+      onTap: onTap,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,

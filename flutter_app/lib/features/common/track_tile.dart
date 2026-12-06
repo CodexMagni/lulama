@@ -6,20 +6,22 @@ import 'package:share_plus/share_plus.dart';
 import '../../audio/player_controller.dart';
 import '../../audio/radio_controller.dart';
 import '../../core/logic/radio.dart';
+import '../../core/theme/aura.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
-import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
+import '../../core/widgets/aura_components.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/glass.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
-import '../../data/repositories/settings_repository.dart';
 
-const trackRowExtent = 58.0;
+/// Height of every song row (the Aura song row).
+const trackRowExtent = AuraSongRow.height;
 
-/// Library row: art 44 · title · artist · album · duration · ⋯ (7.9).
+/// A song in any list: the Aura song row, with the song menu on long
+/// press and on the ⋯ button, and the playing song highlighted.
 class TrackTile extends ConsumerWidget {
   const TrackTile({
     super.key,
@@ -39,68 +41,29 @@ class TrackTile extends ConsumerWidget {
   final Widget? trailing;
   final bool showArt;
 
-  /// Bold + accent number when this row is the playing song.
+  /// Overrides "is this the playing song?".
   final bool? highlight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playingId = ref.watch(currentTrackProvider.select((t) => t?.id));
     final isCurrent = highlight ?? playingId == track.id;
-    final accent = ref.watch(skinProvider.select((s) => s.accent));
-    return Semantics(
-      button: true,
-      label: '${track.title} by ${track.artist}${isCurrent ? ', playing' : ''}',
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: () => showTrackMenu(context, ref, track),
-        child: SizedBox(
-          height: trackRowExtent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Row(
-              children: [
-                if (leadingNumber != null)
-                  SizedBox(
-                    width: 36,
-                    child: Text(leadingNumber!,
-                        style: T.body(15, color: isCurrent ? accent : LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
-                  ),
-                if (showArt) ...[
-                  Artwork(track: track, size: 42, radius: 10),
-                  const SizedBox(width: 16),
-                ],
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: T.body(17, weight: isCurrent ? FontWeight.w600 : FontWeight.w400)),
-                        const SizedBox(height: 2),
-                        Text(subtitle ?? '${track.artist} · ${track.album}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: T.body(14, color: LulamaTokens.text2)),
-                      ],
-                    ),
-                  ),
-                ),
-                trailing ??
-                    Text(fmtMs(track.durationMs),
-                        style: T.body(14, color: LulamaTokens.text2).copyWith(fontFeatures: T.tabular)),
-                IconButton(
-                  tooltip: 'More for ${track.title}',
-                  onPressed: () => showTrackMenu(context, ref, track),
-                  icon: const Icon(LI.more, color: LulamaTokens.text2, size: 20),
-                ),
-              ],
+    final a = Aura.of(context);
+    return AuraSongRow(
+      track: track,
+      onTap: onTap,
+      onMore: () => showTrackMenu(context, ref, track),
+      subtitle: subtitle ?? '${track.artist} · ${track.album}',
+      trailing: trailing,
+      showArt: showArt,
+      playing: isCurrent,
+      leading: leadingNumber == null
+          ? null
+          : SizedBox(
+              width: AuraSpace.lg,
+              child: Text(leadingNumber!,
+                  style: AuraType.caption.copyWith(color: isCurrent ? a.accent : a.text2, fontFeatures: AuraType.tabular)),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

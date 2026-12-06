@@ -296,7 +296,7 @@ class AlbumScreen extends ConsumerWidget {
             child: discs.length > 1 ? SectionLabel('Disc $n') : const SizedBox(height: 14),
           ),
           SliverFixedExtentList(
-            itemExtent: trackRowExtent + 6,
+            itemExtent: trackRowExtent,
             delegate: SliverChildBuilderDelegate(
               childCount: tracks.length,
               (_, i) => TrackTile(
