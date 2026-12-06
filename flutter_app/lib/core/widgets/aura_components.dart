@@ -113,6 +113,70 @@ class AuraSongRow extends StatelessWidget {
   }
 }
 
+// ── Album card and artist circle ───────────────────────────────────────────
+
+/// Square cover with title and a quiet line under it. One tap target with a
+/// single screen-reader label.
+class AuraAlbumCard extends StatelessWidget {
+  const AuraAlbumCard({super.key, required this.cover, required this.title, required this.subtitle, required this.onTap, this.width = 156});
+
+  final Track? cover;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final double width;
+
+  /// Card height for a given width: cover + gap + two text lines.
+  static double heightFor(double width, [double textScale = 1]) => width + AuraSpace.xs + 44 * textScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Album $title, $subtitle',
+      child: SizedBox(
+        width: width,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Artwork(track: cover, size: width, radius: AuraRadius.medium, cacheSize: (width * 2.5).round()),
+          const SizedBox(height: AuraSpace.xs),
+          Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.body.copyWith(color: a.text, fontWeight: FontWeight.w600)),
+          Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.caption.copyWith(color: a.text2)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Round portrait with the name centred below.
+class AuraArtistCircle extends StatelessWidget {
+  const AuraArtistCircle({super.key, required this.cover, required this.name, required this.onTap, this.size = 92});
+
+  final Track? cover;
+  final String name;
+  final VoidCallback onTap;
+  final double size;
+
+  static double heightFor(double size, [double textScale = 1]) => size + AuraSpace.xs + 22 * textScale;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Artist $name',
+      child: SizedBox(
+        width: size,
+        child: Column(children: [
+          Artwork(track: cover, size: size, circle: true, cacheSize: (size * 2.5).round()),
+          const SizedBox(height: AuraSpace.xs),
+          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AuraType.caption.copyWith(color: a.text, fontWeight: FontWeight.w500)),
+        ]),
+      ),
+    );
+  }
+}
+
 // ── Section header ─────────────────────────────────────────────────────────
 
 class AuraSectionHeader extends StatelessWidget {

@@ -65,6 +65,27 @@ void main() {
     expect(tester.getSize(find.byType(AuraSongRow)).height, AuraSongRow.height);
   });
 
+  testWidgets('album card and artist circle: one spoken label, fit their height at 1.3x text', (tester) async {
+    var album = 0, artist = 0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(host(SizedBox(
+      height: AuraAlbumCard.heightFor(156, 1.3),
+      child: AuraAlbumCard(cover: null, title: 'Sweet & Dust', subtitle: 'Kelvin Momo · 2023', onTap: () => album++),
+    )));
+    expect(tester.takeException(), isNull, reason: 'no overflow');
+    tester.semantics.tap(find.semantics.byLabel('Album Sweet & Dust, Kelvin Momo · 2023'));
+    expect(album, 1);
+
+    await tester.pumpWidget(host(SizedBox(
+      height: AuraArtistCircle.heightFor(92, 1.3),
+      child: AuraArtistCircle(cover: null, name: 'Mick Man', onTap: () => artist++),
+    )));
+    expect(tester.takeException(), isNull, reason: 'no overflow');
+    tester.semantics.tap(find.semantics.byLabel('Artist Mick Man'));
+    expect(artist, 1);
+  });
+
   testWidgets('empty, error and loading states render on small phones', (tester) async {
     tester.view.physicalSize = const Size(320, 480) * 2;
     tester.view.devicePixelRatio = 2;

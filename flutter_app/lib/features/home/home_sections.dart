@@ -9,6 +9,7 @@ import '../../core/theme/icons.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
+import '../../core/widgets/aura_components.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
@@ -276,27 +277,19 @@ class AlbumShelf extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ShelfTitle('Your albums', onSeeAll: () => context.go('/library?tab=albums')),
       SizedBox(
-        height: 214,
+        height: AuraAlbumCard.heightFor(156, MediaQuery.textScalerOf(context).scale(1)),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.page),
           itemCount: shown.length,
           separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.sm),
           itemBuilder: (_, i) {
             final a = shown[i];
-            return Pressable(
+            return AuraAlbumCard(
+              cover: a.cover,
+              title: a.title,
+              subtitle: a.year > 0 ? '${a.artist} · ${a.year}' : a.artist,
               onTap: () => context.push('/album/${a.id}'),
-              semanticLabel: 'Album ${a.title} by ${a.artist}',
-              child: SizedBox(
-                width: 158,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Artwork(track: a.cover, size: 158, radius: 24, cacheSize: 400),
-                  const SizedBox(height: AuraSpace.xs),
-                  Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, weight: FontWeight.w600)),
-                  Text(a.year > 0 ? '${a.artist} · ${a.year}' : a.artist,
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),
-                ]),
-              ),
             );
           },
         ),
@@ -317,25 +310,18 @@ class ArtistShelf extends ConsumerWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       ShelfTitle('Your artists', onSeeAll: () => context.go('/library?tab=artists')),
       SizedBox(
-        height: 132,
+        height: AuraArtistCircle.heightFor(92, MediaQuery.textScalerOf(context).scale(1)),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+          padding: const EdgeInsets.symmetric(horizontal: AuraSpace.page),
           itemCount: shown.length,
           separatorBuilder: (_, _) => const SizedBox(width: AuraSpace.md),
           itemBuilder: (_, i) {
             final a = shown[i];
-            return Pressable(
+            return AuraArtistCircle(
+              cover: a.cover,
+              name: a.name,
               onTap: () => context.push('/artist/${Uri.encodeComponent(a.name)}'),
-              semanticLabel: 'Artist ${a.name}',
-              child: SizedBox(
-                width: 92,
-                child: Column(children: [
-                  Artwork(track: a.cover, size: 92, circle: true, cacheSize: 230),
-                  const SizedBox(height: AuraSpace.xs),
-                  Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: T.body(12.5, weight: FontWeight.w500)),
-                ]),
-              ),
             );
           },
         ),

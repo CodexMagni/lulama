@@ -46,11 +46,7 @@ class AboutScreen extends ConsumerWidget {
               const SizedBox(height: AuraSpace.md),
               Text(AppInfo.name, textAlign: TextAlign.center, style: T.display(24)),
               const SizedBox(height: AuraSpace.xxs),
-              Text(
-                'Version ${AppInfo.version} (${AppInfo.build})',
-                textAlign: TextAlign.center,
-                style: T.body(13, color: Aura.of(context).text2),
-              ),
+              const VersionLine(),
               const SizedBox(height: AuraSpace.xxs),
               Text(AppInfo.tagline, textAlign: TextAlign.center, style: T.body(14, color: Aura.of(context).text2)),
               const SectionLabel('Privacy'),
@@ -90,4 +86,41 @@ class AboutScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The version line. Tapping it 7 times opens the hidden Design gallery
+/// (for developers checking AURA on a real phone).
+class VersionLine extends StatefulWidget {
+  const VersionLine({super.key});
+
+  static const tapsToOpen = 7;
+
+  @override
+  State<VersionLine> createState() => _VersionLineState();
+}
+
+class _VersionLineState extends State<VersionLine> {
+  var _taps = 0;
+
+  void _tap() {
+    _taps++;
+    if (_taps >= VersionLine.tapsToOpen) {
+      _taps = 0;
+      context.push('/design-gallery');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _tap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AuraSpace.xxs),
+          child: Text(
+            'Version ${AppInfo.version} (${AppInfo.build})',
+            textAlign: TextAlign.center,
+            style: AuraType.caption.copyWith(color: Aura.of(context).text2),
+          ),
+        ),
+      );
 }
