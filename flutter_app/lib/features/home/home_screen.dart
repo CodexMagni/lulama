@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/aura.dart';
+import '../insights/insight_sections.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/atmosphere/palette_extractor.dart';
@@ -97,6 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Entrance(id: 'home-quick', index: 3, child: QuickActions()),
                 ),
               ),
+              const SliverToBoxAdapter(child: Entrance(id: 'home-moods', index: 4, child: MoodShelf())),
               const SliverToBoxAdapter(child: SizedBox(height: AuraSpace.lg)),
               SliverToBoxAdapter(
                 child: Entrance(id: 'home-carousel', index: 5, child: _CarouselSection(
@@ -110,6 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onActive: (i) => setState(() => _active = i),
                 )),
               ),
+              const SliverToBoxAdapter(child: OnThisDaySection()),
               SliverToBoxAdapter(
                 child: TrackShelf(
                   title: 'Your favourite tracks',

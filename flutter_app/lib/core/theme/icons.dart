@@ -67,4 +67,8 @@ abstract final class LI {
   static const IconData sparkles = LucideIcons.sparkles;
   static const IconData palette = LucideIcons.palette;
   static const IconData sun = LucideIcons.sun;
+  static const IconData zap = LucideIcons.zap;
+  static const IconData history = LucideIcons.history;
+  static const IconData calendar = LucideIcons.calendarDays;
+  static const IconData folderTree = LucideIcons.folderTree;
 }

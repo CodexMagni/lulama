@@ -6,6 +6,8 @@ import '../features/album/album_booklet_screen.dart';
 import '../features/album/album_complete_screen.dart';
 import '../features/design_gallery/design_gallery_screen.dart';
 import '../features/design_studio/design_studio_screen.dart';
+import '../features/insights/recap_screen.dart';
+import '../features/insights/stats_screen.dart';
 import '../features/discover/discover_screen.dart';
 import '../features/equaliser/equaliser_screen.dart';
 import '../features/home/home_screen.dart';
@@ -99,5 +101,7 @@ final appRouter = GoRouter(
     _push('/permissions', (_) => const PermissionsScreen()),
     _push('/about', (_) => const AboutScreen()),
     _push('/design-gallery', (_) => const DesignGalleryScreen()),
+    _push('/stats', (_) => const StatsScreen()),
+    _push('/recap/:year', (s) => RecapScreen(year: int.tryParse(s.pathParameters['year'] ?? '') ?? DateTime.now().year - 1)),
   ],
 );

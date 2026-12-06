@@ -16,7 +16,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lulama/audio/audio_handler.dart';
 import 'package:lulama/audio/player_controller.dart';
+import 'package:lulama/data/models/play_event.dart';
 import 'package:lulama/data/models/track.dart';
+import 'package:lulama/features/design_gallery/design_gallery_screen.dart';
+import 'package:lulama/features/insights/insights_controller.dart';
+import 'package:lulama/features/insights/recap_screen.dart';
+import 'package:lulama/features/insights/stats_screen.dart';
 import 'package:lulama/data/repositories/library_repository.dart';
 import 'package:lulama/data/repositories/settings_repository.dart';
 import 'package:lulama/data/sources/art_cache.dart';
@@ -139,6 +144,9 @@ void main() {
     'identity': () => const IdentityStudioScreen(),
     'motion_studio': () => const MotionStudioScreen(),
     'booklet': () => AlbumBookletScreen(albumId: 'Dreams'.hashCode),
+    'stats': () => const StatsScreen(),
+    'recap': () => RecapScreen(year: DateTime.now().year),
+    'design_gallery': () => const DesignGalleryScreen(),
   };
 
   for (final e in screens.entries) {
@@ -177,6 +185,20 @@ void main() {
           queueManualProvider.overrideWith((ref) => Stream.value([for (var i = 0; i < _tracks.length; i++) i == 9])),
           queueSourceProvider.overrideWith((ref) => Stream.value('Sewe')),
           audioHandlerProvider.overrideWithValue(_FakeHandler()),
+          playsBetweenProvider.overrideWithValue((from, to) async {
+            final now = DateTime.now();
+            return [
+              for (var d = 0; d < 60; d++)
+                for (final h in [7, 13, 21])
+                  if ((d + h) % 3 != 0)
+                    PlayEvent(
+                      trackId: _tracks[(d * 3 + h) % _tracks.length].id,
+                      startedMs: now.subtract(Duration(days: d, hours: now.hour - h)).millisecondsSinceEpoch,
+                      listenedMs: h == 21 ? 15000 : 200000,
+                      completed: h != 21,
+                    ),
+            ].where((e) => e.startedMs >= from && e.startedMs < to).toList();
+          }),
           positionProvider.overrideWith((ref) => Stream.value(const Duration(seconds: 74))),
           durationProvider.overrideWith((ref) => Stream.value(const Duration(minutes: 8, seconds: 8))),
           playingProvider.overrideWith((ref) => Stream.value(true)),

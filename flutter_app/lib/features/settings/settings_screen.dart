@@ -106,6 +106,12 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           const ShelfTitle('Your music'),
           SettingsCard(children: [
+            SettingsRow(
+              icon: LI.chart,
+              title: 'Listening stats',
+              subtitle: 'When you listen, top songs and your yearly recap',
+              onTap: () => context.push('/stats'),
+            ),
             category(SettingsSection.library, '${fmtCount(songs)} song${songs == 1 ? '' : 's'} · scan and import'),
             category(SettingsSection.backup, 'Export or restore'),
           ]),
