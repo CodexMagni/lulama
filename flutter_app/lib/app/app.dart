@@ -103,11 +103,12 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
     });
 
     // Crossfade + notification button follow Settings live.
-    ref.listenManual(settingsProvider.select((s) => (s.crossfadeSeconds, s.notificationExtra)), (_, v) {
+    ref.listenManual(settingsProvider.select((s) => (s.crossfadeSeconds, s.notificationExtra, s.normalise)), (_, v) {
       h
         ..crossfadeSeconds = v.$1
         ..notificationExtra = v.$2
         ..refreshControls();
+      if (h.normalise != v.$3) h.normalise = v.$3;
     });
 
     // Home-screen widgets: keep them current and run their button taps.

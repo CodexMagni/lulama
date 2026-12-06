@@ -10,7 +10,9 @@ import 'package:rxdart/rxdart.dart';
 import '../core/logic/crossfade.dart';
 import '../core/logic/queue_model.dart' as qm;
 import '../core/logic/queue_ops.dart' as qops;
+import '../core/logic/replay_gain.dart';
 import '../core/logic/volume.dart';
+import '../data/sources/replay_gain_reader.dart';
 import '../data/models/track.dart';
 import '../data/sources/art_cache.dart';
 
@@ -86,8 +88,8 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   Stream<(double, bool)> get volumeStream => _volume.stream;
 
   void _applyVolume() {
-    player.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfIn));
-    _tail?.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfOut));
+    player.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfIn, normalise: _gainIn));
+    _tail?.setVolume(playerVolume(user: _userVolume, muted: _muted, sleepFade: _fade, crossfade: _xfOut, normalise: _gainOut));
     _volume.add((_userVolume, _muted));
   }
 
@@ -102,6 +104,33 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Overlap between songs in seconds; 0 = off (plain gapless).
   int crossfadeSeconds = 0;
+
+  // ── Normalisation ────────────────────────────────────────────────────────
+  //
+  // Songs with a ReplayGain tag are turned down to a common loudness (never
+  // up). The helper player keeps the outgoing song's factor during a fade.
+
+  final _gains = ReplayGainReader();
+  bool _normalise = false;
+  double _gainIn = 1;
+  double _gainOut = 1;
+
+  bool get normalise => _normalise;
+  set normalise(bool on) {
+    _normalise = on;
+    unawaited(_refreshGain());
+  }
+
+  /// Sets the current song's factor (read from its tags, cached).
+  Future<void> _refreshGain() async {
+    final t = current;
+    final f = !_normalise || t == null ? 1.0 : normalisationFactor(await _gains.gainFor(t));
+    if (t?.id != current?.id) return; // the song changed while reading
+    if (f != _gainIn) {
+      _gainIn = f;
+      _applyVolume();
+    }
+  }
   AudioPlayer? _tail;
   AndroidEqualizer? _tailEq;
   AndroidLoudnessEnhancer? _tailLoudness;
@@ -146,6 +175,7 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
         return;
       }
       await _copyEqToTail();
+      _gainOut = _gainIn; // the helper plays the outgoing song
       _xfOut = 1;
       _applyVolume();
       // Hand the end of the song to the helper, at the same spot.
@@ -176,6 +206,7 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
     _xfTimer = null;
     _xfIn = 1;
     _xfOut = 0;
+    _gainOut = 1;
     _xfBusy = false;
     _applyVolume();
     try {
@@ -305,6 +336,7 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _publishMediaItem() async {
     final t = current;
+    unawaited(_refreshGain());
     if (t == null) {
       mediaItem.add(null);
       return;

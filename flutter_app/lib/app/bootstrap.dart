@@ -52,7 +52,8 @@ Future<List<Override>> bootstrap() async {
   await handler.init();
   handler
     ..crossfadeSeconds = s.crossfadeSeconds
-    ..notificationExtra = s.notificationExtra;
+    ..notificationExtra = s.notificationExtra
+    ..normalise = s.normalise;
 
   // Resume the last queue and position (paused).
   final resume = ResumeStore(prefs)..migrateFrom(s);

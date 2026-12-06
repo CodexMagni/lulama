@@ -146,6 +146,12 @@ List<Widget> _playback(BuildContext context, WidgetRef ref) {
         onPick: (v) => _set(ref, (x) => x.copyWith(holdSeekStep: v)),
       ),
       SettingsToggle(
+        title: 'Even out loudness',
+        subtitle: 'Turns loud songs down using their ReplayGain tags. Songs without tags play as they are.',
+        value: s.normalise,
+        onChanged: (v) => _set(ref, (x) => x.copyWith(normalise: v)),
+      ),
+      SettingsToggle(
         title: 'Resume long tracks',
         subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped',
         value: s.resumeLongTracks,

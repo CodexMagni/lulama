@@ -38,6 +38,7 @@ class AppSettings {
     this.eqPreset = 'Normal',
     this.sleepFade = true,
     this.resumeLongTracks = true,
+    this.normalise = false,
     this.lockKeepAwake = true,
     this.lockOnCharge = false,
     this.lockTileButtonsLocked = false,
@@ -99,6 +100,9 @@ class AppSettings {
 
   /// Start songs of 20 minutes or more where you left them.
   final bool resumeLongTracks;
+
+  /// Even out loudness using ReplayGain tags (turns loud songs down).
+  final bool normalise;
   final bool lockKeepAwake;
   final bool lockOnCharge;
   final bool lockTileButtonsLocked;
@@ -172,6 +176,7 @@ class AppSettings {
     String? eqPreset,
     bool? sleepFade,
     bool? resumeLongTracks,
+    bool? normalise,
     bool? lockKeepAwake,
     bool? lockOnCharge,
     bool? lockTileButtonsLocked,
@@ -222,6 +227,7 @@ class AppSettings {
         eqPreset: eqPreset ?? this.eqPreset,
         sleepFade: sleepFade ?? this.sleepFade,
         resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
+        normalise: normalise ?? this.normalise,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
         lockOnCharge: lockOnCharge ?? this.lockOnCharge,
         lockTileButtonsLocked: lockTileButtonsLocked ?? this.lockTileButtonsLocked,
@@ -273,6 +279,7 @@ class AppSettings {
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
         'resumeLongTracks': resumeLongTracks,
+        'normalise': normalise,
         'lockKeepAwake': lockKeepAwake,
         'lockOnCharge': lockOnCharge,
         'lockTileButtonsLocked': lockTileButtonsLocked,
@@ -328,6 +335,7 @@ class AppSettings {
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
+      normalise: j['normalise'] as bool? ?? d.normalise,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
       lockOnCharge: j['lockOnCharge'] as bool? ?? d.lockOnCharge,
       lockTileButtonsLocked: j['lockTileButtonsLocked'] as bool? ?? d.lockTileButtonsLocked,
