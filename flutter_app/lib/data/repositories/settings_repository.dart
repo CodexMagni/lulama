@@ -39,6 +39,7 @@ class AppSettings {
     this.sleepFade = true,
     this.resumeLongTracks = true,
     this.normalise = false,
+    this.visualiser = 'off',
     this.lockKeepAwake = true,
     this.lockOnCharge = false,
     this.lockTileButtonsLocked = false,
@@ -103,6 +104,9 @@ class AppSettings {
 
   /// Even out loudness using ReplayGain tags (turns loud songs down).
   final bool normalise;
+
+  /// Now Playing visualiser style name (see VisualiserStyle); 'off' by default.
+  final String visualiser;
   final bool lockKeepAwake;
   final bool lockOnCharge;
   final bool lockTileButtonsLocked;
@@ -177,6 +181,7 @@ class AppSettings {
     bool? sleepFade,
     bool? resumeLongTracks,
     bool? normalise,
+    String? visualiser,
     bool? lockKeepAwake,
     bool? lockOnCharge,
     bool? lockTileButtonsLocked,
@@ -228,6 +233,7 @@ class AppSettings {
         sleepFade: sleepFade ?? this.sleepFade,
         resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
         normalise: normalise ?? this.normalise,
+        visualiser: visualiser ?? this.visualiser,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
         lockOnCharge: lockOnCharge ?? this.lockOnCharge,
         lockTileButtonsLocked: lockTileButtonsLocked ?? this.lockTileButtonsLocked,
@@ -280,6 +286,7 @@ class AppSettings {
         'sleepFade': sleepFade,
         'resumeLongTracks': resumeLongTracks,
         'normalise': normalise,
+        'visualiser': visualiser,
         'lockKeepAwake': lockKeepAwake,
         'lockOnCharge': lockOnCharge,
         'lockTileButtonsLocked': lockTileButtonsLocked,
@@ -336,6 +343,7 @@ class AppSettings {
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
       normalise: j['normalise'] as bool? ?? d.normalise,
+      visualiser: j['visualiser'] as String? ?? d.visualiser,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
       lockOnCharge: j['lockOnCharge'] as bool? ?? d.lockOnCharge,
       lockTileButtonsLocked: j['lockTileButtonsLocked'] as bool? ?? d.lockTileButtonsLocked,

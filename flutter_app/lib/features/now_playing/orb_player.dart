@@ -22,6 +22,7 @@ import '../../data/repositories/settings_repository.dart';
 import '../common/track_tile.dart';
 import 'now_playing_screen.dart' show showPlayerMenu;
 import 'player_controls.dart';
+import 'visualiser.dart';
 
 /// The Orb: LULAMA's signature player. The artwork becomes a glowing sphere
 /// floating in black, lit from behind by the song's own colours. The halo
@@ -132,6 +133,7 @@ class OrbPlayer extends ConsumerWidget {
               ]);
             }),
           ),
+          _OrbVisualiser(track: track),
           Padding(padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: _Progress(track: track)),
           const SizedBox(height: AuraSpace.xs),
           const Padding(padding: EdgeInsets.symmetric(horizontal: AuraSpace.lg), child: TransportRow(playSize: 68)),
@@ -375,6 +377,22 @@ class _ActionRow extends ConsumerWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// The visualiser strip above the progress bar (Settings > Playback).
+class _OrbVisualiser extends ConsumerWidget {
+  const _OrbVisualiser({required this.track});
+  final Track track;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = VisualiserStyle.fromName(ref.watch(settingsProvider.select((s) => s.visualiser)));
+    if (style == VisualiserStyle.off) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AuraSpace.xl, 0, AuraSpace.xl, AuraSpace.sm),
+      child: Visualiser(style: style, playing: ref.watch(playingProvider).value ?? false, seed: track.id),
     );
   }
 }

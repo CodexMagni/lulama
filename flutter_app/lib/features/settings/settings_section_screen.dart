@@ -21,6 +21,7 @@ import '../../core/widgets/common.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../library/folders_screen.dart';
+import '../now_playing/visualiser.dart';
 import 'settings_widgets.dart';
 
 /// The pages behind the Settings hub. The enum name is the route:
@@ -144,6 +145,13 @@ List<Widget> _playback(BuildContext context, WidgetRef ref) {
         options: const [('5 s', 5), ('10 s', 10), ('15 s', 15)],
         selected: s.holdSeekStep,
         onPick: (v) => _set(ref, (x) => x.copyWith(holdSeekStep: v)),
+      ),
+      SettingsChoices<String>(
+        title: 'Visualiser',
+        subtitle: 'On Now Playing. It moves with playback but does not hear the sound: that would need the microphone, which LULAMA never asks for. Stops when paused.',
+        options: [for (final v in VisualiserStyle.values) (v.label, v.name)],
+        selected: VisualiserStyle.fromName(s.visualiser).name,
+        onPick: (v) => _set(ref, (x) => x.copyWith(visualiser: v)),
       ),
       SettingsToggle(
         title: 'Even out loudness',
