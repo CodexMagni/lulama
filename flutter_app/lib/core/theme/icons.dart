@@ -71,4 +71,5 @@ abstract final class LI {
   static const IconData history = LucideIcons.history;
   static const IconData calendar = LucideIcons.calendarDays;
   static const IconData folderTree = LucideIcons.folderTree;
+  static const IconData eyeOff = LucideIcons.eyeOff;
 }

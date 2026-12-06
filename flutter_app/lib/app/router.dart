@@ -12,6 +12,7 @@ import '../features/discover/discover_screen.dart';
 import '../features/equaliser/equaliser_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/identity_studio/identity_studio_screen.dart';
+import '../features/library/folders_screen.dart';
 import '../features/library/library_screen.dart';
 import '../features/motion_studio/motion_studio_screen.dart';
 import '../features/lock_mode/lock_mode_screen.dart';
@@ -102,6 +103,7 @@ final appRouter = GoRouter(
     _push('/about', (_) => const AboutScreen()),
     _push('/design-gallery', (_) => const DesignGalleryScreen()),
     _push('/stats', (_) => const StatsScreen()),
+    _push('/folders', (s) => FoldersScreen(path: s.uri.queryParameters['path'])),
     _push('/recap/:year', (s) => RecapScreen(year: int.tryParse(s.pathParameters['year'] ?? '') ?? DateTime.now().year - 1)),
   ],
 );

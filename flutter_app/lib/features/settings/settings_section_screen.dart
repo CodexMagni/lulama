@@ -20,6 +20,7 @@ import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import '../library/folders_screen.dart';
 import 'settings_widgets.dart';
 
 /// The pages behind the Settings hub. The enum name is the route:
@@ -362,6 +363,9 @@ List<Widget> _library(BuildContext context, WidgetRef ref) {
         onPick: (v) => _set(ref, (x) => x.copyWith(minSongSeconds: v)),
       ),
     ]),
+    const SectionLabel('Folders'),
+    const SettingsCard(children: [FolderRulesCard()]),
+    const SettingsNote('Hidden folders stay on your phone; their songs just stay out of LULAMA.'),
   ];
 }
 

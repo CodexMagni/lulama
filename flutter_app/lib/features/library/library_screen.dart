@@ -166,6 +166,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     padding: const EdgeInsets.only(right: AuraSpace.sm),
                     child: GlassPill(label: t.label, selected: t == _tab, height: 38, fontSize: 14, onTap: () => setState(() => _tab = t)),
                   ),
+                GlassPill(label: 'Folders', icon: LI.folder, height: 38, fontSize: 14, onTap: () => context.push('/folders')),
               ],
             ),
           ),

@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/widgets/reduce_effects.dart';
 import '../db/database.dart';
+import '../../core/logic/folders.dart';
 import '../models/track.dart';
 import '../sources/art_cache.dart';
 import '../sources/media_scanner.dart';
@@ -238,7 +239,15 @@ class LibraryNotifier extends Notifier<LibraryState> {
   @override
   LibraryState build() {
     Future.microtask(load);
+    // Changing which folders to show reloads the library (nothing on the
+    // phone or in the database changes).
+    ref.listen(settingsProvider.select((s) => (s.includedFolders, s.excludedFolders)), (_, _) => load());
     return const LibraryState();
+  }
+
+  FolderRules get _rules {
+    final s = ref.read(settingsProvider);
+    return FolderRules(include: s.includedFolders, exclude: s.excludedFolders);
   }
 
   /// Counts library rebuilds so a slower, older one never overwrites a
@@ -249,7 +258,7 @@ class LibraryNotifier extends Notifier<LibraryState> {
   /// the scanning flag and new-song count unless given.
   Future<void> _rebuild(List<Track> tracks, {int? lastNewCount}) async {
     final gen = ++_generation;
-    final next = await LibraryState.build(tracks, scanning: state.scanning, lastNewCount: lastNewCount ?? state.lastNewCount);
+    final next = await LibraryState.build(_rules.apply(tracks), scanning: state.scanning, lastNewCount: lastNewCount ?? state.lastNewCount);
     if (gen == _generation) state = next.copyWith(scanning: state.scanning);
   }
 

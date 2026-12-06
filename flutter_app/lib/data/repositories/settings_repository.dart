@@ -46,6 +46,8 @@ class AppSettings {
     this.headerImagePath,
     this.headerDim = 0.35,
     this.customQuotes = const [],
+    this.includedFolders = const [],
+    this.excludedFolders = const [],
     this.pinnedQuote,
     this.quoteShownAt = const {},
     this.timeGreeting = false,
@@ -105,6 +107,12 @@ class AppSettings {
   final String? headerImagePath;
   final double headerDim;
   final List<String> customQuotes;
+
+  /// Only songs in these folders (empty: all folders).
+  final List<String> includedFolders;
+
+  /// Songs in these folders are hidden from the library.
+  final List<String> excludedFolders;
   final String? pinnedQuote;
   final Map<String, int> quoteShownAt;
   final bool timeGreeting;
@@ -172,6 +180,8 @@ class AppSettings {
     String? Function()? headerImagePath,
     double? headerDim,
     List<String>? customQuotes,
+    List<String>? includedFolders,
+    List<String>? excludedFolders,
     String? Function()? pinnedQuote,
     Map<String, int>? quoteShownAt,
     bool? timeGreeting,
@@ -220,6 +230,8 @@ class AppSettings {
         headerImagePath: headerImagePath != null ? headerImagePath() : this.headerImagePath,
         headerDim: headerDim ?? this.headerDim,
         customQuotes: customQuotes ?? this.customQuotes,
+        includedFolders: includedFolders ?? this.includedFolders,
+        excludedFolders: excludedFolders ?? this.excludedFolders,
         pinnedQuote: pinnedQuote != null ? pinnedQuote() : this.pinnedQuote,
         quoteShownAt: quoteShownAt ?? this.quoteShownAt,
         timeGreeting: timeGreeting ?? this.timeGreeting,
@@ -269,6 +281,8 @@ class AppSettings {
         'headerImagePath': headerImagePath,
         'headerDim': headerDim,
         'customQuotes': customQuotes,
+        'includedFolders': includedFolders,
+        'excludedFolders': excludedFolders,
         'pinnedQuote': pinnedQuote,
         'quoteShownAt': quoteShownAt,
         'timeGreeting': timeGreeting,
@@ -322,6 +336,8 @@ class AppSettings {
       headerImagePath: j['headerImagePath'] as String?,
       headerDim: (j['headerDim'] as num?)?.toDouble() ?? d.headerDim,
       customQuotes: list(j['customQuotes'], (e) => '$e'),
+      includedFolders: list(j['includedFolders'], (e) => '$e'),
+      excludedFolders: list(j['excludedFolders'], (e) => '$e'),
       pinnedQuote: j['pinnedQuote'] as String?,
       quoteShownAt: (j['quoteShownAt'] as Map?)?.map((k, v) => MapEntry('$k', (v as num).toInt())) ?? const {},
       timeGreeting: j['timeGreeting'] as bool? ?? d.timeGreeting,
