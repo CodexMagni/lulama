@@ -14,6 +14,7 @@ import '../../core/theme/icons.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
+import '../../core/widgets/like_button.dart';
 import '../../core/widgets/arc_seek_bar.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
@@ -279,30 +280,12 @@ class _TitleRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final skin = ref.watch(skinProvider);
     final liked = ref.watch(libraryProvider.select((l) => l.byId[track.id]?.liked ?? false));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
       child: Row(
         children: [
-          IconButton(
-            tooltip: liked ? 'Unlike' : 'Like',
-            iconSize: 26,
-            onPressed: () {
-              Motion.tap();
-              ref.read(playerProvider).likeCurrent();
-            },
-            icon: AnimatedSwitcher(
-              duration: Motion.standard,
-              switchInCurve: Motion.curve,
-              transitionBuilder: (c, a) => ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: c),
-              child: Icon(
-                liked ? Icons.favorite_rounded : LI.heart,
-                key: ValueKey(liked),
-                color: liked ? skin.accent : Colors.white,
-              ),
-            ),
-          ),
+          AuraLikeButton(liked: liked, what: track.title, size: 26, color: Colors.white, onToggle: () => ref.read(playerProvider).likeCurrent()),
           Expanded(
             child: Column(
               children: [

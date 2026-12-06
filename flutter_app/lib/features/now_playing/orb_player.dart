@@ -10,6 +10,7 @@ import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/typography.dart';
+import '../../core/widgets/like_button.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/glass_progress_bar.dart';
@@ -342,23 +343,10 @@ class _ActionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final liked = ref.watch(libraryProvider.select((l) => l.byId[track.id]?.liked ?? false));
     final upNext = ref.watch(upNextProvider).length;
-    final accent = ref.watch(skinProvider.select((s) => s.accent));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        IconButton(
-          tooltip: liked ? 'Unlike' : 'Like',
-          onPressed: () {
-            Motion.tap();
-            ref.read(playerProvider).likeCurrent();
-          },
-          icon: AnimatedSwitcher(
-            duration: Motion.standard,
-            switchInCurve: Motion.curve,
-            transitionBuilder: (c, a) => ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: c),
-            child: Icon(liked ? Icons.favorite_rounded : LI.heart, key: ValueKey(liked), color: liked ? accent : Colors.white, size: 24),
-          ),
-        ),
+        AuraLikeButton(liked: liked, what: track.title, color: Colors.white, onToggle: () => ref.read(playerProvider).likeCurrent()),
         IconButton(
           tooltip: 'Lyrics',
           onPressed: () => context.push('/lyrics'),
