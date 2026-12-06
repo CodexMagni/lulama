@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/search/lyrics_search.dart';
 import '../../core/theme/aura.dart';
+import 'lyrics_search_controller.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
 import '../../core/theme/typography.dart';
@@ -143,6 +145,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final settings = ref.watch(settingsProvider);
     final hasMini = ref.watch(currentTrackProvider.select((t) => t != null));
     final results = _search(ref.watch(searchIndexProvider), _query);
+    // Lines inside saved lyrics (only with Songs or All shown).
+    final hits = _query.trim().isEmpty || (_filter != SearchFilter.all && _filter != SearchFilter.songs)
+        ? const <LyricHit>[]
+        : searchLyrics(_query, ref.watch(lyricsIndexProvider).value ?? const {}, lib.byId, limit: 8);
     final skin = settings.skin;
 
     return AtmosphereBackground(
@@ -192,7 +198,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ..._browse(lib, settings)
           else ...[
             if (!results.isEmpty || _filter != SearchFilter.all) SliverToBoxAdapter(child: _filters(results)),
-            ..._results(results),
+            ..._results(results, hits),
           ],
           SliverToBoxAdapter(child: SizedBox(height: shellBottomInset(context, hasMini: hasMini))),
         ],
@@ -279,8 +285,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ];
   }
 
-  List<Widget> _results(SearchResults r) {
+  List<Widget> _results(SearchResults r, List<LyricHit> hits) {
     final hints = _hints(r);
+    final lyricSection = [
+      if (hits.isNotEmpty) ...[
+        const SliverToBoxAdapter(child: SectionLabel('In lyrics')),
+        SliverList.builder(
+          itemCount: hits.length,
+          itemBuilder: (_, i) => TrackTile(
+            track: hits[i].track,
+            subtitle: '“${hits[i].line}”',
+            trailing: const SizedBox(),
+            onTap: () {
+              _remember(_query);
+              ref.read(playerProvider).playList([for (final h in hits) h.track], index: i, from: 'your search');
+            },
+          ),
+        ),
+      ],
+    ];
+    if (r.isEmpty && hits.isNotEmpty) return [...hints, ...lyricSection];
     if (r.isEmpty) {
       return [
         ...hints,
@@ -399,6 +423,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       if (r.closest) const SliverToBoxAdapter(child: SectionLabel('Closest matches')),
       for (final name in r.order)
         if (_filter.section == null || _filter.section == name) ...?sections[name],
+      ...lyricSection,
     ];
   }
 

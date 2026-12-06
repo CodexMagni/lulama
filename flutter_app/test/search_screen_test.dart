@@ -7,6 +7,7 @@ import 'package:lulama/data/repositories/library_repository.dart';
 import 'package:lulama/data/repositories/settings_repository.dart';
 import 'package:lulama/data/sources/art_cache.dart';
 import 'package:lulama/data/sources/media_scanner.dart';
+import 'package:lulama/features/search/lyrics_search_controller.dart';
 import 'package:lulama/features/search/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,6 +54,9 @@ void main() {
         artCacheProvider.overrideWithValue(_NoArt()),
         queueProvider.overrideWith((ref) => Stream.value(const [])),
         queueIndexProvider.overrideWith((ref) => Stream.value(0)),
+        lyricsIndexProvider.overrideWith((ref) async => const {
+              2: '[ar:Kelvin Momo]\n[00:12.00]Ngiyabonga for the morning light\n[00:18.50]We dance until the sun goes down',
+            }),
       ],
       child: const MaterialApp(home: Scaffold(body: SearchScreen())),
     ));
@@ -97,5 +101,19 @@ void main() {
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isNot('kelvim momo'));
     expect(find.text('Afraid'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('words from saved lyrics find the song and show the line', (tester) async {
+    await pump(tester);
+    await type(tester, 'until the sun');
+    await tester.pump();
+    expect(find.text('IN LYRICS'), findsOneWidget);
+    expect(find.text('Afraid'), findsOneWidget);
+    expect(find.textContaining('We dance until the sun goes down'), findsOneWidget);
+    expect(find.text('No matches'), findsNothing, reason: 'a lyric match is a match');
+
+    await type(tester, 'zzzz nothing');
+    expect(find.text('IN LYRICS'), findsNothing);
+    expect(find.text('No matches'), findsOneWidget);
   });
 }

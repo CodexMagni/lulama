@@ -221,6 +221,12 @@ class LulamaDb {
     return r.isEmpty ? null : r.first['lrc'] as String;
   }
 
+  /// Every saved lyric, for searching inside lyrics.
+  Future<Map<int, String>> allLyrics() async {
+    final rows = await db.query('lyrics', columns: ['track_id', 'lrc']);
+    return {for (final r in rows) r['track_id']! as int: r['lrc']! as String};
+  }
+
   Future<String?> lyricsSource(int trackId) async {
     final r = await db.query('lyrics', columns: ['source'], where: 'track_id = ?', whereArgs: [trackId], limit: 1);
     return r.isEmpty ? null : r.first['source'] as String?;
