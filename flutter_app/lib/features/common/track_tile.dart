@@ -67,6 +67,17 @@ class TrackTile extends ConsumerWidget {
   }
 }
 
+/// Opens the phone's share sheet for a song: the file itself when the
+/// phone gives a path, otherwise just its name.
+void shareTrack(Track t) {
+  final path = t.path;
+  if (path != null && !path.startsWith('content:')) {
+    SharePlus.instance.share(ShareParams(files: [XFile(path)], text: '${t.title} — ${t.artist}'));
+  } else {
+    SharePlus.instance.share(ShareParams(text: 'Listening to ${t.title} by ${t.artist}'));
+  }
+}
+
 Future<void> showTrackMenu(BuildContext context, WidgetRef ref, Track t) {
   final h = ref.read(audioHandlerProvider);
   return showLulamaSheet(
@@ -121,12 +132,7 @@ Future<void> showTrackMenu(BuildContext context, WidgetRef ref, Track t) {
             }),
             SheetAction(icon: LI.share, label: 'Share', onTap: () {
               Navigator.of(ctx).pop();
-              final path = t.path;
-              if (path != null && !path.startsWith('content:')) {
-                SharePlus.instance.share(ShareParams(files: [XFile(path)], text: '${t.title} — ${t.artist}'));
-              } else {
-                SharePlus.instance.share(ShareParams(text: 'Listening to ${t.title} by ${t.artist}'));
-              }
+              shareTrack(t);
             }),
             SheetAction(icon: LI.disc, label: 'Go to album', onTap: () {
               Navigator.of(ctx).pop();

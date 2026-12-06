@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/atmosphere/color_drift.dart';
 import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/atmosphere/atmosphere_controller.dart';
@@ -40,8 +41,14 @@ class OrbPlayer extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     final orbCenterY = top + 64 + d * 0.78;
 
-    return TweenAnimationBuilder<Color?>(
-      tween: ColorTween(end: glow),
+    // The light slowly drifts in hue while music plays (a small step every
+    // few seconds, smoothed by the tween below), and rests when paused.
+    final playing = ref.watch(playingProvider).value ?? false;
+    return ColorDrift(
+      color: glow,
+      active: playing,
+      builder: (context, drifted) => TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: drifted),
       duration: Motion.background,
       curve: Motion.smooth,
       builder: (context, c, child) {
@@ -134,6 +141,7 @@ class OrbPlayer extends ConsumerWidget {
           const SizedBox(height: AuraSpace.xs),
         ]),
       ),
+    ),
     );
   }
 }

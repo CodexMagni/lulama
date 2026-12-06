@@ -45,10 +45,20 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final fwd = d.localPosition.dx > width / 2;
     ref.read(playerProvider).seekBy(fwd ? 10 : -10);
     Motion.tap();
-    setState(() => _tapBubble = fwd ? '10 s »' : '« 10 s');
+    _bubble(fwd ? '10 s »' : '« 10 s');
+  }
+
+  void _bubble(String text) {
+    setState(() => _tapBubble = text);
     Future.delayed(const Duration(milliseconds: 700), () {
-      if (mounted) setState(() => _tapBubble = null);
+      if (mounted && _tapBubble == text) setState(() => _tapBubble = null);
     });
+  }
+
+  void _swipeSkip(bool forward) {
+    Motion.tick();
+    forward ? ref.read(playerProvider).next() : ref.read(playerProvider).previous();
+    _bubble(forward ? 'Next »' : '« Previous');
   }
 
   Widget _gestures(Widget child, double width) {
@@ -59,10 +69,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       onDoubleTap: () {
         if (last != null) _doubleTap(last!, width);
       },
+      onLongPress: () {
+        final t = ref.read(currentTrackProvider);
+        if (t == null) return;
+        Motion.thud();
+        showNowPlayingActions(context, ref, t);
+      },
       onHorizontalDragEnd: (d) {
         final v = d.primaryVelocity ?? 0;
-        if (v < -250) ref.read(playerProvider).next();
-        if (v > 250) ref.read(playerProvider).previous();
+        if (v < -250) _swipeSkip(true);
+        if (v > 250) _swipeSkip(false);
       },
       onVerticalDragEnd: (d) {
         final v = d.primaryVelocity ?? 0;
@@ -646,4 +662,48 @@ class _LiveSeekBar extends ConsumerWidget {
     final dur = ref.watch(durationProvider).value ?? track.duration;
     return SeekBar(position: pos, duration: dur, accent: accent, style: style, onSeek: (d) => ref.read(playerProvider).seek(d));
   }
+}
+
+/// Long-press anywhere on Now Playing: the things you reach for while a
+/// song plays.
+Future<void> showNowPlayingActions(BuildContext context, WidgetRef ref, Track t) {
+  void go(BuildContext ctx, String route) {
+    Navigator.pop(ctx);
+    context.push(route);
+  }
+
+  return showLulamaSheet<void>(
+    context,
+    builder: (ctx) => SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AuraSpace.page, AuraSpace.md, AuraSpace.page, AuraSpace.xs),
+          child: Row(children: [
+            Artwork(track: t, size: 48, radius: AuraRadius.small),
+            const SizedBox(width: AuraSpace.md),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.heading.copyWith(color: Aura.of(ctx).text)),
+                Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.caption.copyWith(color: Aura.of(ctx).text2)),
+              ]),
+            ),
+          ]),
+        ),
+        SheetAction(icon: LI.lyrics, label: 'Lyrics', onTap: () => go(ctx, '/lyrics')),
+        SheetAction(icon: LI.moon, label: 'Sleep timer', onTap: () => go(ctx, '/sleep')),
+        SheetAction(icon: LI.eq, label: 'Equaliser', onTap: () => go(ctx, '/sound')),
+        SheetAction(icon: LI.playlists, label: 'Add to playlist', onTap: () {
+          Navigator.pop(ctx);
+          pickPlaylistFor(context, ref, [t.id]);
+        }),
+        SheetAction(icon: LI.disc, label: 'Go to album', onTap: () => go(ctx, '/album/${t.albumId}')),
+        SheetAction(icon: LI.user, label: 'Go to artist', onTap: () => go(ctx, '/artist/${Uri.encodeComponent(t.artist)}')),
+        SheetAction(icon: LI.share, label: 'Share', onTap: () {
+          Navigator.pop(ctx);
+          shareTrack(t);
+        }),
+        const SizedBox(height: AuraSpace.md),
+      ]),
+    ),
+  );
 }
