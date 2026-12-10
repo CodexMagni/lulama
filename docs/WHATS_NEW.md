@@ -11,6 +11,38 @@ be tested on a computer and needs checking on a phone.
 
 ---
 
+## 0. Violet + Peach (newest)
+
+**What.** LULAMA has its own colours now, taken from the Violet + Peach moodboard
+(PANTONE 17-3938 Violet, 15-1547 Peach Fuzz) and the warm, layered smart-home screens
+you shared:
+- Deep aubergine background with a violet glow and a warm peach light.
+- Cream main buttons, cream selected pills, and a floating dock whose open tab is a lit cream orb.
+- One word of some headlines in serif italics and Peach Fuzz: "Hi, *name*", "What are we *playing* today?", "Up *next*", "Your *way.*".
+- **Home:** a search bar with Voice and Equaliser buttons, a round profile button (opens
+  Identity Studio), and Recent / Unplayed / Top as a row of pills instead of the sideways tabs.
+- **Now Playing:** Equaliser, Sleep timer, Lock Mode and Lyrics float around the orb.
+
+**Kept.** The old artwork colours are one switch away: **Settings → Appearance → Colour from
+artwork** (off by default). Nothing was removed: every feature the hotspots and pills open was
+already there, and Search is still a tab.
+
+**Not copied.** The redesign plan written for the web prototype (`src/`) also listed a format pill
+(FLAC · 24-bit), a spinning vinyl and new skin presets. Those weren't brought over, and the
+half-finished web changes are still uncommitted.
+
+**Tested.**
+- Contrast: every text colour on every surface, cream buttons, and text on the violet glow.
+- The setting: off by default, saved, and it switches the colours.
+- Buttons and pills: cream with plum text.
+- Serif accent: italic, peach, and read out as plain text.
+- Home: the pills switch tabs, and the search bar's three buttons go to Search, Voice and the Equaliser, each reachable by TalkBack (a test found that the mic wasn't, and it was fixed).
+- Hotspots: on screen and clear of the artwork at 320 and 412 dp, and they hide on short phones.
+- Every screen was rendered at normal and small sizes.
+
+**Check on your phone.** The serif comes from Android itself (usually Noto Serif). The tests
+used a stand-in, so check the italic words look right on your phone.
+
 ## 1. AURA: one look, coloured by the music
 
 **What.** Every screen takes its colours from the artwork of the song that's playing.

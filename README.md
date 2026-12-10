@@ -4,8 +4,9 @@ LULAMA is a private, offline music player for Android. It plays the music alread
 
 ## What it does
 
-- **AURA look:** every screen takes its colours from the artwork of the song that's playing, with text kept readable (WCAG AA) on any cover. Works on small phones, in landscape and on tablets, with large text and TalkBack.
-- **Now Playing:** a breathing orb whose light drifts with the music. Swipe to skip or close, double-tap to seek, long-press for lyrics, sleep timer, EQ and more. Optional visualiser.
+- **Violet + Peach look:** deep aubergine, a violet glow, Peach Fuzz and cream, with serif-italic accents. One switch makes every screen take its colours from the artwork of the song that's playing instead. Text stays readable (WCAG AA) either way. Works on small phones, in landscape and on tablets, with large text and TalkBack.
+- **Home:** a greeting, a search bar with Voice and Equaliser buttons, and Recent / Unplayed / Top pills.
+- **Now Playing:** a breathing orb whose light drifts with the music, with Equaliser, Sleep timer, Lock Mode and Lyrics floating around it. Swipe to skip or close, double-tap to seek, long-press for lyrics, sleep timer, EQ and more. Optional visualiser.
 - **Up Next timeline:** what played, what you added and what comes next. Drag to reorder, swipe to remove with Undo, save as a playlist. The queue comes back after a restart.
 - **Made from your listening:** mixes for Morning, Focus, Workout, Late night and Forgotten favourites, On this day, listening stats and a shareable yearly recap.
 - **Library:** browse by folder, hide folders, and search that forgives typos and also searches saved lyrics.
