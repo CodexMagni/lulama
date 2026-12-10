@@ -141,8 +141,8 @@ class LimePill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final skin = ref.watch(skinProvider);
-    final fg = skin.onAccent;
+    final a = Aura.of(context);
+    final fill = a.primary, fg = a.onPrimary, halo = a.warm ?? a.accent;
     return Pressable(
       onTap: onTap,
       semanticLabel: label,
@@ -161,11 +161,11 @@ class LimePill extends ConsumerWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color.lerp(skin.accent, Colors.white, 0.14)!, skin.accent],
+              colors: [Color.lerp(fill, Colors.white, 0.14)!, fill],
             ),
             boxShadow: onTap == null || ReduceEffects.of(context)
                 ? null
-                : [BoxShadow(color: skin.accent.withValues(alpha: 0.32), blurRadius: 18, offset: const Offset(0, 6))],
+                : [BoxShadow(color: halo.withValues(alpha: 0.32), blurRadius: 18, offset: const Offset(0, 6))],
           ),
           child: Row(
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -213,8 +213,8 @@ class GlassPill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final skin = ref.watch(skinProvider);
-    final fg = selected ? skin.onAccent : Colors.white;
+    final a = Aura.of(context);
+    final fg = selected ? a.onPrimary : Colors.white;
     final content = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -250,7 +250,11 @@ class GlassPill extends ConsumerWidget {
                   // AnimatedSwitcher loosens constraints: pin the height explicitly.
                   height: height,
                   padding: EdgeInsets.symmetric(horizontal: expand ? AuraSpace.sm : AuraSpace.lg),
-                  decoration: BoxDecoration(color: skin.accent, borderRadius: BorderRadius.circular(AuraRadius.full)),
+                  decoration: BoxDecoration(
+                    color: a.primary,
+                    borderRadius: BorderRadius.circular(AuraRadius.full),
+                    boxShadow: a.warm == null ? null : [BoxShadow(color: a.warm!.withValues(alpha: 0.25), blurRadius: 14)],
+                  ),
                   child: content,
                 )
               : SizedBox(
@@ -282,6 +286,9 @@ class GlassSwitch extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final skin = ref.watch(skinProvider);
+    final a = Aura.of(context);
+    // Violet + Peach: a violet-to-peach track and a cream knob.
+    final warm = a.warm;
     return Semantics(
       toggled: value,
       label: label,
@@ -294,9 +301,10 @@ class GlassSwitch extends ConsumerWidget {
           height: 30,
           padding: const EdgeInsets.all(AuraSpace.xxs),
           decoration: BoxDecoration(
-            color: value ? skin.accent : const Color(0x26FFFFFF),
+            color: value ? (warm == null ? skin.accent : null) : const Color(0x26FFFFFF),
+            gradient: value && warm != null ? LinearGradient(colors: [AuraColors.violet, warm]) : null,
             borderRadius: BorderRadius.circular(AuraRadius.full),
-            border: Border.all(color: value ? skin.accent : LulamaTokens.glassStroke),
+            border: Border.all(color: value ? (warm ?? skin.accent) : LulamaTokens.glassStroke),
           ),
           child: AnimatedAlign(
             duration: LulamaTokens.ui,
@@ -305,7 +313,7 @@ class GlassSwitch extends ConsumerWidget {
             child: Container(
               width: 23,
               height: 23,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? skin.onAccent : Colors.white),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? (warm == null ? skin.onAccent : AuraColors.cream) : Colors.white),
             ),
           ),
         ),

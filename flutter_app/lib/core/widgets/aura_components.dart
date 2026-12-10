@@ -226,7 +226,7 @@ class AuraIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = Aura.of(context);
     final size = small ? AuraIcon.small : AuraIcon.large;
-    final color = filled ? a.onAccent : (selected ? a.accent : (onTap == null ? a.text3 : a.text2));
+    final color = filled ? a.onPrimary : (selected ? a.accent : (onTap == null ? a.text3 : a.text2));
     return Semantics(
       container: true,
       button: true,
@@ -245,7 +245,7 @@ class AuraIconButton extends StatelessWidget {
                   ? Container(
                       width: AuraIcon.target,
                       height: AuraIcon.target,
-                      decoration: BoxDecoration(color: a.accent, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: a.primary, shape: BoxShape.circle),
                       child: Icon(icon, size: size, color: color),
                     )
                   : Icon(icon, size: size, color: color),
@@ -257,7 +257,8 @@ class AuraIconButton extends StatelessWidget {
   }
 }
 
-/// Pill button. Primary: accent fill. Secondary: card fill and outline.
+/// Pill button. Primary: solid fill (cream in Violet + Peach). Secondary:
+/// card fill and outline.
 class AuraButton extends StatelessWidget {
   const AuraButton.primary({super.key, required this.label, required this.onTap, this.icon, this.expand = false}) : primary = true;
   const AuraButton.secondary({super.key, required this.label, required this.onTap, this.icon, this.expand = false}) : primary = false;
@@ -271,7 +272,7 @@ class AuraButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = Aura.of(context);
-    final fg = primary ? a.onAccent : a.text;
+    final fg = primary ? a.onPrimary : a.text;
     return Semantics(
       container: true,
       button: true,
@@ -287,7 +288,8 @@ class AuraButton extends StatelessWidget {
             height: AuraIcon.target,
             padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             decoration: BoxDecoration(
-              color: primary ? a.accent : a.card,
+              color: primary ? a.primary : a.card,
+              boxShadow: primary ? [BoxShadow(color: (a.warm ?? a.accent).withValues(alpha: 0.22), blurRadius: 18)] : null,
               borderRadius: BorderRadius.circular(AuraRadius.full),
               border: primary ? null : Border.all(color: a.hairline),
             ),
@@ -317,7 +319,7 @@ class AuraChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = Aura.of(context);
-    final fg = selected ? a.onAccent : a.text;
+    final fg = selected ? a.onPrimary : a.text;
     return Semantics(
       container: true,
       button: true,
@@ -336,9 +338,9 @@ class AuraChip extends StatelessWidget {
               height: 36,
               padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
               decoration: BoxDecoration(
-                color: selected ? a.accent : a.card,
+                color: selected ? a.primary : a.card,
                 borderRadius: BorderRadius.circular(AuraRadius.full),
-                border: Border.all(color: selected ? a.accent : a.hairline),
+                border: Border.all(color: selected ? a.primary : a.hairline),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: AuraIcon.small - 4, color: fg), const SizedBox(width: AuraSpace.xxs)],

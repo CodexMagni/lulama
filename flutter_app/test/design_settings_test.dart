@@ -57,10 +57,12 @@ ProviderContainer _reopen(SharedPreferences prefs) {
 
 void main() {
   group('Aura replaces the fixed designs', () {
-    test('the default look is the Orb player; colours come from Aura', () async {
+    test('the default look is the Orb player in Violet + Peach', () async {
       final c = await _container({});
       final skin = c.read(skinProvider);
-      final aura = AuraColors.resolve(base: AuraBase.dark);
+      final aura = AuraColors.violetPeach();
+      expect(skin.nav, NavStyle.orbit);
+      expect(skin.glow2, AuraColors.peach, reason: 'the warm second light');
       expect(skin.player, NowPlayingLayout.orb);
       expect(skin.tone, aura.background);
       expect(skin.accent, aura.accent);
@@ -76,7 +78,7 @@ void main() {
       final c = await _container({_settingsKey: jsonEncode(old.toJson())});
       expect(c.read(skinProvider).player, NowPlayingLayout.capsule);
       expect(c.read(skinProvider).accent, isNot(const Color(0xFFF25BAA)));
-      expect(c.read(skinProvider).tone, AuraColors.darkBackground);
+      expect(c.read(skinProvider).tone, AuraColors.plumBase);
       c.read(settingsProvider.notifier).update((s) => s.copyWith(skin: s.skin.copyWith(nav: NavStyle.orbit)));
       expect(_reopen(c.read(prefsProvider)).read(skinProvider).nav, NavStyle.orbit);
     });

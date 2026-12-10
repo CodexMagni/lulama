@@ -115,9 +115,9 @@ class GlassNav extends ConsumerWidget {
                 bottom: 6,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: skin.accent,
+                    color: Aura.of(context).primary,
                     borderRadius: BorderRadius.circular(AuraRadius.full),
-                    boxShadow: [BoxShadow(color: skin.accent.withValues(alpha: 0.35), blurRadius: 18)],
+                    boxShadow: [BoxShadow(color: (Aura.of(context).warm ?? skin.accent).withValues(alpha: 0.35), blurRadius: 18)],
                   ),
                 ),
               ),
@@ -139,7 +139,7 @@ class GlassNav extends ConsumerWidget {
                             _PopIcon(
                               icon: _items[i].icon,
                               selected: i == index,
-                              color: i == index ? skin.onAccent : Colors.white,
+                              color: i == index ? Aura.of(context).onPrimary : Colors.white,
                               reduce: reduce,
                             ),
                             if (!iconsOnly)
@@ -161,7 +161,7 @@ class GlassNav extends ConsumerWidget {
                                             maxLines: 1,
                                             overflow: TextOverflow.fade,
                                             softWrap: false,
-                                            style: T.body(16, weight: FontWeight.w600, color: skin.onAccent)),
+                                            style: T.body(16, weight: FontWeight.w600, color: Aura.of(context).onPrimary)),
                                       ),
                                     ),
                                   ),
@@ -256,7 +256,7 @@ class MiniPlayer extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  _PlayCircle(playing: playing, onTap: player.toggle, accent: skin.accent, onAccent: skin.onAccent),
+                  _PlayCircle(playing: playing, onTap: player.toggle, accent: Aura.of(context).primary, onAccent: Aura.of(context).onPrimary),
                   Pressable(
                     onTap: player.next,
                     semanticLabel: 'Next song',
@@ -347,7 +347,7 @@ class _OrbitNav extends StatelessWidget {
                       color: LulamaTokens.paper,
                       boxShadow: [
                         BoxShadow(color: Colors.white.withValues(alpha: 0.28), blurRadius: 16),
-                        BoxShadow(color: skin.accent.withValues(alpha: 0.25), blurRadius: 24, spreadRadius: -4),
+                        BoxShadow(color: (Aura.of(context).warm ?? skin.accent).withValues(alpha: 0.3), blurRadius: 24, spreadRadius: -4),
                       ],
                     ),
                   ),

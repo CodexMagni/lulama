@@ -38,6 +38,7 @@ class AppSettings {
     this.eqPreset = 'Normal',
     this.sleepFade = true,
     this.resumeLongTracks = true,
+    this.colourFromArtwork = false,
     this.normalise = false,
     this.visualiser = 'off',
     this.lockKeepAwake = true,
@@ -101,6 +102,10 @@ class AppSettings {
 
   /// Start songs of 20 minutes or more where you left them.
   final bool resumeLongTracks;
+
+  /// Screens take their colours from the playing song's artwork instead of
+  /// Violet + Peach.
+  final bool colourFromArtwork;
 
   /// Even out loudness using ReplayGain tags (turns loud songs down).
   final bool normalise;
@@ -180,6 +185,7 @@ class AppSettings {
     String? eqPreset,
     bool? sleepFade,
     bool? resumeLongTracks,
+    bool? colourFromArtwork,
     bool? normalise,
     String? visualiser,
     bool? lockKeepAwake,
@@ -232,6 +238,7 @@ class AppSettings {
         eqPreset: eqPreset ?? this.eqPreset,
         sleepFade: sleepFade ?? this.sleepFade,
         resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
+        colourFromArtwork: colourFromArtwork ?? this.colourFromArtwork,
         normalise: normalise ?? this.normalise,
         visualiser: visualiser ?? this.visualiser,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
@@ -285,6 +292,7 @@ class AppSettings {
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
         'resumeLongTracks': resumeLongTracks,
+        'colourFromArtwork': colourFromArtwork,
         'normalise': normalise,
         'visualiser': visualiser,
         'lockKeepAwake': lockKeepAwake,
@@ -342,6 +350,7 @@ class AppSettings {
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
+      colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
       normalise: j['normalise'] as bool? ?? d.normalise,
       visualiser: j['visualiser'] as String? ?? d.visualiser,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,
@@ -412,7 +421,7 @@ final settingsProvider = NotifierProvider<SettingsNotifier, AppSettings>(Setting
 final skinProvider = Provider<SkinConfig>((ref) {
   final layout = ref.watch(settingsProvider.select((s) => s.skin));
   final a = ref.watch(auraColorsProvider);
-  return layout.copyWith(tone: a.background, glow: a.tint, accent: a.accent, atmosphereIntensity: 1, cornerScale: 1);
+  return layout.copyWith(tone: a.background, glow: a.tint, accent: a.accent, warm: a.warm, atmosphereIntensity: 1, cornerScale: 1);
 });
 final appNameProvider = Provider<String>((ref) => ref.watch(settingsProvider.select((s) => s.appName)));
 
