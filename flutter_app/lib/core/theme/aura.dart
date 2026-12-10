@@ -333,6 +333,18 @@ abstract final class AuraType {
 
   static const all = ['display', 'title', 'heading', 'body', 'caption'];
 
+  /// The editorial accent: the phone's own serif, in italics, for one or
+  /// two words in a headline ("Hi, *Sam*", "Up *next*"). Built into
+  /// Android, so nothing is downloaded. Give it the size of the line it sits in.
+  static TextStyle editorial(double size) => TextStyle(
+        fontFamily: 'serif',
+        fontStyle: FontStyle.italic,
+        fontWeight: FontWeight.w400,
+        fontSize: size,
+        letterSpacing: 0,
+        height: 1.1,
+      );
+
   static const tabular = [FontFeature.tabularFigures()];
 }
 
@@ -370,11 +382,11 @@ class Aura extends InheritedWidget {
   final AuraColors colors;
   final bool reduceMotion;
 
-  static final _fallback = AuraColors.resolve(base: AuraBase.dark);
+  static final _fallback = AuraColors.violetPeach();
 
   static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
 
-  /// The current colours (dark brand colours outside an [AuraScope]).
+  /// The current colours (Violet + Peach outside an [AuraScope]).
   static AuraColors of(BuildContext context) => maybeOf(context)?.colors ?? _fallback;
 
   @override

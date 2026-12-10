@@ -149,7 +149,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final hits = _query.trim().isEmpty || (_filter != SearchFilter.all && _filter != SearchFilter.songs)
         ? const <LyricHit>[]
         : searchLyrics(_query, ref.watch(lyricsIndexProvider).value ?? const {}, lib.byId, limit: 8);
-    final skin = settings.skin;
 
     return AtmosphereBackground(
       light: Alignment.topRight,
@@ -187,8 +186,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   child: Container(
                     width: 48,
                     height: 48,
-                    decoration: BoxDecoration(color: skin.accent, shape: BoxShape.circle),
-                    child: Icon(LI.mic, color: skin.onAccent, size: 22),
+                    decoration: BoxDecoration(color: Aura.of(context).primary, shape: BoxShape.circle),
+                    child: Icon(LI.mic, color: Aura.of(context).onPrimary, size: 22),
                   ),
                 ),
               ),

@@ -206,6 +206,43 @@ class AuraSectionHeader extends StatelessWidget {
   }
 }
 
+// ── Editorial headline ────────────────────────────────────────────────────
+
+/// A headline with one word (or two) in the serif italic accent:
+/// `EditorialText(lead: 'Up ', accent: 'next')`. Read out as plain text.
+class EditorialText extends StatelessWidget {
+  const EditorialText({super.key, this.lead = '', required this.accent, this.trail = '', required this.style, this.header = false, this.maxLines});
+  final String lead;
+  final String accent;
+  final String trail;
+
+  /// Style of the plain words; the accent takes its size.
+  final TextStyle style;
+  final bool header;
+  final int? maxLines;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    final size = style.fontSize ?? 16;
+    final text = Text.rich(
+      TextSpan(children: [
+        if (lead.isNotEmpty) TextSpan(text: lead),
+        TextSpan(
+          text: accent,
+          // Serif italics look smaller than Inter at the same size.
+          style: AuraType.editorial(size * 1.08).copyWith(color: a.warm ?? a.accent, height: style.height),
+        ),
+        if (trail.isNotEmpty) TextSpan(text: trail),
+      ]),
+      style: style.copyWith(color: style.color ?? a.text),
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    );
+    return header ? Semantics(header: true, child: text) : text;
+  }
+}
+
 // ── Buttons ────────────────────────────────────────────────────────────────
 
 /// Icon button with a 48 dp target and a spoken label.

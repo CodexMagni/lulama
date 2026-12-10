@@ -103,6 +103,9 @@ Future<void> _loadFonts() async {
 
   await load('Inter', 'assets/fonts/Inter.ttf');
   await load('InterTight', 'assets/fonts/InterTight.ttf');
+  // Stands in for Android's own serif (the italic headline accents).
+  const serif = 'C:/Windows/Fonts/georgiai.ttf';
+  if (File(serif).existsSync()) await load('serif', serif);
   final pub = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['LOCALAPPDATA']}/Pub/Cache';
   final lucide = Directory('$pub/hosted/pub.dev').listSync().whereType<Directory>().where((d) => d.path.contains('lucide_icons_flutter-')).last;
   await load('packages/lucide_icons_flutter/Lucide', '${lucide.path}/assets/lucide.ttf');

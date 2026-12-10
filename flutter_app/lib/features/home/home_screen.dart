@@ -77,6 +77,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
+                child: Entrance(id: 'home-search', index: 1, child: HomeSearchBar()),
+              ),
+            ),
             if (lib.loaded && lib.isEmpty)
               SliverToBoxAdapter(
                 child: EmptyLibraryHero(
@@ -161,9 +167,9 @@ class _Header extends ConsumerWidget {
         child: Row(
           children: [
             const Expanded(child: Align(alignment: Alignment.centerLeft, child: Wordmark(size: 16, logoHeight: 24))),
-            GlassButton(icon: LI.search, label: 'Search', size: 40, onTap: () => context.go('/search')),
-            const SizedBox(width: AuraSpace.xs),
             GlassButton(icon: LI.menu, label: 'Quick menu', size: 40, onTap: () => showQuickMenu(context)),
+            const SizedBox(width: AuraSpace.xs),
+            ProfileOrb(name: settings.displayName, onTap: () => context.push('/identity')),
           ],
         ),
       );
@@ -258,8 +264,10 @@ class _CarouselSection extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          HomeFilterPills(tab: tab, onTab: onTab),
+          const SizedBox(height: AuraSpace.sm),
           Padding(
-            padding: const EdgeInsets.only(left: 76, right: AuraSpace.lg),
+            padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
             child: Row(
               children: [
                 Flexible(
@@ -282,7 +290,7 @@ class _CarouselSection extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _VerticalTabs(tab: tab, onTab: onTab),
+                const SizedBox(width: AuraSpace.md),
                 Expanded(
                   child: cards.isEmpty
                       ? Center(
@@ -326,38 +334,6 @@ class _Countdown extends StatelessWidget {
           },
         ),
       );
-}
-
-class _VerticalTabs extends StatelessWidget {
-  const _VerticalTabs({required this.tab, required this.onTab});
-  final HomeTab tab;
-  final ValueChanged<HomeTab> onTab;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget item(HomeTab t, String label) => Expanded(
-          child: Pressable(
-            onTap: () => onTab(t),
-            semanticLabel: '$label${t == tab ? ', selected' : ''}',
-            child: Center(
-              child: RotatedBox(
-                quarterTurns: 3,
-                child: AnimatedDefaultTextStyle(
-                  duration: LulamaTokens.ui,
-                  style: t == tab
-                      ? T.body(19, weight: FontWeight.w600)
-                      : T.body(19, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.6)),
-                  child: Text(label, maxLines: 1),
-                ),
-              ),
-            ),
-          ),
-        );
-    return SizedBox(
-      width: 56,
-      child: Column(children: [item(HomeTab.recent, 'Recent'), item(HomeTab.unplayed, 'Unplayed'), item(HomeTab.top, 'Top')]),
-    );
-  }
 }
 
 class _Carousel extends ConsumerStatefulWidget {

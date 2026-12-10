@@ -21,6 +21,7 @@ import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../common/track_tile.dart';
 import 'now_playing_screen.dart' show showPlayerMenu;
+import 'hotspots.dart';
 import 'player_controls.dart';
 import 'visualiser.dart';
 
@@ -100,7 +101,8 @@ class OrbPlayer extends ConsumerWidget {
               final od = math.max(96.0, math.min(d, k.maxHeight - 160));
               return Column(children: [
           SizedBox(height: math.max(8, od * 0.12)),
-          _Orb(track: track, diameter: od, glow: glow),
+          // Equaliser, sleep timer, Lock Mode and lyrics float around the orb.
+          HotspotRing(diameter: od, child: _Orb(track: track, diameter: od, glow: glow)),
           const SizedBox(height: AuraSpace.md),
           Text(
             'PLAYING FROM ${track.album.toUpperCase()}',

@@ -10,10 +10,12 @@ import '../../core/theme/motion.dart';
 import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/aura_components.dart';
+import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
+import 'home_controllers.dart';
 
 // Home building blocks. Every section uses only music on this phone and
 // hides itself when it has nothing to show, so Home never looks unfinished.
@@ -30,13 +32,125 @@ class HomeHeadline extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(timeGreeting == null ? 'Hi, $name' : '$timeGreeting, $name', style: T.body(15, color: Aura.of(context).text2)),
+          EditorialText(
+            lead: timeGreeting == null ? 'Hi, ' : '$timeGreeting, ',
+            accent: name,
+            style: T.body(18, color: Aura.of(context).text2),
+            maxLines: 1,
+          ),
           const SizedBox(height: AuraSpace.xs),
-          Semantics(
+          EditorialText(
+            lead: 'What are we\n',
+            accent: 'playing',
+            trail: ' today?',
             header: true,
-            child: Text('What are we\nplaying today?', style: T.display(38, weight: FontWeight.w700, height: 1.02)),
+            style: T.display(38, weight: FontWeight.w700, height: 1.02),
           ),
           if (quote != null) ...[const SizedBox(height: AuraSpace.sm), quote!],
+        ]),
+      );
+}
+
+/// Round profile button with your initial on a violet-to-peach disc. Opens
+/// Identity Studio.
+class ProfileOrb extends StatelessWidget {
+  const ProfileOrb({super.key, required this.name, required this.onTap});
+  final String name;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    final initial = name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Your profile, Identity Studio',
+      child: SizedBox.square(
+        dimension: AuraIcon.target,
+        child: Center(
+          child: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.tint, a.warm ?? a.accent]),
+              border: Border.all(color: a.primary.withValues(alpha: 0.6), width: 1.5),
+            ),
+            child: ExcludeSemantics(
+              child: Text(initial, style: AuraType.editorial(20).copyWith(color: AuraColors.plumInk, fontStyle: FontStyle.normal, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The search bar on Home: tap to search; the mic opens Voice control and
+/// the sliders open the equaliser.
+class HomeSearchBar extends StatelessWidget {
+  const HomeSearchBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    // The search area and the mic are separate buttons (TalkBack reaches both).
+    return Row(children: [
+      Expanded(
+        child: Glass(
+          radius: 999,
+          blur: false,
+          highlight: false,
+          child: SizedBox(
+            height: AuraIcon.target + 4,
+            child: Row(children: [
+              Expanded(
+                child: Pressable(
+                  onTap: () => context.go('/search'),
+                  scale: 0.98,
+                  semanticLabel: 'Search songs, artists and lyrics',
+                  child: SizedBox.expand(
+                    child: Row(children: [
+                      const SizedBox(width: AuraSpace.md),
+                      Icon(LI.search, size: AuraIcon.small, color: a.text2),
+                      const SizedBox(width: AuraSpace.sm),
+                      Expanded(
+                        child: Text('Search songs, artists, lyrics…', maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.body.copyWith(color: a.text2)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+              GlassButton(icon: LI.mic, label: 'Voice control', size: 40, blur: false, onTap: () => context.push('/voice')),
+              const SizedBox(width: AuraSpace.xxs + 2),
+            ]),
+          ),
+        ),
+      ),
+      const SizedBox(width: AuraSpace.xs),
+      GlassButton(icon: LI.eq, label: 'Equaliser', size: AuraIcon.target + 4, blur: false, onTap: () => context.push('/sound')),
+    ]);
+  }
+}
+
+/// Recent · Unplayed · Top as a row of pills; the chosen one is cream.
+class HomeFilterPills extends StatelessWidget {
+  const HomeFilterPills({super.key, required this.tab, required this.onTab});
+  final HomeTab tab;
+  final ValueChanged<HomeTab> onTab;
+
+  static const labels = {HomeTab.recent: 'Recent', HomeTab.unplayed: 'Unplayed', HomeTab.top: 'Top'};
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
+        child: Row(children: [
+          for (final e in labels.entries) ...[
+            GlassPill(label: e.value, selected: e.key == tab, height: 40, onTap: () => onTab(e.key)),
+            const SizedBox(width: AuraSpace.xs),
+          ],
         ]),
       );
 }

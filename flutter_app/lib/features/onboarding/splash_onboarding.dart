@@ -11,6 +11,7 @@ import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/atmosphere_background.dart';
+import '../../core/widgets/aura_components.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/lulama_logo.dart';
@@ -300,13 +301,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> with Single
           const _Copy(a: 'What should', b: 'we call you?', body: ''),
           GlassField(controller: _name, hint: 'Your name', maxLength: 24, onChanged: (_) => setState(() {})),
           const SizedBox(height: AuraSpace.md),
-          Text.rich(TextSpan(children: [
-            TextSpan(text: 'Hi, ', style: T.display(30, weight: FontWeight.w500)),
-            TextSpan(
-              text: _name.text.trim().isEmpty ? 'there' : _name.text.trim(),
-              style: T.display(30, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.62)),
-            ),
-          ])),
+          EditorialText(
+            lead: 'Hi, ',
+            accent: _name.text.trim().isEmpty ? 'there' : _name.text.trim(),
+            style: T.display(30, weight: FontWeight.w500),
+          ),
         ]);
         action = LimePill(label: 'Start listening', expand: true, height: 52, fontSize: 16, onTap: _finish);
     }
@@ -410,7 +409,7 @@ class _Copy extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(a, style: T.display(54, weight: FontWeight.w700)),
-        Text(b, style: T.display(54, weight: FontWeight.w300, color: Colors.white.withValues(alpha: 0.7))),
+        EditorialText(accent: b, style: T.display(54, weight: FontWeight.w300)),
         if (body.isNotEmpty) ...[
           const SizedBox(height: AuraSpace.md),
           Text(body, style: T.body(19, color: Aura.of(context).text2, height: 1.45)),
