@@ -11,12 +11,12 @@ interface LulamaMarkProps {
 
 /**
  * 6-bar waveform mark: heights 6 / 14 / 24 / 16 / 10 / 4 out of 24.
- * Last bar is accent lime (#D4FF24).
+ * Last bar glows in Peach Fuzz (#FFBE98) by default.
  */
 export const LulamaMark: React.FC<LulamaMarkProps> = ({
   size = 24,
-  accentColor = '#D4FF24',
-  barColor = '#FFFFFF',
+  accentColor = '#FFBE98',
+  barColor = '#FFF9F6',
   className = '',
 }) => {
   const heights = [6, 14, 24, 16, 10, 4];
@@ -55,12 +55,14 @@ export const AppIconBadge: React.FC<{
   size?: number;
   selected?: boolean;
 }> = ({ variant, size = 56, selected = false }) => {
-  const ring = selected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#030407]' : '';
+  const ring = selected
+    ? 'ring-2 ring-[#FFF8F4] ring-offset-2 ring-offset-[#120A19]'
+    : '';
   if (variant === 'person') {
     return (
       <div
         style={{ width: size, height: size }}
-        className={`rounded-2xl overflow-hidden bg-[#030407] shrink-0 ${ring}`}
+        className={`rounded-2xl overflow-hidden bg-[#120A19] shrink-0 border border-[#FFE5D6]/20 ${ring}`}
       >
         <img
           src={DEFAULT_PERSON_ART}
@@ -71,19 +73,26 @@ export const AppIconBadge: React.FC<{
     );
   }
 
-  const palette: Record<Exclude<AppIconOption, 'person'>, { bg: string; bar: string; accent: string }> = {
-    black: { bg: '#080808', bar: '#FFFFFF', accent: '#D4FF24' },
-    white: { bg: '#FFFFFF', bar: '#080808', accent: '#1558C9' },
-    cobalt: { bg: '#1558C9', bar: '#FFFFFF', accent: '#D4FF24' },
-    lime: { bg: '#D4FF24', bar: '#030407', accent: '#030407' },
+  const palette: Record<
+    Exclude<AppIconOption, 'person'>,
+    { bg: string; bar: string; accent: string }
+  > = {
+    black: { bg: '#160B21', bar: '#FFF9F6', accent: '#FFBE98' },
+    white: { bg: '#FFF8F4', bar: '#140B1C', accent: '#7E649E' },
+    cobalt: { bg: '#7E649E', bar: '#FFF9F6', accent: '#FFBE98' },
+    lime: { bg: '#FFBE98', bar: '#140B1C', accent: '#7E649E' },
   };
   const cfg = palette[variant];
   return (
     <div
       style={{ width: size, height: size, backgroundColor: cfg.bg }}
-      className={`rounded-2xl flex items-center justify-center border border-white/15 shrink-0 ${ring}`}
+      className={`rounded-2xl flex items-center justify-center border border-[#FFE5D6]/20 shrink-0 ${ring}`}
     >
-      <LulamaMark size={Math.round(size * 0.42)} barColor={cfg.bar} accentColor={cfg.accent} />
+      <LulamaMark
+        size={Math.round(size * 0.42)}
+        barColor={cfg.bar}
+        accentColor={cfg.accent}
+      />
     </div>
   );
 };

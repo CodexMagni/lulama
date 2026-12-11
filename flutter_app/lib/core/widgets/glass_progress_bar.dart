@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/aura.dart';
@@ -21,6 +23,9 @@ class SeekBar extends StatefulWidget {
     this.showTimes = true,
     this.remainingTime = false,
     this.enabled = true,
+    this.marks = const [],
+    this.loopFrom,
+    this.loopTo,
   });
 
   final Duration position;
@@ -31,6 +36,13 @@ class SeekBar extends StatefulWidget {
   final bool showTimes;
   final bool remainingTime;
   final bool enabled;
+
+  /// Song moments, shown as small dots on the bar.
+  final List<Duration> marks;
+
+  /// The A–B loop, shown as a band (A alone shows as a tick).
+  final Duration? loopFrom;
+  final Duration? loopTo;
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -43,6 +55,54 @@ class _SeekBarState extends State<SeekBar> {
     final d = widget.duration.inMilliseconds;
     if (d <= 0) return 0;
     return (widget.position.inMilliseconds / d).clamp(0.0, 1.0);
+  }
+
+  double _frac(Duration d) {
+    final total = widget.duration.inMilliseconds;
+    if (total <= 0) return 0;
+    return (d.inMilliseconds / total).clamp(0.0, 1.0);
+  }
+
+  /// Loop band and moment dots, laid over the bar ([h] tall).
+  List<Widget> _overlays(double w, double h) {
+    final warm = Aura.of(context).warm ?? widget.accent;
+    final from = widget.loopFrom, to = widget.loopTo;
+    return [
+      if (from != null)
+        Positioned(
+          key: const ValueKey('seek-loop'),
+          left: w * _frac(from),
+          width: to == null ? 2 : math.max(2, w * (_frac(to) - _frac(from))),
+          top: (h - 11) / 2,
+          height: 11,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: warm.withValues(alpha: to == null ? 0.9 : 0.28),
+                border: to == null ? null : Border.symmetric(vertical: BorderSide(color: warm, width: 2)),
+              ),
+            ),
+          ),
+        ),
+      if (widget.duration > Duration.zero)
+        for (final m in widget.marks)
+          Positioned(
+            key: ValueKey('seek-mark-${m.inMilliseconds}'),
+            left: (w * _frac(m) - 4).clamp(0, math.max(0, w - 8)).toDouble(),
+            top: (h - 8) / 2,
+            child: IgnorePointer(
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: warm,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black.withValues(alpha: 0.35)),
+                ),
+              ),
+            ),
+          ),
+    ];
   }
 
   void _set(double dx, double width) => setState(() => _drag = (dx / width).clamp(0.0, 1.0));
@@ -107,6 +167,7 @@ class _SeekBarState extends State<SeekBar> {
           children: [
             Container(height: 5, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.25), borderRadius: BorderRadius.circular(AuraRadius.small))),
             Container(width: w * f, height: 5, decoration: BoxDecoration(color: widget.accent, borderRadius: BorderRadius.circular(AuraRadius.small))),
+            ..._overlays(w, 28),
             if (_drag != null)
               Positioned(
                 left: (w * f - 8).clamp(0, w - 16),
@@ -130,6 +191,7 @@ class _SeekBarState extends State<SeekBar> {
                 ),
               ),
               Container(width: w * f, color: Colors.white.withValues(alpha: 0.32)),
+              ..._overlays(w, 40),
               Positioned(left: (w * f - 1.5).clamp(0, w - 3), top: 6, bottom: 6, child: Container(width: 3, color: widget.accent)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),

@@ -31,6 +31,7 @@ import 'player_controls.dart';
 import '../../core/theme/motion.dart';
 import '../../core/widgets/spinning.dart';
 import 'orb_player.dart';
+import 'song_moments_sheet.dart';
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
   const NowPlayingScreen({super.key});
@@ -168,6 +169,9 @@ class _TopBar extends StatelessWidget {
       );
 }
 
+/// The "slowed" sound: a little under normal speed.
+const slowedSpeed = 0.85;
+
 /// 1 → "1×", 0.5 → "0.5×", 1.25 → "1.25×".
 String _speedLabel(double s) => '${s.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '')}×';
 
@@ -176,7 +180,7 @@ void showSpeedSheet(BuildContext context) => showLulamaSheet(
       context,
       builder: (ctx) => Consumer(builder: (ctx, ref, _) {
         final now = ref.watch(speedProvider).value ?? 1;
-        const steps = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+        const steps = [0.5, 0.75, slowedSpeed, 1.0, 1.25, 1.5, 1.75, 2.0];
         return Padding(
           padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.lg),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -187,7 +191,7 @@ void showSpeedSheet(BuildContext context) => showLulamaSheet(
             Wrap(spacing: 8, runSpacing: 8, children: [
               for (final s in steps)
                 GlassPill(
-                  label: _speedLabel(s),
+                  label: s == slowedSpeed ? 'Slowed · ${_speedLabel(s)}' : _speedLabel(s),
                   selected: (now - s).abs() < 0.01,
                   height: 38,
                   fontSize: 14,
@@ -231,6 +235,15 @@ void showPlayerMenu(BuildContext context) => showLulamaSheet(
                   showSpeedSheet(context);
                 },
               ),
+              if (t != null)
+                SheetAction(
+                  icon: LI.pin,
+                  label: 'Song moments & A–B loop',
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    showSongMomentsSheet(context);
+                  },
+                ),
               SheetAction(icon: LI.queue, label: 'Queue', onTap: () => go('/queue')),
               SheetAction(icon: LI.lyrics, label: 'Lyrics', onTap: () => go('/lyrics')),
               SheetAction(icon: LI.eq, label: 'Equaliser & bass', onTap: () => go('/sound')),
@@ -660,7 +673,7 @@ class _LiveSeekBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pos = ref.watch(positionProvider).value ?? Duration.zero;
     final dur = ref.watch(durationProvider).value ?? track.duration;
-    return SeekBar(position: pos, duration: dur, accent: accent, style: style, onSeek: (d) => ref.read(playerProvider).seek(d));
+    return MarkedSeekBar(position: pos, duration: dur, accent: accent, style: style);
   }
 }
 
@@ -689,6 +702,10 @@ Future<void> showNowPlayingActions(BuildContext context, WidgetRef ref, Track t)
             ),
           ]),
         ),
+        SheetAction(icon: LI.pin, label: 'Song moments & A–B loop', onTap: () {
+          Navigator.pop(ctx);
+          showSongMomentsSheet(context);
+        }),
         SheetAction(icon: LI.lyrics, label: 'Lyrics', onTap: () => go(ctx, '/lyrics')),
         SheetAction(icon: LI.moon, label: 'Sleep timer', onTap: () => go(ctx, '/sleep')),
         SheetAction(icon: LI.eq, label: 'Equaliser', onTap: () => go(ctx, '/sound')),

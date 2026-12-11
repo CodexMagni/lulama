@@ -297,7 +297,7 @@ class _Header extends ConsumerWidget {
         const SizedBox(width: AuraSpace.xs),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text('Up next', style: AuraType.display.copyWith(color: a.text))),
+            EditorialText(lead: 'Up ', accent: 'next', header: true, style: AuraType.display.copyWith(color: a.text)),
             if (timeline.current != null)
               Text(
                 '$n song${n == 1 ? '' : 's'} · ${remainingLabel(left.isNegative ? Duration.zero : left)}',

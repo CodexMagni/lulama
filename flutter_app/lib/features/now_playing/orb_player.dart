@@ -14,13 +14,14 @@ import '../../core/theme/typography.dart';
 import '../../core/widgets/like_button.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/glass.dart';
-import '../../core/widgets/glass_progress_bar.dart';
 import '../../core/widgets/pressable.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../common/track_tile.dart';
 import 'now_playing_screen.dart' show showPlayerMenu;
+import 'hotspots.dart';
+import 'song_moments_sheet.dart';
 import 'player_controls.dart';
 import 'visualiser.dart';
 
@@ -100,7 +101,8 @@ class OrbPlayer extends ConsumerWidget {
               final od = math.max(96.0, math.min(d, k.maxHeight - 160));
               return Column(children: [
           SizedBox(height: math.max(8, od * 0.12)),
-          _Orb(track: track, diameter: od, glow: glow),
+          // Equaliser, sleep timer, Lock Mode and lyrics float around the orb.
+          HotspotRing(diameter: od, child: _Orb(track: track, diameter: od, glow: glow)),
           const SizedBox(height: AuraSpace.md),
           Text(
             'PLAYING FROM ${track.album.toUpperCase()}',
@@ -341,7 +343,7 @@ class _Progress extends ConsumerWidget {
     final pos = ref.watch(positionProvider).value ?? Duration.zero;
     final dur = ref.watch(durationProvider).value ?? track.duration;
     final accent = ref.watch(skinProvider.select((s) => s.accent));
-    return SeekBar(position: pos, duration: dur, accent: accent, onSeek: (d) => ref.read(playerProvider).seek(d));
+    return MarkedSeekBar(position: pos, duration: dur, accent: accent);
   }
 }
 

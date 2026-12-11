@@ -7,6 +7,7 @@ import 'package:audio_session/audio_session.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../core/logic/ab_loop.dart';
 import '../core/logic/crossfade.dart';
 import '../core/logic/queue_model.dart' as qm;
 import '../core/logic/queue_ops.dart' as qops;
@@ -49,6 +50,23 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// Ids of the songs to come, in their order before shuffle was turned on.
   List<int>? _unshuffled;
+
+  final _ab = BehaviorSubject<AbLoop>.seeded(AbLoop.none);
+  int? _abSongId;
+
+  /// The A–B loop of the current song (cleared when the song changes).
+  Stream<AbLoop> get abLoopStream => _ab.stream;
+  AbLoop get abLoop => _ab.value;
+
+  /// Sets A, then B, then stops the loop, at the current position.
+  void tapAbLoop() {
+    _abSongId = current?.id;
+    _ab.add(_ab.value.tap(player.position));
+  }
+
+  void clearAbLoop() {
+    if (_ab.value != AbLoop.none) _ab.add(AbLoop.none);
+  }
 
   Stream<List<Track>> get tracksStream => _tracks.stream;
   Stream<int> get indexStream => _index.stream;
@@ -150,6 +168,14 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void _checkCrossfade(Duration pos) {
     _lastPos = pos;
+    // A–B loop: back to A on reaching B (checked every 100–250 ms). No
+    // crossfade while looping, so a B near the end still loops.
+    final back = _ab.value.jumpFrom(pos);
+    if (back != null) {
+      unawaited(player.seek(back));
+      return;
+    }
+    if (_ab.value.active) return;
     // Full-album mode plays the record as made: no overlap between tracks.
     if (_xfBusy || _mutating || albumModeId != null) return;
     final due = crossfadeDue(
@@ -331,6 +357,10 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
   void _syncIndex() {
     final i = player.currentIndex;
     if (i != null && i != _index.value && i < tracks.length) _index.add(i);
+    if (_abSongId != null && current?.id != _abSongId) {
+      _abSongId = null;
+      clearAbLoop();
+    }
     if (mediaItem.value?.id != '${current?.id}') _publishMediaItem();
   }
 

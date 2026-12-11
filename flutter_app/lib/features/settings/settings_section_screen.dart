@@ -96,6 +96,12 @@ List<Widget> _appearance(BuildContext context, WidgetRef ref) {
         subtitle: s.motion.reduce ? 'Reduced' : s.motion.style.label,
         onTap: () => context.push('/motion'),
       ),
+      SettingsToggle(
+        title: 'Colour from artwork',
+        subtitle: 'Screens take their colours from the song that is playing. Off: LULAMA\'s own Violet + Peach.',
+        value: s.colourFromArtwork,
+        onChanged: (v) => _set(ref, (x) => x.copyWith(colourFromArtwork: v)),
+      ),
     ]),
     const SectionLabel('Performance'),
     SettingsCard(children: [

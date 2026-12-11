@@ -11,6 +11,66 @@ be tested on a computer and needs checking on a phone.
 
 ---
 
+## Song moments, A–B loop and Slowed (newest)
+
+**What you can do**
+- **Song moments.** Open the Now Playing menu (or long-press the player) → *Song moments & A–B loop* →
+  *Pin this moment*. A peach dot appears on the seek bar. Tap a moment in the list to jump to it, or
+  give it a name ("the bridge") or remove it. You can keep up to 12 moments per song and 500 songs
+  of moments. They're saved on the phone only.
+- **A–B loop.** In the same sheet, tap once to set A, again to set B, and a third time to stop. The
+  part between the two points repeats and shows as a peach band on the seek bar. The loop stops
+  when the song changes, and crossfade pauses while it runs.
+- **Slowed.** Playback speed has a new *Slowed · 0.85×* step. Tempo drops, but pitch stays the
+  same. There is no reverb: just_audio on Android only offers EQ and loudness effects.
+
+**Code:** `lib/core/logic/ab_loop.dart`, `lib/data/repositories/song_moments.dart`,
+`lib/features/now_playing/song_moments_sheet.dart`, the marks in
+`lib/core/widgets/glass_progress_bar.dart`, and the loop check in `LulamaAudioHandler._checkCrossfade`.
+
+**Tested:** `test/song_moments_test.dart` (9 tests):
+- the loop steps, the jump point and the labels;
+- moment sorting, replacing a moment within 2 s, the limits, saving, and ignoring bad data;
+- dot and band positions on the seek bar;
+- the sheet: pin, jump, loop and remove.
+
+**Check on a phone:** the jump back to A runs inside the real player, which a computer test can't
+run. It checks about every 0.1–0.25 s, so the loop may play a fraction of a second past B.
+
+---
+
+## 0. Violet + Peach
+
+**What.** LULAMA has its own colours now, taken from the Violet + Peach moodboard
+(PANTONE 17-3938 Violet, 15-1547 Peach Fuzz) and the warm, layered smart-home screens
+you shared:
+- Deep aubergine background with a violet glow and a warm peach light.
+- Cream main buttons, cream selected pills, and a floating dock whose open tab is a lit cream orb.
+- One word of some headlines in serif italics and Peach Fuzz: "Hi, *name*", "What are we *playing* today?", "Up *next*", "Your *way.*".
+- **Home:** a search bar with Voice and Equaliser buttons, a round profile button (opens
+  Identity Studio), and Recent / Unplayed / Top as a row of pills instead of the sideways tabs.
+- **Now Playing:** Equaliser, Sleep timer, Lock Mode and Lyrics float around the orb.
+
+**Kept.** The old artwork colours are one switch away: **Settings → Appearance → Colour from
+artwork** (off by default). Nothing was removed: every feature the hotspots and pills open was
+already there, and Search is still a tab.
+
+**Not copied.** The redesign plan written for the web prototype (`src/`) also listed a format pill
+(FLAC · 24-bit), a spinning vinyl and new skin presets. Those weren't brought over, and the
+half-finished web changes are still uncommitted.
+
+**Tested.**
+- Contrast: every text colour on every surface, cream buttons, and text on the violet glow.
+- The setting: off by default, saved, and it switches the colours.
+- Buttons and pills: cream with plum text.
+- Serif accent: italic, peach, and read out as plain text.
+- Home: the pills switch tabs, and the search bar's three buttons go to Search, Voice and the Equaliser, each reachable by TalkBack (a test found that the mic wasn't, and it was fixed).
+- Hotspots: on screen and clear of the artwork at 320 and 412 dp, and they hide on short phones.
+- Every screen was rendered at normal and small sizes.
+
+**Check on your phone.** The serif comes from Android itself (usually Noto Serif). The tests
+used a stand-in, so check the italic words look right on your phone.
+
 ## 1. AURA: one look, coloured by the music
 
 **What.** Every screen takes its colours from the artwork of the song that's playing.

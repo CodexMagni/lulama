@@ -36,6 +36,7 @@ class SkinConfig {
     this.homeCard = HomeCardStyle.artFilledFrame,
     this.atmosphereIntensity = 0.75,
     this.cornerScale = 1.0,
+    this.warm,
   });
 
   final String name;
@@ -49,6 +50,9 @@ class SkinConfig {
   final double atmosphereIntensity;
   final double cornerScale;
 
+  /// The second light, when the colours set it (Peach Fuzz). Not saved.
+  final Color? warm;
+
   /// Raised surface (cards, rows, sheets): the background, lifted 8 %.
   Color get surface => Color.alphaBlend(const Color(0x15FFFFFF), tone);
 
@@ -56,6 +60,7 @@ class SkinConfig {
   /// brighter (plum → magenta for LULAMA Orchid). Used sparingly, as the
   /// far "light leak" in backgrounds, so screens get depth without new hues.
   Color get glow2 {
+    if (warm != null) return warm!;
     final h = HSLColor.fromColor(glow);
     return h
         .withHue((h.hue + 28) % 360)
@@ -78,6 +83,7 @@ class SkinConfig {
     HomeCardStyle? homeCard,
     double? atmosphereIntensity,
     double? cornerScale,
+    Color? warm,
   }) =>
       SkinConfig(
         name: name ?? this.name,
@@ -90,6 +96,7 @@ class SkinConfig {
         homeCard: homeCard ?? this.homeCard,
         atmosphereIntensity: atmosphereIntensity ?? this.atmosphereIntensity,
         cornerScale: cornerScale ?? this.cornerScale,
+        warm: warm ?? this.warm,
       );
 
   Map<String, Object?> toJson() => {
@@ -144,4 +151,6 @@ const defaultLook = SkinConfig(
   glow: LulamaTokens.plum,
   accent: LulamaTokens.mint,
   player: NowPlayingLayout.orb,
+  // A floating dock of round icons; the open tab is a lit cream orb.
+  nav: NavStyle.orbit,
 );

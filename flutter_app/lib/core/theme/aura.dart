@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// AURA: LULAMA's one design system. The music is the colour: the playing
-/// song's artwork gives the accent, and everything else stays calm so the
-/// artwork stands out.
+/// AURA: LULAMA's one design system. Out of the box it wears Violet + Peach
+/// ([AuraColors.violetPeach]); with "Colour from artwork" on, the playing
+/// song's artwork gives the accent instead.
 ///
 /// Every screen takes colour, type, spacing, radius, motion and icon sizes
 /// from here, and nowhere else. See docs/DESIGN_SYSTEM.md.
@@ -94,7 +94,11 @@ class AuraColors {
     required this.onAccent,
     required this.tint,
     required this.danger,
-  });
+    Color? primary,
+    Color? onPrimary,
+    this.warm,
+  })  : primary = primary ?? accent,
+        onPrimary = onPrimary ?? onAccent;
 
   final AuraBase base;
 
@@ -124,6 +128,15 @@ class AuraColors {
   final Color tint;
   final Color danger;
 
+  /// Main buttons, the selected chip and the play button. The accent when
+  /// colours follow the artwork; cream in Violet + Peach.
+  final Color primary;
+  final Color onPrimary;
+
+  /// The second, warm light in backgrounds (Peach Fuzz in Violet + Peach).
+  /// Null: worked out from [tint].
+  final Color? warm;
+
   bool get isDark => base == AuraBase.dark;
 
   /// Near-black (never pure black) and a soft off-white.
@@ -132,6 +145,40 @@ class AuraColors {
 
   /// LULAMA's own colour when nothing is playing or the art is greyscale.
   static const brandSeed = Color(0xFF64165D);
+
+  // Violet + Peach (PANTONE 17-3938 Violet, 15-1547 Peach Fuzz).
+  static const plumBase = Color(0xFF120A19);
+  static const violet = Color(0xFF7E649E);
+  static const peach = Color(0xFFFFBE98);
+  static const cream = Color(0xFFFFF8F4);
+  static const plumInk = Color(0xFF140B1C);
+  static const lavender = Color(0xFFE5D9F2);
+
+  /// LULAMA's own look: deep aubergine, a violet glow, a Peach Fuzz accent
+  /// and cream for the main buttons. The same on every song.
+  static AuraColors violetPeach() {
+    const background = plumBase;
+    final card = Color.alphaBlend(violet.withValues(alpha: 0.16), Color.alphaBlend(cream.withValues(alpha: 0.04), background));
+    final raised = Color.alphaBlend(violet.withValues(alpha: 0.18), const Color(0xFF1C1124));
+    final text2 = Color.alphaBlend(lavender.withValues(alpha: 0.8), background);
+    return AuraColors(
+      base: AuraBase.dark,
+      background: background,
+      card: card,
+      raised: raised,
+      text: cream,
+      text2: text2,
+      text3: cream.withValues(alpha: 0.38),
+      hairline: const Color(0xFFFFE5D6).withValues(alpha: 0.16),
+      accent: peach,
+      onAccent: plumInk,
+      tint: _quietTint(violet, background, text2),
+      danger: const Color(0xFFFF8A7A),
+      primary: cream,
+      onPrimary: plumInk,
+      warm: peach,
+    );
+  }
 
   static AuraColors resolve({required AuraBase base, Color? artwork}) {
     final dark = base == AuraBase.dark;
@@ -175,6 +222,9 @@ class AuraColors {
         onAccent: t < 0.5 ? a.onAccent : b.onAccent,
         tint: Color.lerp(a.tint, b.tint, t)!,
         danger: Color.lerp(a.danger, b.danger, t)!,
+        primary: Color.lerp(a.primary, b.primary, t)!,
+        onPrimary: t < 0.5 ? a.onPrimary : b.onPrimary,
+        warm: a.warm == null && b.warm == null ? null : Color.lerp(a.warm ?? b.warm, b.warm ?? a.warm, t),
       );
 
   @override
@@ -186,10 +236,12 @@ class AuraColors {
       other.raised == raised &&
       other.accent == accent &&
       other.tint == tint &&
-      other.text == text;
+      other.text == text &&
+      other.primary == primary &&
+      other.warm == warm;
 
   @override
-  int get hashCode => Object.hash(base, background, card, raised, accent, tint, text);
+  int get hashCode => Object.hash(base, background, card, raised, accent, tint, text, primary, warm);
 }
 
 /// Glow colour: the artwork hue, kept deep on dark and light on light.
@@ -281,6 +333,18 @@ abstract final class AuraType {
 
   static const all = ['display', 'title', 'heading', 'body', 'caption'];
 
+  /// The editorial accent: the phone's own serif, in italics, for one or
+  /// two words in a headline ("Hi, *Sam*", "Up *next*"). Built into
+  /// Android, so nothing is downloaded. Give it the size of the line it sits in.
+  static TextStyle editorial(double size) => TextStyle(
+        fontFamily: 'serif',
+        fontStyle: FontStyle.italic,
+        fontWeight: FontWeight.w400,
+        fontSize: size,
+        letterSpacing: 0,
+        height: 1.1,
+      );
+
   static const tabular = [FontFeature.tabularFigures()];
 }
 
@@ -318,11 +382,11 @@ class Aura extends InheritedWidget {
   final AuraColors colors;
   final bool reduceMotion;
 
-  static final _fallback = AuraColors.resolve(base: AuraBase.dark);
+  static final _fallback = AuraColors.violetPeach();
 
   static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
 
-  /// The current colours (dark brand colours outside an [AuraScope]).
+  /// The current colours (Violet + Peach outside an [AuraScope]).
   static AuraColors of(BuildContext context) => maybeOf(context)?.colors ?? _fallback;
 
   @override

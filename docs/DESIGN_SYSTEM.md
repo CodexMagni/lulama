@@ -1,8 +1,10 @@
 # AURA: LULAMA's design system
 
-AURA is the one look every LULAMA screen uses. Its colours come from the
-artwork of the song that's playing. Type, spacing, corners and motion come
-from a small set of tokens, so no screen picks its own values.
+AURA is the one look every LULAMA screen uses. Out of the box it wears
+**Violet + Peach**: a deep aubergine base, a violet glow, a Peach Fuzz accent and
+cream buttons. With **Settings → Appearance → Colour from artwork** on, the colours
+come from the artwork of the song that's playing instead. Type, spacing, corners
+and motion come from a small set of tokens, so no screen picks its own values.
 
 - Tokens: [`lib/core/theme/aura.dart`](../flutter_app/lib/core/theme/aura.dart)
 - Colour from the artwork: [`lib/core/atmosphere/aura_controller.dart`](../flutter_app/lib/core/atmosphere/aura_controller.dart)
@@ -14,7 +16,26 @@ from a small set of tokens, so no screen picks its own values.
 
 ## Colour
 
-`AuraColors.resolve(base:, artwork:)` turns one artwork colour into the whole palette:
+### Violet + Peach (the default)
+
+`AuraColors.violetPeach()`, after PANTONE 17-3938 Violet and 15-1547 Peach Fuzz
+("bold. soft. you."):
+
+| Token | Value | Use |
+|---|---|---|
+| `background` | `#120A19` deep aubergine | page |
+| `card`, `raised` | violet-tinted lifts of the base | cards, sheets |
+| `text` | `#FFF8F4` cream | main text |
+| `text2` | lavender mist `#E5D9F2` at 80 % | secondary text, at least 4.5:1 everywhere |
+| `accent` | `#FFBE98` Peach Fuzz | the playing song, progress, links, the italic words |
+| `primary` / `onPrimary` | `#FFF8F4` cream / `#140B1C` plum ink | main buttons, the selected pill, the open tab in the dock |
+| `tint` | `#7E649E` Pantone Violet, darkened for text | the glow behind headers |
+| `warm` | `#FFBE98` | the second, warm light in backgrounds; the switch track runs violet → peach |
+
+### Colour from artwork
+
+`AuraColors.resolve(base:, artwork:)` turns one artwork colour into the whole palette.
+Here `primary` is the accent and there is no `warm` light, so it looks as before:
 
 | Token | What it's for | Rule |
 |---|---|---|
@@ -45,7 +66,10 @@ setting can be offered.
 
 ## Type
 
-Two fonts: Inter for reading and Inter Tight for display. Five sizes:
+Two fonts: Inter for reading and Inter Tight for display, plus an **editorial accent**:
+one or two words of a headline in the phone's own serif, in italics and Peach Fuzz
+(`EditorialText`, `AuraType.editorial`). Examples: "Hi, *Sam*", "Up *next*", "Your *way.*".
+It's built into Android, so nothing is downloaded. Five sizes:
 
 | Token | Size / weight | Use |
 |---|---|---|
@@ -87,8 +111,12 @@ Two fonts: Inter for reading and Inter Tight for display. Five sizes:
 | `AuraArtistCircle` | Round portrait with the name below. |
 | `AuraSectionHeader` | Heading, optional subtitle, optional action on the right. |
 | `AuraIconButton` | Icon in a 48 dp target. Variants: `small`, `filled`, `selected`. |
-| `AuraButton.primary` / `.secondary` | Pill buttons, with optional icon and `expand`. |
-| `AuraChip` | A choice chip (filters, periods). |
+| `AuraButton.primary` / `.secondary` | Pill buttons, with optional icon and `expand`. Primary is cream with plum text and a soft peach halo. |
+| `AuraChip` | A choice chip (filters, periods). Selected is cream. |
+| `EditorialText` | A headline with one serif-italic word. Read out as plain text. |
+| `HotspotRing` / `HotspotNode` | Round glass buttons floating around the Now Playing orb (Equaliser, Sleep timer, Lock Mode, Lyrics). They hide when the orb is under 150 dp. |
+| `HomeSearchBar`, `HomeFilterPills`, `ProfileOrb` | Home's search bar (with Voice and Equaliser), the Recent / Unplayed / Top pills, and the round profile button. |
+| Dock | The default navigation: a floating capsule of round icons; the open tab is a lit cream orb. |
 | `AuraCard` | Card surface. |
 | `showAuraSheet` | Bottom sheet on the `raised` surface. |
 | `showAuraToast` | Short message with an optional action (e.g. **Undo**). |
@@ -124,5 +152,7 @@ Two fonts: Inter for reading and Inter Tight for display. Five sizes:
 | `test/aura_guard_test.dart` | Fails if a screen uses the old fixed grey, hairline or danger colours, or a loose animation duration under 600 ms. |
 | `test/aura_components_test.dart` | Each component is a labelled button that TalkBack can activate, with a 48 dp target. The album card and artist circle fit at 1.3× text. |
 | `test/design_gallery_test.dart` | Seven taps open the gallery; it renders on a small phone and a tablet; live contrast ratios. |
+| `test/violet_peach_test.dart` | Violet + Peach values and contrast, the Colour from artwork setting, cream buttons and chips. |
+| `test/violet_peach_screens_test.dart` | Serif accent and its screen-reader label, Home pills, search bar buttons (each reachable by TalkBack), profile orb, hotspots on screen and off the artwork at 320 and 412 dp. |
 | `test/small_screens_test.dart` | Sleep timer and transport controls at 320 × 568 and in landscape. These tests failed before the layout fixes. |
 | `test_audit/screens_audit_test.dart` | Renders every screen to `build/audit/*.png` for a visual check. `AUDIT_SIZE=small`, `landscape` or `tablet` render other sizes. |
