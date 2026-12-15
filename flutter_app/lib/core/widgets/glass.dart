@@ -163,7 +163,7 @@ class GlassButton extends ConsumerWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       semanticLabel: label,
-      child: SizedBox.square(dimension: size < 44 ? 44 : size, child: Center(child: SizedBox.square(dimension: size, child: face))),
+      child: SizedBox.square(dimension: size < 48 ? 48 : size, child: Center(child: SizedBox.square(dimension: size, child: face))),
     );
   }
 }
@@ -333,35 +333,37 @@ class GlassSwitch extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final skin = ref.watch(skinProvider);
     final a = Aura.of(context);
-    // Violet + Peach: a violet-to-peach track and a cream knob.
-    final warm = a.warm;
+    // On: the palette's main colour (white in Monochrome) with its ink as
+    // the knob, so the switch never shows a colour the palette doesn't have.
+    final on = a.primary;
     return Semantics(
       toggled: value,
       label: label,
       child: Pressable(
         onTap: () => onChanged(!value),
-        child: AnimatedContainer(
-          duration: LulamaTokens.ui,
-          curve: LulamaTokens.ease,
-          width: 50,
-          height: 30,
-          padding: const EdgeInsets.all(AuraSpace.xxs),
-          decoration: BoxDecoration(
-            color: value ? (warm == null ? skin.accent : null) : const Color(0x26FFFFFF),
-            gradient: value && warm != null ? LinearGradient(colors: [AuraColors.violet, warm]) : null,
-            borderRadius: BorderRadius.circular(AuraRadius.full),
-            border: Border.all(color: value ? (warm ?? skin.accent) : LulamaTokens.glassStroke),
-          ),
-          child: AnimatedAlign(
+        // The 50 x 30 switch answers to a 48 dp area around it.
+        child: MinTapTarget(
+          child: AnimatedContainer(
             duration: LulamaTokens.ui,
             curve: LulamaTokens.ease,
-            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              width: 23,
-              height: 23,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: value ? (warm == null ? skin.onAccent : AuraColors.cream) : Colors.white),
+            width: 50,
+            height: 30,
+            padding: const EdgeInsets.all(AuraSpace.xxs),
+            decoration: BoxDecoration(
+              color: value ? on : const Color(0x26FFFFFF),
+              borderRadius: BorderRadius.circular(AuraRadius.full),
+              border: Border.all(color: value ? on : LulamaTokens.glassStroke),
+            ),
+            child: AnimatedAlign(
+              duration: LulamaTokens.ui,
+              curve: LulamaTokens.ease,
+              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+              child: Container(
+                width: 23,
+                height: 23,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: value ? a.onPrimary : Colors.white),
+              ),
             ),
           ),
         ),

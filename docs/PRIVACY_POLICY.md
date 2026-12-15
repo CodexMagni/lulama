@@ -25,7 +25,7 @@ Everything below is stored only on your phone, inside LULAMA's private app stora
 
 All of this is deleted when you uninstall LULAMA or clear its storage in Android Settings.
 
-**Backups:** Settings → Backup can export your settings and library data to a file. The file is created only when you ask for it, and it goes only where you choose to save or share it.
+**Backups:** Settings → Backup can export your settings and library data to a file. The file is created only when you ask for it, and it goes only where you choose to save or share it. LULAMA turns off Android's automatic cloud backup, so your listening history, playlists and settings are never copied to Google Drive on their own.
 
 ## Permissions LULAMA asks for
 

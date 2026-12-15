@@ -78,7 +78,7 @@ class ProfileOrb extends StatelessWidget {
               border: Border.all(color: a.primary.withValues(alpha: 0.6), width: 1.5),
             ),
             child: ExcludeSemantics(
-              child: Text(initial, style: AuraType.editorial(20).copyWith(color: AuraColors.plumInk, fontStyle: FontStyle.normal, fontWeight: FontWeight.w600)),
+              child: Text(initial, style: AuraType.editorial(20).copyWith(color: avatarInk(a), fontStyle: FontStyle.normal, fontWeight: FontWeight.w600)),
             ),
           ),
         ),
@@ -492,4 +492,11 @@ class EmptyLibraryHero extends ConsumerWidget {
           ]),
         ),
       );
+}
+
+/// Ink for the letter on the avatar: whichever of light or dark text reads
+/// better on its gradient (dark grey in Monochrome, light in Violet + Peach).
+Color avatarInk(AuraColors a) {
+  final mid = Color.lerp(a.tint, a.warm ?? a.accent, 0.5)!;
+  return contrast(a.text, mid) >= contrast(AuraColors.plumInk, mid) ? a.text : AuraColors.plumInk;
 }

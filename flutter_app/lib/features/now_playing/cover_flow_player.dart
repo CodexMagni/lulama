@@ -351,20 +351,21 @@ class _Utilities extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final (icon, label, route) in const [
-              (LI.eq, 'EQ', '/sound'),
-              (LI.lyrics, 'Lyrics', '/lyrics'),
-              (LI.moon, 'Sleep', '/sleep'),
-              (LI.queue, 'Queue', '/queue'),
-            ])
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: GlassPill(label: label, icon: icon, height: 40, fontSize: 13, onTap: () => context.push(route)),
+        // Four equal pills that share the width (never scaled down, so each
+        // keeps a full 48 dp touch target).
+        child: Row(children: [
+          for (final (icon, label, route) in const [
+            (LI.eq, 'EQ', '/sound'),
+            (LI.lyrics, 'Lyrics', '/lyrics'),
+            (LI.moon, 'Sleep', '/sleep'),
+            (LI.queue, 'Queue', '/queue'),
+          ])
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: GlassPill(label: label, icon: icon, height: 40, fontSize: 13, expand: true, onTap: () => context.push(route)),
               ),
-          ]),
-        ),
+            ),
+        ]),
       );
 }

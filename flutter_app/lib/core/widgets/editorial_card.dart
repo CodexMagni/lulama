@@ -119,7 +119,9 @@ class EditorialCard extends ConsumerWidget {
               Positioned(
                 left: 18,
                 top: 18,
-                bottom: 16,
+                // 11 + the 5 dp of transparent touch area under the 38 dp
+                // pills (48 dp targets) = the pills drawn 16 dp from the edge.
+                bottom: 11,
                 width: w * 0.56,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Container(
@@ -147,19 +149,15 @@ class EditorialCard extends ConsumerWidget {
                     Text(meta!, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: LulamaTokens.slate)),
                   ],
                   const Spacer(),
-                  // Narrow cards: the two pills shrink together rather than
-                  // running off the edge.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      _Pill(label: primaryLabel, dark: true, ink: ink, onTap: onPrimary),
-                      if (secondaryLabel != null) ...[
-                        const SizedBox(width: AuraSpace.xs),
-                        _Pill(label: secondaryLabel!, dark: false, ink: ink, onTap: onSecondary),
-                      ],
-                    ]),
-                  ),
+                  // Narrow cards: the pills share the width and only their
+                  // words shrink, so each keeps a full 48 dp touch target.
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Flexible(child: _Pill(label: primaryLabel, dark: true, ink: ink, onTap: onPrimary)),
+                    if (secondaryLabel != null) ...[
+                      const SizedBox(width: AuraSpace.xs),
+                      Flexible(child: _Pill(label: secondaryLabel!, dark: false, ink: ink, onTap: onSecondary)),
+                    ],
+                  ]),
                 ]),
               ),
             ]),
@@ -188,13 +186,16 @@ class _Pill extends StatelessWidget {
             color: dark ? ink : const Color(0xFFE2DDD8),
             borderRadius: BorderRadius.circular(AuraRadius.small),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(label.toUpperCase(), style: T.editorial(15, color: dark ? Colors.white : ink)),
-            if (dark) ...[
-              const SizedBox(width: AuraSpace.xs),
-              const Icon(LI.play, size: 14, color: Colors.white),
-            ],
-          ]),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(label.toUpperCase(), style: T.editorial(15, color: dark ? Colors.white : ink)),
+              if (dark) ...[
+                const SizedBox(width: AuraSpace.xs),
+                const Icon(LI.play, size: 14, color: Colors.white),
+              ],
+            ]),
+          ),
         ),
       );
 }

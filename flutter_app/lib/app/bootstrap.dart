@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../audio/audio_handler.dart';
 import '../audio/player_controller.dart';
 import '../core/logic/queue_model.dart';
-import '../core/theme/tokens.dart';
+import '../core/theme/aura.dart';
 import '../data/db/database.dart';
 import '../data/repositories/library_repository.dart';
 import '../data/repositories/resume_store.dart';
@@ -46,7 +46,7 @@ Future<List<Override>> bootstrap() async {
       // Settings → Notification: keep it while paused (not swipe-able), or
       // let it be dismissed once paused. Read at start-up.
       androidStopForegroundOnPause: !s.notificationKeepWhenPaused,
-      notificationColor: LulamaTokens.orchidInk,
+      notificationColor: AuraColors.monoBlack,
     ),
   );
   await handler.init();

@@ -99,3 +99,13 @@ Install the release APK, then work through this list. Mark each item ✅ pass or
 - [ ] Very long song titles and names in other languages or with emoji display without overflow
 - [ ] A song with no artwork shows the LULAMA artwork
 - [ ] Music on an SD card is found 🔧
+- [ ] Remove the SD card (or delete the files) of a queue with Repeat all on: LULAMA shows "None of the songs in this queue can be played" and stops, instead of skipping round for ever 🔧
+- [ ] Delete one song's file, then play it: "Couldn't play … · skipped" and the next song plays 🔧
+- [ ] Settings → Backup → Import a file that isn't a backup: a clear message and nothing changes
+- [ ] Import a real backup: a "Restore this backup?" sheet lists what it holds; Cancel changes nothing, Restore replaces it
+- [ ] Android Settings → Google → Backup: LULAMA is not backed up to Google Drive 🔧
+
+### Accessibility
+- [ ] TalkBack on: each song row is read once as "<title> by <artist>" (no extra empty button after it)
+- [ ] Small pills (Library tabs, Cover-Flow EQ/Lyrics/Sleep/Queue, Smart Mix Play/Discover, switches) react to a tap just outside their edge
+- [ ] Phone text size at the largest: Home, Library, Now Playing and Settings stay readable without overlapping
