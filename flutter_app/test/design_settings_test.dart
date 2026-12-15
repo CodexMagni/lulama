@@ -57,13 +57,13 @@ ProviderContainer _reopen(SharedPreferences prefs) {
 
 void main() {
   group('Aura replaces the fixed designs', () {
-    test('the default look is the Orb player in Video Violet', () async {
+    test('the default look is the Cover-Flow player in Video Violet', () async {
       final c = await _container({});
       final skin = c.read(skinProvider);
       final aura = AuraColors.palette(AuraPalette.videoViolet);
       expect(skin.nav, NavStyle.orbit);
       expect(skin.glow2, AuraColors.rose, reason: 'the warm second light');
-      expect(skin.player, NowPlayingLayout.orb);
+      expect(skin.player, NowPlayingLayout.coverFlow);
       expect(skin.tone, aura.background);
       expect(skin.accent, aura.accent);
       expect(skin.glow, aura.tint);
