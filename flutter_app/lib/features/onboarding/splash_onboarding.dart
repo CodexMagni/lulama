@@ -18,46 +18,48 @@ import '../../core/widgets/lulama_logo.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 
-/// Splash (7.1): the waveform springs up bar by bar and bounces like a live
-/// meter, two accent ripples pulse out, the name drops in letter by letter,
-/// then everything zooms through into the app. 1.6 s; a tap skips it, and
-/// with "reduce motion" on it's a still frame for 0.4 s.
+/// Splash: the LULAMA intro. A glass face rises and blinks (0–1.4 s), folds
+/// into the Echo Mark with a springy pop (1.4–2.2 s), "lulama" writes
+/// itself underneath with its swash (2.2–5.0 s), a light sweeps across it
+/// and the tagline settles in (4.5–5.4 s). First launch: 5.4 s; after
+/// that the same intro at double speed. A tap skips it; with "reduce
+/// motion" it's the finished logo for 0.4 s.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
+
+  static const firstLaunch = Duration(milliseconds: 5400);
+  static const returning = Duration(milliseconds: 2700);
+
   @override
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
-  late final AnimationController _dance = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this);
+  bool _started = false;
   bool _left = false;
-  bool _reduce = false;
-
-  Animation<double> _iv(double a, double b, [Curve curve = Curves.linear]) =>
-      CurvedAnimation(parent: _c, curve: Interval(a, b, curve: curve));
+  bool _still = false;
 
   @override
   void initState() {
     super.initState();
+    // The still frame (reduced motion) leaves on its own timer.
     _c.addStatusListener((s) {
-      if (s == AnimationStatus.completed) _leave();
-    });
-    // Bars start bouncing once they've sprung up.
-    _c.addListener(() {
-      if (!_reduce && _c.value > 0.42 && !_dance.isAnimating) _dance.repeat();
+      if (s == AnimationStatus.completed && !_still) _leave();
     });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_c.isAnimating || _c.isCompleted || _left) return;
-    _reduce = MediaQuery.of(context).disableAnimations;
-    if (_reduce) {
-      _c.value = 0.84; // final resting frame, before the zoom-out
+    if (_started) return;
+    _started = true;
+    if (AuraMotion.reduced(context)) {
+      _still = true;
+      _c.value = 1;
       Future.delayed(const Duration(milliseconds: 400), _leave);
     } else {
+      _c.duration = ref.read(settingsProvider).onboarded ? SplashScreen.returning : SplashScreen.firstLaunch;
       _c.forward();
     }
   }
@@ -71,147 +73,184 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with TickerProvider
   @override
   void dispose() {
     _c.dispose();
-    _dance.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final skin = ref.watch(skinProvider);
-    final name = ref.watch(appNameProvider).toUpperCase();
-    final exit = _iv(0.84, 1, Curves.easeInCubic);
+    final a = Aura.of(context);
+    final name = ref.watch(appNameProvider);
+    final own = name.trim().toLowerCase() == 'lulama';
     return Scaffold(
-      backgroundColor: skin.tone,
+      backgroundColor: a.background,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _leave,
-        child: Stack(fit: StackFit.expand, children: [
-          Opacity(opacity: 0.35, child: Image(image: artProvider(null, cacheSize: 48), fit: BoxFit.cover, filterQuality: FilterQuality.low)),
-          // The glow breathes in with the bars, then flares on the way out.
-          AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) {
-              final glow = 0.2 + 0.25 * _iv(0, 0.4, Curves.easeOut).value + 0.3 * exit.value;
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    radius: 0.9,
-                    colors: [skin.glow.withValues(alpha: glow.clamp(0, 1)), skin.tone.withValues(alpha: 0.95)],
-                  ),
-                ),
-              );
-            },
-          ),
-          Semantics(
-            label: '$name. Loading',
+        child: Semantics(
+          label: '$name. Loading',
+          child: ExcludeSemantics(
             child: AnimatedBuilder(
               animation: _c,
-              builder: (_, child) => Opacity(
-                opacity: 1 - exit.value,
-                child: Transform.scale(scale: 1 + 0.35 * exit.value, child: child),
-              ),
-              child: Center(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  SizedBox(
-                    height: 150,
-                    width: 220,
-                    child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-                      _Ripple(progress: _iv(0.22, 0.72, Curves.easeOutCubic), color: skin.accent),
-                      _Ripple(progress: _iv(0.36, 0.86, Curves.easeOutCubic), color: skin.accent),
-                      AnimatedLulamaLogo(
-                        grow: _iv(0, 0.45),
-                        dance: _reduce ? null : _dance,
-                        height: 52,
-                        accent: skin.accent,
-                      ),
-                    ]),
-                  ),
-                  const SizedBox(height: AuraSpace.sm),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AuraSpace.lg),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: ExcludeSemantics(child: _DropInWord(text: name, progress: _iv(0.32, 0.72), style: T.wordmark(32))),
-                    ),
-                  ),
-                  const SizedBox(height: AuraSpace.md),
-                  FadeTransition(
-                    opacity: _iv(0.6, 0.8),
-                    child: SlideTransition(
-                      position: Tween(begin: const Offset(0, 0.6), end: Offset.zero).animate(_iv(0.6, 0.8, Curves.easeOutCubic)),
-                      child: ExcludeSemantics(
-                        child: Text('YOUR MUSIC · YOUR WAY', style: T.body(14, color: Aura.of(context).text2, tracking: 0.22)),
-                      ),
-                    ),
-                  ),
-                ]),
-              ),
+              builder: (context, _) => IntroFrame(t: _c.value, colors: a, name: own ? null : name.toUpperCase()),
             ),
           ),
-        ]),
+        ),
       ),
     );
   }
 }
 
-/// A thin ring that grows out of the logo and fades away.
-class _Ripple extends StatelessWidget {
-  const _Ripple({required this.progress, required this.color});
-  final Animation<double> progress;
-  final Color color;
+/// One frame of the intro at [t] (0–1). [name] replaces the written
+/// "lulama" when the app has been given another name.
+class IntroFrame extends StatelessWidget {
+  const IntroFrame({super.key, required this.t, required this.colors, this.name});
+  final double t;
+  final AuraColors colors;
+  final String? name;
 
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: progress,
-        builder: (_, _) {
-          final p = progress.value;
-          if (p <= 0 || p >= 1) return const SizedBox.shrink();
-          final d = 60 + 200 * p;
-          return IgnorePointer(
-            child: OverflowBox(
-              maxWidth: d,
-              maxHeight: d,
-              child: Container(
-                width: d,
-                height: d,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: color.withValues(alpha: 0.55 * (1 - p)), width: 2.5 - 1.5 * p),
-                ),
-              ),
-            ),
-          );
-        },
-      );
-}
+  static const ink = Cubic(0.37, 0, 0.18, 1);
 
-/// Letters fall into place one after another with a small overshoot.
-class _DropInWord extends StatelessWidget {
-  const _DropInWord({required this.text, required this.progress, required this.style});
-  final String text;
-  final Animation<double> progress;
-  final TextStyle style;
+  double _seg(double a, double b, [Curve curve = Curves.linear]) => curve.transform(((t - a) / (b - a)).clamp(0.0, 1.0));
+
+  /// 1.55 → 0.92 → 1.04 → 1, over [p].
+  static double popScale(double p) {
+    if (p <= 0) return 1.55;
+    if (p < 0.4) return 1.55 + (0.92 - 1.55) * Curves.easeOut.transform(p / 0.4);
+    if (p < 0.7) return 0.92 + (1.04 - 0.92) * Curves.easeInOut.transform((p - 0.4) / 0.3);
+    return 1.04 + (1 - 1.04) * Curves.easeInOut.transform(((p - 0.7) / 0.3).clamp(0, 1));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final chars = text.characters.toList();
-    final n = chars.length;
-    return AnimatedBuilder(
-      animation: progress,
-      builder: (_, _) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 0; i < n; i++)
-          Builder(builder: (_) {
-            // Each letter gets a 50 % window, starts spread evenly across the rest.
-            final start = n == 1 ? 0.0 : i / (n - 1) * 0.5;
-            final t = ((progress.value - start) / 0.5).clamp(0.0, 1.0);
-            final y = (1 - Curves.easeOutBack.transform(t)) * -22;
-            return Opacity(
-              opacity: Curves.easeOut.transform(t),
-              child: Transform.translate(offset: Offset(0, y), child: Text(chars[i], style: style)),
-            );
-          }),
-      ]),
-    );
+    final c = colors;
+    final warm = c.warm ?? c.accent;
+    // Stage 1: the glass face.
+    final rise = _seg(0, 0.19, Curves.easeOutCubic);
+    final blink = t < 0.15 || t > 0.185 ? 0.0 : 1 - ((t - 0.1675) / 0.0175).abs();
+    final fold = _seg(0.26, 0.37, Curves.easeInCubic);
+    // Stage 2: the Echo Mark pops in.
+    final pop = _seg(0.26, 0.41);
+    final dotP = _seg(0.30, 0.41);
+    final dot = dotP < 0.5 ? 1.35 * Curves.easeOut.transform(dotP * 2) : 1.35 - 0.35 * Curves.easeInOut.transform((dotP - 0.5) * 2);
+    final beat = _seg(0.33, 0.47);
+    // Stage 3: the name writes itself.
+    final glide = _seg(0.41, 0.6, Curves.easeOutCubic);
+    final letters = _seg(0.41, 0.72, ink);
+    final swash = _seg(0.72, 0.93, ink);
+    final sheen = _seg(0.83, 0.96);
+    final settle = _seg(0.85, 1, Curves.easeOutCubic);
+
+    return Stack(fit: StackFit.expand, children: [
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(-0.3, -0.35),
+            radius: 1.1,
+            colors: [c.tint.withValues(alpha: 0.55 + 0.25 * rise), c.background],
+          ),
+        ),
+      ),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0.8, 0.9),
+            radius: 0.8,
+            colors: [warm.withValues(alpha: 0.18 * rise), warm.withValues(alpha: 0)],
+          ),
+        ),
+      ),
+      Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox.square(
+            dimension: 168,
+            child: Stack(alignment: Alignment.center, children: [
+              if (fold < 1)
+                Opacity(
+                  opacity: (rise * (1 - fold)).clamp(0.0, 1.0),
+                  child: Transform.translate(
+                    offset: Offset(0, 70 * (1 - rise)),
+                    child: Transform.scale(
+                      scale: (0.94 + 0.06 * rise) * (1 - 0.82 * fold),
+                      child: CustomPaint(
+                        key: const ValueKey('intro-face'),
+                        size: const Size.square(168),
+                        painter: GlassFacePainter(tint: c.tint, ink: c.text, blink: blink),
+                      ),
+                    ),
+                  ),
+                ),
+              if (pop > 0)
+                Opacity(
+                  opacity: _seg(0.26, 0.31),
+                  child: Transform.translate(
+                    offset: Offset(0, 34 * (1 - glide)),
+                    child: Transform.scale(
+                      scale: popScale(pop),
+                      child: CustomPaint(
+                        key: const ValueKey('intro-mark'),
+                        size: const Size.square(120),
+                        painter: EchoMarkPainter(
+                          color: c.text,
+                          accent: c.accent,
+                          dot: dot,
+                          bars: [for (var i = 0; i < 3; i++) 1 + 0.5 * math.sin(math.pi * ((beat * 1.3 - i * 0.15).clamp(0.0, 1.0)))],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
+          ),
+          const SizedBox(height: AuraSpace.xs),
+          SizedBox(
+            width: 260,
+            height: 112,
+            child: name == null
+                ? CustomPaint(
+                    key: const ValueKey('intro-script'),
+                    painter: LulamaScriptPainter(color: c.text, swashColor: warm, letters: letters, swash: swash, sheen: sheen),
+                  )
+                : Center(
+                    child: Opacity(
+                      opacity: letters,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(name!, maxLines: 1, style: T.wordmark(32))),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: AuraSpace.sm),
+          Opacity(
+            opacity: settle,
+            child: Transform.translate(
+              offset: Offset(0, 12 * (1 - settle)),
+              child: Text('YOUR MUSIC · YOUR WAY', style: T.body(14, color: c.text2, tracking: 0.22)),
+            ),
+          ),
+        ]),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 48 + MediaQuery.paddingOf(context).bottom,
+        child: Opacity(
+          opacity: settle,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.white.withValues(alpha: 0.20), Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.14)],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              ),
+              child: Text('100% offline player', style: T.body(13, weight: FontWeight.w600, color: c.text)),
+            ),
+          ),
+        ),
+      ),
+    ]);
   }
 }
 

@@ -234,10 +234,10 @@ void main() {
         child: MaterialApp.router(routerConfig: router),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('welcome'), findsNothing); // still animating
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(find.text('welcome'), findsNothing); // first launch: the full 5.4 s intro
     expect(tester.takeException(), isNull);
-    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pump();
     expect(find.text('welcome'), findsOneWidget);
   });
