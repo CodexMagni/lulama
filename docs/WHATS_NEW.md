@@ -11,7 +11,59 @@ be tested on a computer and needs checking on a phone.
 
 ---
 
-## Song moments, A–B loop and Slowed (newest)
+## New identity: Echo Mark, Video Violet, liquid glass, Cover-Flow (newest)
+
+LULAMA has a new face. It's built from `LULAMA_DESIGN_PROMPT.md`, in the Android app only.
+
+**What changed**
+- **Logo:** the waveform mark is replaced by the **Echo Mark**: a smile-shaped cradle, a floating
+  dot and three audio bars. In the Home header its bars breathe while music plays. The name
+  **lulama** is now hand-written script with thick and thin strokes. A custom app name still
+  shows in type.
+- **Intro:** a glass face rises and blinks, then folds into the Echo Mark. "lulama" writes itself,
+  a light sweeps across it, and the tagline and a "100% offline player" pill appear. It takes
+  5.4 s on first launch and 2.7 s after that. A tap skips it, and with reduced motion it's a
+  still frame.
+- **Colours:** **Video Violet** (royal violet, lavender, rose) is the new default. Settings →
+  Appearance → Colours also offers Violet + Peach, Monte Amber, Mesh Sky and Orchid Aura.
+  *Colour from artwork* still works.
+- **Liquid glass:** glass surfaces have a diagonal see-through fill and a bright edge at the top
+  left. The blur is stronger, but still off with Reduce effects.
+- **Now Playing:** the new default is **Cover-Flow**. The songs before and after the current one
+  peek in from the sides, turned and overlapping. Swipe or tap one to play it. A glass pill shows
+  the lyric line being sung, and pills below give EQ, Lyrics, Sleep and Queue. Orb, Vinyl Arc,
+  Cinematic and Capsule are still in Design Studio.
+
+**Kept:** every feature, the old palette (Violet + Peach) and every player layout.
+
+**Not done from the design prompt:**
+- Apple Pearl light mode. Some screens still use fixed white text.
+- The two alternative wordmark styles (Nattive bold + script, Liquid Glass Tube).
+- The tilted privacy chips on onboarding, the Home bento and mix cards, and the artist-page
+  Privacy Vault card.
+- The HTML preview, video and pictures that the prompt refers to are not in the project folder,
+  so I worked from the written spec alone.
+
+**Changed from the prompt:** side covers turn 18°, not 6°. At 6° the overlap looked flat.
+
+**Tested:**
+- `test/palettes_test.dart`: contrast for every palette, saving, and the picker.
+- `test/echo_mark_intro_test.dart`: logo geometry, the header wordmark, intro timing, skip,
+  reduced motion, and a small phone.
+- `test/cover_flow_test.dart`: covers, tap, drag, following the player, the lyric pill, and
+  liquid glass.
+- Now Playing layout tests now include Cover-Flow.
+- Renders: `test_audit/logo_audit_test.dart` (logo and intro frames) and the screens audit.
+
+**Check on a phone:**
+- how the intro feels at full speed;
+- that the script looks smooth at real pixel density;
+- Cover-Flow swipes with real artwork and a long queue;
+- the stronger blur on an older phone.
+
+---
+
+## Song moments, A–B loop and Slowed
 
 **What you can do**
 - **Song moments.** Open the Now Playing menu (or long-press the player) → *Song moments & A–B loop* →

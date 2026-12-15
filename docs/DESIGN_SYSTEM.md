@@ -14,9 +14,54 @@ and motion come from a small set of tokens, so no screen picks its own values.
 - To see all of it on a phone, open **About** and tap the version line 7 times. That opens the
   **Design gallery** ([`design_gallery_screen.dart`](../flutter_app/lib/features/design_gallery/design_gallery_screen.dart)).
 
+## Logo
+
+The **Echo Mark** (`EchoMarkPainter` in
+[`lulama_logo.dart`](../flutter_app/lib/core/widgets/lulama_logo.dart)) sits on an 84 × 84 grid:
+- a U-shaped smile cradle, 6.5 units thick;
+- a floating dot in the accent colour, lower left;
+- three bars inside the cradle (13 / 20 / 13 tall), with the middle one in the accent colour.
+
+In the Home header (`LivingEchoMark`) the bars breathe while music plays. They stay still when
+paused or when motion is reduced.
+
+The name **lulama** is drawn, not typed (`LulamaScriptPainter`). It is one continuous script
+stroke, plus a figure-of-eight swash. The pen is broad-nib: the path is drawn 9 times along a
+nib slanted at −35°, so downstrokes come out thick and upstrokes thin. A custom app name is
+shown in type instead.
+
+**Intro** (`SplashScreen` / `IntroFrame`):
+
+| Time | What happens |
+|---|---|
+| 0–1.4 s | A glass face rises and blinks once. |
+| 1.4–2.2 s | It folds into the Echo Mark, which pops 1.55 → 0.92 → 1.04 → 1; the dot pops in and the bars bounce once. |
+| 2.2–5.0 s | **lulama** writes itself, then the swash. |
+| 4.5–5.4 s | A light sweeps across the name, then the tagline and the "100% offline player" pill appear. |
+
+The full 5.4 s plays on first launch; later launches run at double speed (2.7 s). A tap skips
+it. With reduced motion, the finished logo shows for 0.4 s.
+
 ## Colour
 
-### Violet + Peach (the default)
+### Palettes
+
+Settings → Appearance → **Colours** chooses one of `AuraPalette` (`AuraColors.palette(p)`).
+Every palette is dark and passes WCAG AA for `text`, `text2` and `accent` on every surface
+(`test/palettes_test.dart`).
+
+| Palette | Background | Glow | Accent | Main buttons | Warm light |
+|---|---|---|---|---|---|
+| **Video Violet** (default) | `#0D0819` | royal violet `#6D28D9` | lavender `#A78BFA` | white | rose `#F472B6` |
+| Violet + Peach | `#120A19` | Pantone Violet | Peach Fuzz `#FFBE98` | cream | Peach Fuzz |
+| Monte Amber | `#09090D` | `#FB923C` | `#FB923C` | warm white | gold `#FDE68A` |
+| Mesh Sky | `#0A1020` | sky `#60A5FA` | `#60A5FA` | white | sun `#FCD34D` |
+| Orchid Aura | `#171317` | plum `#64165D` | mint `#A7E8D7` | mint | magenta |
+
+Apple Pearl (a light palette) is not included yet. Not every screen reads its colours from
+Aura, so a light background would leave white text on light glass in places.
+
+### Violet + Peach
 
 `AuraColors.violetPeach()`, after PANTONE 17-3938 Violet and 15-1547 Peach Fuzz
 ("bold. soft. you."):
@@ -117,6 +162,8 @@ It's built into Android, so nothing is downloaded. Five sizes:
 | `HotspotRing` / `HotspotNode` | Round glass buttons floating around the Now Playing orb (Equaliser, Sleep timer, Lock Mode, Lyrics). They hide when the orb is under 150 dp. |
 | `HomeSearchBar`, `HomeFilterPills`, `ProfileOrb` | Home's search bar (with Voice and Equaliser), the Recent / Unplayed / Top pills, and the round profile button. |
 | Dock | The default navigation: a floating capsule of round icons; the open tab is a lit cream orb. |
+| `Glass` | Liquid glass: a diagonal fill (white 20 % → 6 % → 14 %), a 1 px rim that is bright at the top-left (45 %) and soft at the bottom-right (10 %) (`SpecularRimPainter`), and a 26 blur. There is no blur with Reduce effects. |
+| `CoverFlowPlayer` | The default Now Playing. The queue appears as overlapping covers in 3D: the side covers are turned 18°, shown at 90 % size and dimmed. Swipe or tap a side cover to change song. Under the title, a glass pill shows the synced lyric line being sung, or the album. Below that: the seek bar with song moments, the transport buttons, and EQ / Lyrics / Sleep / Queue pills. |
 | `AuraCard` | Card surface. |
 | `showAuraSheet` | Bottom sheet on the `raised` surface. |
 | `showAuraToast` | Short message with an optional action (e.g. **Undo**). |
