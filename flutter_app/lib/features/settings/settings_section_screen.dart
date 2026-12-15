@@ -169,7 +169,7 @@ List<Widget> _playback(BuildContext context, WidgetRef ref) {
       ),
       SettingsToggle(
         title: 'Resume long tracks',
-        subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped',
+        subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped. Off: every song starts from the beginning.',
         value: s.resumeLongTracks,
         onChanged: (v) => _set(ref, (x) => x.copyWith(resumeLongTracks: v)),
       ),

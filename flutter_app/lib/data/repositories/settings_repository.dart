@@ -37,7 +37,7 @@ class AppSettings {
     this.loudnessBoostDb = 0,
     this.eqPreset = 'Normal',
     this.sleepFade = true,
-    this.resumeLongTracks = true,
+    this.resumeLongTracks = false,
     this.colourFromArtwork = false,
     this.palette = 'videoViolet',
     this.normalise = false,
@@ -101,7 +101,10 @@ class AppSettings {
   final String eqPreset;
   final bool sleepFade;
 
-  /// Start songs of 20 minutes or more where you left them.
+  /// Start songs of 20 minutes or more where you left them. Off by
+  /// default: tapping a song starts it from the beginning. Saved under a
+  /// new key ('resumeLong2') so phones that had the old default (on) start
+  /// with it off too.
   final bool resumeLongTracks;
 
   /// Screens take their colours from the playing song's artwork instead of
@@ -297,7 +300,7 @@ class AppSettings {
         'loudnessBoostDb': loudnessBoostDb,
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
-        'resumeLongTracks': resumeLongTracks,
+        'resumeLong2': resumeLongTracks,
         'colourFromArtwork': colourFromArtwork,
         'palette': palette,
         'normalise': normalise,
@@ -356,7 +359,7 @@ class AppSettings {
       loudnessBoostDb: ((j['loudnessBoostDb'] as num?)?.toDouble() ?? d.loudnessBoostDb).clamp(0.0, 6.0),
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
-      resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
+      resumeLongTracks: j['resumeLong2'] as bool? ?? d.resumeLongTracks,
       colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
       palette: j['palette'] as String? ?? d.palette,
       normalise: j['normalise'] as bool? ?? d.normalise,

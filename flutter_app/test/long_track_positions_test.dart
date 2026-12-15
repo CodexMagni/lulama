@@ -60,9 +60,15 @@ void main() {
     expect(s.positionFor(mix), min * 25);
   });
 
-  test('the setting is on by default and survives a round trip', () {
-    expect(const AppSettings().resumeLongTracks, isTrue);
+  test('the setting is off by default and survives a round trip', () {
+    expect(const AppSettings().resumeLongTracks, isFalse);
+    final on = const AppSettings().copyWith(resumeLongTracks: true);
+    expect(AppSettings.fromJson(on.toJson()).resumeLongTracks, isTrue);
     final off = const AppSettings().copyWith(resumeLongTracks: false);
     expect(AppSettings.fromJson(off.toJson()).resumeLongTracks, isFalse);
+  });
+
+  test('phones that saved the old default (on) start with it off', () {
+    expect(AppSettings.fromJson(const {'resumeLongTracks': true}).resumeLongTracks, isFalse);
   });
 }
