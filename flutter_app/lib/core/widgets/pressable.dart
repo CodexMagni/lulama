@@ -63,7 +63,10 @@ class _PressableState extends State<Pressable> {
         scale: _down ? widget.scale : 1,
         duration: LulamaTokens.press,
         curve: Curves.easeOut,
-        child: widget.child,
+        // Android's minimum touch target: labelled pills and links keep
+        // their look, but the (opaque) detector above answers to a
+        // 48 x 48 dp area around them.
+        child: widget.semanticLabel == null ? widget.child : MinTapTarget(child: widget.child),
       ),
     );
     if (widget.semanticLabel != null) {
@@ -81,4 +84,18 @@ class _PressableState extends State<Pressable> {
     }
     return child;
   }
+}
+
+/// At least 48 x 48 dp to touch (Android's guideline) without growing what
+/// is drawn: the child is centred in a transparent box of that size.
+class MinTapTarget extends StatelessWidget {
+  const MinTapTarget({super.key, required this.child, this.size = 48});
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(minWidth: size, minHeight: size),
+        child: Align(widthFactor: 1, heightFactor: 1, child: child),
+      );
 }

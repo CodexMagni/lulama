@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lulama/audio/player_controller.dart';
+import 'package:lulama/core/skins/skin_config.dart';
 import 'package:lulama/core/atmosphere/color_drift.dart';
 import 'package:lulama/core/theme/aura.dart';
 import 'package:lulama/data/models/track.dart';
@@ -82,14 +83,17 @@ void main() {
     });
   });
 
-  testWidgets('long-press on Now Playing opens the song actions', (tester) async {
-    tester.view.physicalSize = const Size(720, 1604);
-    tester.view.devicePixelRatio = 1.7;
-    addTearDown(tester.view.reset);
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
+  for (final (layout, target) in [
+    (NowPlayingLayout.orb, 'PLAYING FROM'),
+    (NowPlayingLayout.coverFlow, 'Artwork, '),
+  ]) {
+    testWidgets('long-press on Now Playing (${layout.name}) opens the song actions', (tester) async {
+      tester.view.physicalSize = const Size(720, 1604);
+      tester.view.devicePixelRatio = 1.7;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(overrides: [
         prefsProvider.overrideWithValue(prefs),
         libraryProvider.overrideWith(_Lib.new),
         artCacheProvider.overrideWithValue(_NoArt()),
@@ -100,14 +104,18 @@ void main() {
         playingProvider.overrideWith((ref) => Stream.value(false)),
         shuffleProvider.overrideWith((ref) => Stream.value(false)),
         loopModeProvider.overrideWith((ref) => Stream.value(LoopMode.off)),
-      ],
-      child: const MaterialApp(home: NowPlayingScreen()),
-    ));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.longPress(find.textContaining('PLAYING FROM'));
-    await tester.pumpAndSettle();
-    for (final a in ['Lyrics', 'Sleep timer', 'Equaliser', 'Add to playlist', 'Go to album', 'Go to artist', 'Share']) {
-      expect(find.text(a), findsOneWidget, reason: a);
-    }
-  });
+      ]);
+      addTearDown(c.dispose);
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(skin: s.skin.copyWith(player: layout)));
+      await tester.pumpWidget(UncontrolledProviderScope(container: c, child: const MaterialApp(home: NowPlayingScreen())));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.longPress(layout == NowPlayingLayout.orb
+          ? find.textContaining(target)
+          : find.bySemanticsLabel(RegExp('^$target')));
+      await tester.pumpAndSettle();
+      for (final a in ['Lyrics', 'Sleep timer', 'Equaliser', 'Add to playlist', 'Go to album', 'Go to artist', 'Share']) {
+        expect(find.widgetWithText(ListTile, a), findsOneWidget, reason: a);
+      }
+    });
+  }
 }

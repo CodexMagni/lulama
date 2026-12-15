@@ -12,7 +12,9 @@
     <application
         android:label="LULAMA"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher_person">
+        android:icon="@mipmap/ic_launcher_person"
+        android:allowBackup="false"
+        android:fullBackupContent="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../core/logic/ab_loop.dart';
+import '../core/logic/broken_songs.dart';
 import '../core/logic/crossfade.dart';
 import '../core/logic/queue_model.dart' as qm;
 import '../core/logic/queue_ops.dart' as qops;
@@ -308,20 +309,28 @@ class LulamaAudioHandler extends BaseAudioHandler with SeekHandler {
 
   /// A broken, missing or unsupported file must never crash or stall
   /// playback: tell the person and move on to the next song if there is one.
+  /// Songs that failed one after another; reset once a song gets ready.
+  int _failedInARow = 0;
+
   void _onSourceError(Object e) {
-    final name = current?.title;
-    final what = name == null ? 'this song' : '"$name"';
-    if (player.hasNext) {
-      _errors.add("Couldn't play $what · skipped");
+    _failedInARow++;
+    final queueLength = _tracks.value.length;
+    final action = onBrokenSong(hasNext: player.hasNext, failedInARow: _failedInARow, queueLength: queueLength);
+    final allFailed = queueLength > 1 && _failedInARow >= queueLength;
+    _errors.add(brokenSongMessage(current?.title, action, allFailed: allFailed));
+    if (action == BrokenSongAction.skip) {
       unawaited(player.seekToNext().catchError((Object _) {}));
     } else {
-      _errors.add("Couldn't play $what");
+      _failedInARow = 0;
       unawaited(player.pause());
     }
   }
 
   void _wire() {
-    player.playbackEventStream.listen(_broadcast, onError: (Object e, StackTrace st) => _onSourceError(e));
+    player.playbackEventStream.listen((e) {
+      if (e.processingState == ProcessingState.ready) _failedInARow = 0;
+      _broadcast(e);
+    }, onError: (Object e, StackTrace st) => _onSourceError(e));
     player.playingStream.listen((playing) {
       if (!playing) _cancelCrossfade();
       _broadcast(player.playbackEvent);

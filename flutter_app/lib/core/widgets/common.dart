@@ -246,7 +246,8 @@ class GlassField extends StatelessWidget {
                 border: InputBorder.none,
                 counterText: '',
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: AuraSpace.sm),
+                // 14 + text + 14 = a 48 dp tall field (Android's touch minimum).
+                contentPadding: const EdgeInsets.symmetric(vertical: 14),
               ),
             ),
           ),

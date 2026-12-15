@@ -61,6 +61,9 @@ class AuraSongRow extends StatelessWidget {
       // The ⋯ and drag buttons stay reachable as their own nodes.
       explicitChildNodes: true,
       child: InkWell(
+        // The Semantics above already offers tap and long press with the
+        // song's name; without this TalkBack also stops on an empty button.
+        excludeFromSemantics: true,
         onTap: onTap,
         onLongPress: onMore,
         child: SizedBox(

@@ -151,6 +151,28 @@ class _Preview extends ConsumerWidget {
                 child: Artwork(track: t, circle: true),
               ),
             ),
+          NowPlayingLayout.coverFlow => Align(
+              alignment: const Alignment(0, -0.55),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Transform(
+                  alignment: Alignment.centerRight,
+                  transform: Matrix4.identity()..setEntry(3, 2, 0.002)..rotateY(0.5),
+                  child: Opacity(opacity: 0.7, child: Artwork(track: t, size: 52, radius: 10)),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: [BoxShadow(color: skin.glow.withValues(alpha: 0.6), blurRadius: 24)],
+                  ),
+                  child: Artwork(track: t, size: 100, radius: 14),
+                ),
+                Transform(
+                  alignment: Alignment.centerLeft,
+                  transform: Matrix4.identity()..setEntry(3, 2, 0.002)..rotateY(-0.5),
+                  child: Opacity(opacity: 0.7, child: Artwork(track: t, size: 52, radius: 10)),
+                ),
+              ]),
+            ),
           NowPlayingLayout.cinematic => Artwork(track: t, radius: 0),
           NowPlayingLayout.capsule => Align(
               alignment: const Alignment(0, -0.6),

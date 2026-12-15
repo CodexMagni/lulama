@@ -49,7 +49,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final cards = ref.watch(homeCardsProvider(_tab));
     final active = cards.isEmpty ? null : cards[math.min(_active, cards.length - 1)];
     final settings = ref.watch(settingsProvider);
-    final cardGlow = active == null ? null : glowFor(ref.watch(paletteProvider(active)).value);
+    final cardGlow = active == null ? null : glowFor(ref.watch(paletteProvider(active)).value, fallback: ref.watch(skinProvider).glow);
     final hasMini = ref.watch(currentTrackProvider.select((t) => t != null));
 
     return AtmosphereBackground(
@@ -86,7 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (lib.loaded && lib.isEmpty)
               SliverToBoxAdapter(
                 child: EmptyLibraryHero(
-                  accent: settings.skin.accent,
+                  accent: ref.watch(skinProvider).accent,
                   onScan: () => _scan(context),
                   onImport: () => ref.read(libraryProvider.notifier).importFiles(),
                 ),

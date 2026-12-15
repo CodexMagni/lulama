@@ -17,7 +17,7 @@ export class LulamaAudioEngine {
   private isPlaying = false;
 
   private eqEnabled = true;
-  private bassDb = 9;
+  private bassDb = 0;
   private bands: [number, number, number, number, number] = [9, 5, 0, 0, 1];
   private volume = 0.82;
   private muted = false;

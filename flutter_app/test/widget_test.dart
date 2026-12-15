@@ -234,10 +234,10 @@ void main() {
         child: MaterialApp.router(routerConfig: router),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('welcome'), findsNothing); // still animating
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(find.text('welcome'), findsNothing); // first launch: the full 5.4 s intro
     expect(tester.takeException(), isNull);
-    await tester.pump(const Duration(milliseconds: 900));
+    await tester.pump(const Duration(milliseconds: 3000));
     await tester.pump();
     expect(find.text('welcome'), findsOneWidget);
   });
@@ -285,6 +285,9 @@ void main() {
     await tester.tap(find.text('Capsule'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.ensureVisible(find.text('Icons only'));
+    // Lift it clear of the floating "Use this design" button.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Icons only'));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Use this design'));

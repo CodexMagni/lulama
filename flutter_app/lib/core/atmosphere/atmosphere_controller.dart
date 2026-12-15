@@ -41,7 +41,11 @@ ArtPalette? peekPalette(Track t) => _memory[t.albumId];
 
 /// The glow colour for any cover (album and artist pages use the cover
 /// they show; the rest of the app follows the playing song).
-Color glowFor(ArtPalette? p) => auraFor(p, AuraBase.dark).tint;
+/// The glow for one cover: its own colour, or [fallback] (the current
+/// palette's glow) for black-and-white art and songs without art, so a
+/// Monochrome app never shows LULAMA's old purple.
+Color glowFor(ArtPalette? p, {required Color fallback}) =>
+    p != null && p.chromatic ? auraFor(p, AuraBase.dark).tint : fallback;
 
 /// App-wide glow, following the song that is playing.
 final atmosphereGlowProvider = Provider<Color>((ref) => ref.watch(auraColorsProvider).tint);

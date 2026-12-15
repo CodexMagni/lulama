@@ -159,7 +159,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             height: 58,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.xxs),
+              // 58 = 8 + a 48 dp touch row + 2 (the pills themselves are 38).
+              padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.xs, AuraSpace.lg, 2),
               children: [
                 for (final t in LibTab.values)
                   Padding(

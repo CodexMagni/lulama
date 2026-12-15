@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/validators.dart';
 import '../theme/tokens.dart';
 
-enum NowPlayingLayout { orb, vinylArc, cinematic, capsule }
+enum NowPlayingLayout { coverFlow, orb, vinylArc, cinematic, capsule }
 
 enum ButtonStyleKind { glass, solid }
 
@@ -19,6 +19,7 @@ extension NowPlayingLayoutLabel on NowPlayingLayout {
         NowPlayingLayout.cinematic => 'Cinematic',
         NowPlayingLayout.capsule => 'Capsule',
         NowPlayingLayout.orb => 'Orb',
+        NowPlayingLayout.coverFlow => 'Cover-Flow',
       };
 }
 
@@ -142,15 +143,15 @@ class SkinConfig {
   int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
-/// The default layout: the Orb player, glass buttons and the pill
-/// navigation. Its colours are only a starting point: [skinProvider]
+/// The default layout: the Cover-Flow player, glass buttons and the orbit
+/// dock. Its colours are only a starting point: [skinProvider]
 /// always replaces them with Aura's (the playing song's artwork).
 const defaultLook = SkinConfig(
   name: 'LULAMA',
   tone: LulamaTokens.orchidInk,
   glow: LulamaTokens.plum,
   accent: LulamaTokens.mint,
-  player: NowPlayingLayout.orb,
+  player: NowPlayingLayout.coverFlow,
   // A floating dock of round icons; the open tab is a lit cream orb.
   nav: NavStyle.orbit,
 );

@@ -9,6 +9,7 @@ import '../../core/atmosphere/atmosphere_controller.dart';
 import '../../core/logic/validators.dart';
 import '../../data/models/track.dart';
 import '../../data/repositories/library_repository.dart';
+import '../../core/skins/skin_config.dart';
 import '../../data/repositories/settings_repository.dart';
 
 /// Bridge to the native home-screen widgets (android/…/LulamaWidgets.kt).
@@ -42,17 +43,20 @@ abstract final class WidgetBridge {
 }
 
 /// Colours for the widgets, from Settings → Home screen widgets.
-({int bg, int fg, int fg2, int accent, int onAccent, int alpha}) widgetColours(AppSettings s, Color artworkGlow) {
+/// [live] is the app's current look (skinProvider: the palette's colours);
+/// without it the saved layout's starting colours are used.
+({int bg, int fg, int fg2, int accent, int onAccent, int alpha}) widgetColours(AppSettings s, Color artworkGlow, {SkinConfig? live}) {
   int argb(Color c) => c.toARGB32();
+  final skin = live ?? s.skin;
   final alpha = (s.widgetOpacity * 255).round();
   switch (s.widgetStyle) {
     case 'dark':
-      return (bg: 0xFF121418, fg: 0xFFFFFFFF, fg2: 0xB3FFFFFF, accent: argb(s.skin.accent), onAccent: argb(s.skin.onAccent), alpha: alpha);
+      return (bg: 0xFF121418, fg: 0xFFFFFFFF, fg2: 0xB3FFFFFF, accent: argb(skin.accent), onAccent: argb(skin.onAccent), alpha: alpha);
     case 'light':
-      final accent = s.skin.glow;
+      final accent = skin.glow;
       return (bg: 0xFFF3F4F6, fg: 0xFF0B0D12, fg2: 0x990B0D12, accent: argb(accent), onAccent: argb(onColor(accent)), alpha: alpha);
     case 'transparent':
-      return (bg: 0xFF000000, fg: 0xFFFFFFFF, fg2: 0xCCFFFFFF, accent: argb(s.skin.accent), onAccent: argb(s.skin.onAccent), alpha: 0);
+      return (bg: 0xFF000000, fg: 0xFFFFFFFF, fg2: 0xCCFFFFFF, accent: argb(skin.accent), onAccent: argb(skin.onAccent), alpha: 0);
     case 'custom':
       final bg = Color(s.widgetBg);
       final accent = Color(s.widgetAccent);
@@ -66,8 +70,8 @@ abstract final class WidgetBridge {
         alpha: alpha,
       );
     default: // 'auto': follows the playing song's artwork, like the app.
-      final bg = Color.lerp(artworkGlow, s.skin.tone, 0.55)!;
-      return (bg: argb(bg), fg: 0xFFFFFFFF, fg2: 0xB3FFFFFF, accent: argb(s.skin.accent), onAccent: argb(s.skin.onAccent), alpha: alpha);
+      final bg = Color.lerp(artworkGlow, skin.tone, 0.55)!;
+      return (bg: argb(bg), fg: 0xFFFFFFFF, fg2: 0xB3FFFFFF, accent: argb(skin.accent), onAccent: argb(skin.onAccent), alpha: alpha);
   }
 }
 
@@ -111,7 +115,7 @@ class WidgetSync {
     final favs = lib.tracks.where((x) => x.liked).toList();
     final pl = ref.read(playlistsProvider).where((p) => p.id == s.widgetPlaylistId).firstOrNull;
     final plTracks = pl == null ? const <Track>[] : lib.resolve(pl.trackIds);
-    final c = widgetColours(s, ref.read(playerGlowProvider));
+    final c = widgetColours(s, ref.read(playerGlowProvider), live: ref.read(skinProvider));
     await WidgetBridge.update({
       'title': t?.title,
       'artist': t?.artist,

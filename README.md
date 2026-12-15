@@ -4,7 +4,7 @@ LULAMA is a private, offline music player for Android. It plays the music alread
 
 ## What it does
 
-- **Violet + Peach look:** deep aubergine, a violet glow, Peach Fuzz and cream, with serif-italic accents. One switch makes every screen take its colours from the artwork of the song that's playing instead. Text stays readable (WCAG AA) either way. Works on small phones, in landscape and on tablets, with large text and TalkBack.
+- **Its own look:** the Echo Mark logo and a hand-written *lulama* that writes itself in the intro; black-and-white Monochrome colours by default, with the album art as the only colour (or Midnight, Graphite, Ocean, Sunset, Forest, Video Violet, Violet + Peach, Monte Amber, Mesh Sky, Orchid Aura, plus your own accent as a HEX code); liquid-glass surfaces; and a Cover-Flow Now Playing. One switch makes every screen take its colours from the artwork of the song that's playing instead. Text stays readable (WCAG AA) either way. Works on small phones, in landscape and on tablets, with large text and TalkBack.
 - **Home:** a greeting, a search bar with Voice and Equaliser buttons, and Recent / Unplayed / Top pills.
 - **Now Playing:** a breathing orb whose light drifts with the music, with Equaliser, Sleep timer, Lock Mode and Lyrics floating around it. Swipe to skip or close, double-tap to seek, long-press for lyrics, sleep timer, EQ and more. Optional visualiser.
 - **Up Next timeline:** what played, what you added and what comes next. Drag to reorder, swipe to remove with Undo, save as a playlist. The queue comes back after a restart.
@@ -23,7 +23,7 @@ LULAMA has no account, no ads, no analytics, no trackers and makes no network ca
 - `flutter_app/`: the Android app (the product).
 - `docs/`: features, testing, release guide, store listing and privacy policy.
 - `CHANGELOG.md`: what changed in each version.
-- `src/`, `index.html`, `vite.config.ts`: the React/Vite web prototype (not part of the Android app).
+- `src/`, `index.html`, `vite.config.ts`: the React/Vite web prototype. **Not production**: an early design sketch, not part of the Android app. It needs no API keys and makes no network calls (`npm install`, `npm run build`).
 - `expo_app/`: an unused stub (see `docs/IMPROVEMENTS.md`).
 - `flutter_app/RUN_ANDROID.md`: detailed Android setup and phone instructions.
 

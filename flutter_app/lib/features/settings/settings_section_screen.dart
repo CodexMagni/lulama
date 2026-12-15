@@ -18,10 +18,13 @@ import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/atmosphere_background.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/glass.dart';
+import '../../data/repositories/backup_file.dart';
 import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../library/folders_screen.dart';
 import '../now_playing/visualiser.dart';
+import 'palette_picker.dart';
 import 'settings_widgets.dart';
 
 /// The pages behind the Settings hub. The enum name is the route:
@@ -96,9 +99,10 @@ List<Widget> _appearance(BuildContext context, WidgetRef ref) {
         subtitle: s.motion.reduce ? 'Reduced' : s.motion.style.label,
         onTap: () => context.push('/motion'),
       ),
+      const PalettePicker(),
       SettingsToggle(
         title: 'Colour from artwork',
-        subtitle: 'Screens take their colours from the song that is playing. Off: LULAMA\'s own Violet + Peach.',
+        subtitle: 'Screens take their colours from the song that is playing. Off: the colours picked above.',
         value: s.colourFromArtwork,
         onChanged: (v) => _set(ref, (x) => x.copyWith(colourFromArtwork: v)),
       ),
@@ -167,7 +171,7 @@ List<Widget> _playback(BuildContext context, WidgetRef ref) {
       ),
       SettingsToggle(
         title: 'Resume long tracks',
-        subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped',
+        subtitle: 'Mixes, audiobooks and podcasts of 20 minutes or more start where you stopped. Off: every song starts from the beginning.',
         value: s.resumeLongTracks,
         onChanged: (v) => _set(ref, (x) => x.copyWith(resumeLongTracks: v)),
       ),
@@ -417,6 +421,12 @@ Future<void> _exportBackup(WidgetRef ref) async {
     'db': await ref.read(dbProvider).exportBackup(),
   };
   final dir = await getTemporaryDirectory();
+  // Earlier exports stay in the app's cache only until the next one.
+  for (final old in dir.listSync().whereType<File>().where((f) => p.basename(f.path).startsWith('lulama_backup_'))) {
+    try {
+      old.deleteSync();
+    } catch (_) {}
+  }
   final f = File(p.join(dir.path, 'lulama_backup_${DateFormat('yyyyMMdd').format(DateTime.now())}.json'));
   await f.writeAsString(jsonEncode(data));
   await SharePlus.instance.share(ShareParams(files: [XFile(f.path)], subject: 'LULAMA backup'));
@@ -425,17 +435,54 @@ Future<void> _exportBackup(WidgetRef ref) async {
 Future<void> _importBackup(BuildContext context, WidgetRef ref) async {
   final res = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
   final path = res.isEmpty ? null : res.first.path;
-  if (path == null) return;
+  if (path == null || !context.mounted) return;
+  // Read and check the whole file first: nothing changes unless it is a
+  // complete backup and the person confirms.
+  final ParsedBackup backup;
   try {
-    final data = jsonDecode(await File(path).readAsString()) as Map<String, dynamic>;
-    if (data['lulama_backup'] != 1) throw const FormatException('not a LULAMA backup');
-    await ref.read(dbProvider).importBackup(Map<String, Object?>.from(data['db'] as Map));
-    final restored = AppSettings.fromJson(Map<String, dynamic>.from(data['settings'] as Map));
-    ref.read(settingsProvider.notifier).replace(restored.copyWith(onboarded: true));
+    backup = parseBackup(await File(path).readAsString());
+  } on FormatException catch (e) {
+    if (context.mounted) showToast(context, e.message);
+    return;
+  } catch (_) {
+    if (context.mounted) showToast(context, "That file can't be opened.");
+    return;
+  }
+  if (!context.mounted) return;
+  final ok = await confirmRestore(context, backup);
+  if (ok != true || !context.mounted) return;
+  try {
+    await ref.read(dbProvider).importBackup(backup.db);
+    ref.read(settingsProvider.notifier).replace(backup.settings.copyWith(onboarded: true));
     await ref.read(libraryProvider.notifier).load();
     await ref.read(playlistsProvider.notifier).reload();
     if (context.mounted) showToast(context, 'Backup restored');
   } catch (_) {
-    if (context.mounted) showToast(context, 'That file isn\'t a LULAMA backup');
+    if (context.mounted) showToast(context, "The backup couldn't be restored. Your data was not changed.");
   }
 }
+
+/// "Replace everything with this backup?" with what the file holds.
+/// Returns true only when Restore is tapped.
+Future<bool?> confirmRestore(BuildContext context, ParsedBackup b) => showLulamaSheet<bool>(
+      context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(AuraSpace.lg),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Restore this backup?', style: T.display(22)),
+          const SizedBox(height: AuraSpace.xs),
+          if (b.created != null)
+            Text('Made ${DateFormat.yMMMd().add_Hm().format(b.created!.toLocal())}', style: T.body(14, color: Aura.of(ctx).text2)),
+          Text(b.summary, style: T.body(14, color: Aura.of(ctx).text2)),
+          const SizedBox(height: AuraSpace.xs),
+          Text('It replaces your current settings, playlists, lyrics and listening stats. Your music files are not touched.',
+              style: T.body(14, color: Aura.of(ctx).text)),
+          const SizedBox(height: AuraSpace.md),
+          Row(children: [
+            Expanded(child: GlassPill(key: const ValueKey('restore-cancel'), label: 'Cancel', expand: true, height: 52, onTap: () => Navigator.pop(ctx, false))),
+            const SizedBox(width: AuraSpace.sm),
+            Expanded(child: LimePill(key: const ValueKey('restore-ok'), label: 'Restore', expand: true, onTap: () => Navigator.pop(ctx, true))),
+          ]),
+        ]),
+      ),
+    );

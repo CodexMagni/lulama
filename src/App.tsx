@@ -374,7 +374,7 @@ const LulamaShell: React.FC = () => {
                 className="text-xs font-semibold tabular-nums"
                 style={{ color: skin.accent }}
               >
-                +{bassDb} dB
+                {bassDb > 0 ? `+${bassDb} dB` : "Off"}
               </span>
             </div>
             <input

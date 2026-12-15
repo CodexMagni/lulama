@@ -84,7 +84,7 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
     final h = MediaQuery.sizeOf(context).height;
 
     return Scaffold(
-      backgroundColor: settings.skin.tone,
+      backgroundColor: ref.watch(skinProvider).tone,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onVerticalDragUpdate: (d) => setState(() => _drag = (_drag - d.delta.dy).clamp(0, h * 0.4)),
