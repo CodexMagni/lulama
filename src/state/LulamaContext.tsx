@@ -339,7 +339,7 @@ export const LulamaProvider: React.FC<{ children: React.ReactNode }> = ({
   const [eqPresetId, setEqPresetId] = useState<string>(
     persisted.eqPresetId ?? 'bass-boost',
   );
-  const [bassDb, setBassDbState] = useState<number>(persisted.bassDb ?? 9);
+  const [bassDb, setBassDbState] = useState<number>(persisted.bassDb ?? 0);
   const [eqBands, setEqBands] = useState<[number, number, number, number, number]>(
     persisted.eqBands ?? [9, 5, 0, 0, 1],
   );

@@ -23,7 +23,7 @@ LULAMA has no account, no ads, no analytics, no trackers and makes no network ca
 - `flutter_app/`: the Android app (the product).
 - `docs/`: features, testing, release guide, store listing and privacy policy.
 - `CHANGELOG.md`: what changed in each version.
-- `src/`, `index.html`, `vite.config.ts`: the React/Vite web prototype (not part of the Android app).
+- `src/`, `index.html`, `vite.config.ts`: the React/Vite web prototype. **Not production**: an early design sketch, not part of the Android app. It needs no API keys and makes no network calls (`npm install`, `npm run build`).
 - `expo_app/`: an unused stub (see `docs/IMPROVEMENTS.md`).
 - `flutter_app/RUN_ANDROID.md`: detailed Android setup and phone instructions.
 
