@@ -77,6 +77,21 @@ abstract final class AuraMotion {
 
 enum AuraBase { dark, light }
 
+/// LULAMA's fixed colour sets. [videoViolet] is the signature look.
+enum AuraPalette {
+  videoViolet('Video Violet'),
+  violetPeach('Violet + Peach'),
+  monteAmber('Monte Amber'),
+  meshSky('Mesh Sky'),
+  orchid('Orchid Aura');
+
+  const AuraPalette(this.label);
+  final String label;
+
+  static AuraPalette byName(Object? name) =>
+      values.firstWhere((p) => p.name == name, orElse: () => videoViolet);
+}
+
 /// Text and surface colours for one base, plus the accent and a faint
 /// artwork tint. Built by [AuraColors.resolve]; animate with [lerp].
 @immutable
@@ -179,6 +194,101 @@ class AuraColors {
       warm: peach,
     );
   }
+
+  // Video Violet: royal violet light on violet-black, lavender and rose.
+  static const violetNight = Color(0xFF0D0819);
+  static const royalViolet = Color(0xFF6D28D9);
+  static const softLavender = Color(0xFFA78BFA);
+  static const rose = Color(0xFFF472B6);
+
+  /// A fixed look: [background], a [glow] behind content, an [accent], the
+  /// [primary] colour of main buttons and a [warm] second light.
+  static AuraColors _fixed({
+    required Color background,
+    required Color glow,
+    required Color accent,
+    required Color onAccent,
+    required Color primary,
+    required Color onPrimary,
+    required Color warm,
+    required Color text,
+    required Color text2Ink,
+    Color raisedBase = const Color(0xFF1C1A22),
+  }) {
+    final card = Color.alphaBlend(glow.withValues(alpha: 0.16), Color.alphaBlend(text.withValues(alpha: 0.04), background));
+    final raised = Color.alphaBlend(glow.withValues(alpha: 0.18), raisedBase);
+    final text2 = Color.alphaBlend(text2Ink.withValues(alpha: 0.8), background);
+    return AuraColors(
+      base: AuraBase.dark,
+      background: background,
+      card: card,
+      raised: raised,
+      text: text,
+      text2: text2,
+      text3: text.withValues(alpha: 0.38),
+      hairline: text.withValues(alpha: 0.16),
+      accent: accent,
+      onAccent: onAccent,
+      tint: _quietTint(glow, background, text2),
+      danger: const Color(0xFFFF8A7A),
+      primary: primary,
+      onPrimary: onPrimary,
+      warm: warm,
+    );
+  }
+
+  /// The colours of one of LULAMA's fixed looks.
+  static AuraColors palette(AuraPalette p) => switch (p) {
+        AuraPalette.videoViolet => _fixed(
+            background: violetNight,
+            glow: royalViolet,
+            accent: softLavender,
+            onAccent: const Color(0xFF160B2E),
+            primary: Colors.white,
+            onPrimary: const Color(0xFF160B2E),
+            warm: rose,
+            text: const Color(0xFFFBF8FF),
+            text2Ink: const Color(0xFFE4DCFF),
+            raisedBase: const Color(0xFF1A1030),
+          ),
+        AuraPalette.violetPeach => violetPeach(),
+        AuraPalette.monteAmber => _fixed(
+            background: const Color(0xFF09090D),
+            glow: const Color(0xFFFB923C),
+            accent: const Color(0xFFFB923C),
+            onAccent: const Color(0xFF1A0F05),
+            primary: const Color(0xFFFFF7ED),
+            onPrimary: const Color(0xFF1A0F05),
+            warm: const Color(0xFFFDE68A),
+            text: const Color(0xFFFFF9F2),
+            text2Ink: const Color(0xFFF3E4D2),
+            raisedBase: const Color(0xFF17151A),
+          ),
+        AuraPalette.meshSky => _fixed(
+            background: const Color(0xFF0A1020),
+            glow: const Color(0xFF60A5FA),
+            accent: const Color(0xFF60A5FA),
+            onAccent: const Color(0xFF06101F),
+            primary: const Color(0xFFF8FAFC),
+            onPrimary: const Color(0xFF0A1020),
+            warm: const Color(0xFFFCD34D),
+            text: const Color(0xFFF8FAFC),
+            text2Ink: const Color(0xFFD6E4F5),
+            raisedBase: const Color(0xFF121A2C),
+          ),
+        AuraPalette.orchid => _fixed(
+            background: const Color(0xFF171317),
+            glow: brandSeed,
+            accent: const Color(0xFFA7E8D7),
+            onAccent: const Color(0xFF171317),
+            primary: const Color(0xFFA7E8D7),
+            onPrimary: const Color(0xFF171317),
+            warm: const Color(0xFFC2389F),
+            text: const Color(0xFFF7F2F6),
+            text2Ink: const Color(0xFFE6D8E3),
+            raisedBase: const Color(0xFF221C22),
+          ),
+      };
 
   static AuraColors resolve({required AuraBase base, Color? artwork}) {
     final dark = base == AuraBase.dark;
@@ -382,7 +492,7 @@ class Aura extends InheritedWidget {
   final AuraColors colors;
   final bool reduceMotion;
 
-  static final _fallback = AuraColors.violetPeach();
+  static final _fallback = AuraColors.palette(AuraPalette.videoViolet);
 
   static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
 

@@ -14,10 +14,12 @@ final auraBaseProvider = Provider<AuraBase>((ref) => AuraBase.dark);
 AuraColors auraFor(ArtPalette? p, AuraBase base) =>
     AuraColors.resolve(base: base, artwork: p != null && p.chromatic ? p.vibrant : null);
 
-/// The whole app's colours: Violet + Peach, or (with "Colour from artwork"
-/// on) following the song that is playing.
+/// The whole app's colours: the chosen palette (Video Violet unless changed),
+/// or (with "Colour from artwork" on) following the song that is playing.
 final auraColorsProvider = Provider<AuraColors>((ref) {
-  if (!ref.watch(settingsProvider.select((s) => s.colourFromArtwork))) return AuraColors.violetPeach();
+  if (!ref.watch(settingsProvider.select((s) => s.colourFromArtwork))) {
+    return AuraColors.palette(AuraPalette.byName(ref.watch(settingsProvider.select((s) => s.palette))));
+  }
   final base = ref.watch(auraBaseProvider);
   final t = ref.watch(currentTrackProvider);
   if (t == null) return AuraColors.resolve(base: base);

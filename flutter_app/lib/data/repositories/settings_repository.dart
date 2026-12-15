@@ -39,6 +39,7 @@ class AppSettings {
     this.sleepFade = true,
     this.resumeLongTracks = true,
     this.colourFromArtwork = false,
+    this.palette = 'videoViolet',
     this.normalise = false,
     this.visualiser = 'off',
     this.lockKeepAwake = true,
@@ -106,6 +107,9 @@ class AppSettings {
   /// Screens take their colours from the playing song's artwork instead of
   /// Violet + Peach.
   final bool colourFromArtwork;
+
+  /// The fixed colour set (an [AuraPalette] name) when not following artwork.
+  final String palette;
 
   /// Even out loudness using ReplayGain tags (turns loud songs down).
   final bool normalise;
@@ -186,6 +190,7 @@ class AppSettings {
     bool? sleepFade,
     bool? resumeLongTracks,
     bool? colourFromArtwork,
+    String? palette,
     bool? normalise,
     String? visualiser,
     bool? lockKeepAwake,
@@ -239,6 +244,7 @@ class AppSettings {
         sleepFade: sleepFade ?? this.sleepFade,
         resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
         colourFromArtwork: colourFromArtwork ?? this.colourFromArtwork,
+        palette: palette ?? this.palette,
         normalise: normalise ?? this.normalise,
         visualiser: visualiser ?? this.visualiser,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
@@ -293,6 +299,7 @@ class AppSettings {
         'sleepFade': sleepFade,
         'resumeLongTracks': resumeLongTracks,
         'colourFromArtwork': colourFromArtwork,
+        'palette': palette,
         'normalise': normalise,
         'visualiser': visualiser,
         'lockKeepAwake': lockKeepAwake,
@@ -351,6 +358,7 @@ class AppSettings {
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLongTracks'] as bool? ?? d.resumeLongTracks,
       colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
+      palette: j['palette'] as String? ?? d.palette,
       normalise: j['normalise'] as bool? ?? d.normalise,
       visualiser: j['visualiser'] as String? ?? d.visualiser,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,

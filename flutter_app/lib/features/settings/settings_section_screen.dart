@@ -22,6 +22,7 @@ import '../../data/repositories/library_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../library/folders_screen.dart';
 import '../now_playing/visualiser.dart';
+import 'palette_picker.dart';
 import 'settings_widgets.dart';
 
 /// The pages behind the Settings hub. The enum name is the route:
@@ -96,9 +97,10 @@ List<Widget> _appearance(BuildContext context, WidgetRef ref) {
         subtitle: s.motion.reduce ? 'Reduced' : s.motion.style.label,
         onTap: () => context.push('/motion'),
       ),
+      const PalettePicker(),
       SettingsToggle(
         title: 'Colour from artwork',
-        subtitle: 'Screens take their colours from the song that is playing. Off: LULAMA\'s own Violet + Peach.',
+        subtitle: 'Screens take their colours from the song that is playing. Off: the colours picked above.',
         value: s.colourFromArtwork,
         onChanged: (v) => _set(ref, (x) => x.copyWith(colourFromArtwork: v)),
       ),
