@@ -77,8 +77,15 @@ abstract final class AuraMotion {
 
 enum AuraBase { dark, light }
 
-/// LULAMA's fixed colour sets. [videoViolet] is the signature look.
+/// LULAMA's fixed colour sets. [monochrome] is the signature look: black,
+/// white and greys, with colour coming only from the album art.
 enum AuraPalette {
+  monochrome('Monochrome'),
+  midnight('Midnight'),
+  graphite('Graphite'),
+  ocean('Ocean'),
+  sunset('Sunset'),
+  forest('Forest'),
   videoViolet('Video Violet'),
   violetPeach('Violet + Peach'),
   monteAmber('Monte Amber'),
@@ -89,7 +96,7 @@ enum AuraPalette {
   final String label;
 
   static AuraPalette byName(Object? name) =>
-      values.firstWhere((p) => p.name == name, orElse: () => videoViolet);
+      values.firstWhere((p) => p.name == name, orElse: () => monochrome);
 }
 
 /// Text and surface colours for one base, plus the accent and a faint
@@ -237,8 +244,124 @@ class AuraColors {
     );
   }
 
+  // Monochrome: pure black, white and three greys.
+  static const monoBlack = Color(0xFF080808);
+  static const monoSurface = Color(0xFF111111);
+  static const monoRaised = Color(0xFF1C1C1C);
+  static const monoBorder = Color(0xFF292929);
+
+  /// Secondary text. Lighter than the #777 in the brief, which reads at
+  /// only 4.4:1 on black and 3.6:1 on raised cards; this passes AA on all.
+  static const monoGrey = Color(0xFFA3A3A3);
+
+  /// LULAMA's own look: luxury minimalism in black and white. The album
+  /// art (in the blurred background) is the only colour.
+  static AuraColors monochrome() => AuraColors(
+        base: AuraBase.dark,
+        background: monoBlack,
+        card: monoSurface,
+        raised: monoRaised,
+        text: Colors.white,
+        text2: monoGrey,
+        text3: Colors.white.withValues(alpha: 0.38),
+        hairline: monoBorder,
+        accent: Colors.white,
+        onAccent: monoBlack,
+        tint: _quietTint(const Color(0xFF3A3A3A), monoBlack, monoGrey),
+        danger: const Color(0xFFFF8A7A),
+        primary: Colors.white,
+        onPrimary: monoBlack,
+        warm: const Color(0xFF6B6B6B),
+      );
+
+  /// These colours with [c] as the accent (the user's own HEX colour): made
+  /// readable on the page and cards, and used for the glow behind content.
+  AuraColors withAccent(Color c) {
+    final a = readableOn(readableOn(c.withValues(alpha: 1), background), card);
+    final on = contrast(a, Colors.white) >= contrast(a, const Color(0xFF111111)) ? Colors.white : const Color(0xFF111111);
+    final primaryFollows = primary == accent;
+    return AuraColors(
+      base: base,
+      background: background,
+      card: card,
+      raised: raised,
+      text: text,
+      text2: text2,
+      text3: text3,
+      hairline: hairline,
+      accent: a,
+      onAccent: on,
+      tint: _quietTint(_soft(c, isDark), background, text2),
+      danger: danger,
+      primary: primaryFollows ? a : primary,
+      onPrimary: primaryFollows ? on : onPrimary,
+      warm: warm,
+    );
+  }
+
   /// The colours of one of LULAMA's fixed looks.
   static AuraColors palette(AuraPalette p) => switch (p) {
+        AuraPalette.monochrome => monochrome(),
+        AuraPalette.midnight => _fixed(
+            background: const Color(0xFF070B14),
+            glow: const Color(0xFF1E3A8A),
+            accent: const Color(0xFF93C5FD),
+            onAccent: const Color(0xFF07152B),
+            primary: const Color(0xFFF1F5FF),
+            onPrimary: const Color(0xFF070B14),
+            warm: const Color(0xFFA5B4FC),
+            text: const Color(0xFFF5F8FF),
+            text2Ink: const Color(0xFFD3DCF0),
+            raisedBase: const Color(0xFF111827),
+          ),
+        AuraPalette.graphite => _fixed(
+            background: const Color(0xFF121214),
+            glow: const Color(0xFF52525B),
+            accent: const Color(0xFFD4D4D8),
+            onAccent: const Color(0xFF121214),
+            primary: const Color(0xFFFAFAFA),
+            onPrimary: const Color(0xFF121214),
+            warm: const Color(0xFFA1A1AA),
+            text: const Color(0xFFFAFAFA),
+            text2Ink: const Color(0xFFE4E4E7),
+            raisedBase: const Color(0xFF1E1E21),
+          ),
+        AuraPalette.ocean => _fixed(
+            background: const Color(0xFF041417),
+            glow: const Color(0xFF0E7490),
+            accent: const Color(0xFF5EEAD4),
+            onAccent: const Color(0xFF04201C),
+            primary: const Color(0xFFF0FDFA),
+            onPrimary: const Color(0xFF041417),
+            warm: const Color(0xFF7DD3FC),
+            text: const Color(0xFFF0FDFA),
+            text2Ink: const Color(0xFFCCEDEA),
+            raisedBase: const Color(0xFF0B2227),
+          ),
+        AuraPalette.sunset => _fixed(
+            background: const Color(0xFF140A0C),
+            glow: const Color(0xFFE11D48),
+            accent: const Color(0xFFFDBA74),
+            onAccent: const Color(0xFF2A1205),
+            primary: const Color(0xFFFFF7ED),
+            onPrimary: const Color(0xFF140A0C),
+            warm: const Color(0xFFF472B6),
+            text: const Color(0xFFFFF7F3),
+            text2Ink: const Color(0xFFF5DDD5),
+            raisedBase: const Color(0xFF22141A),
+          ),
+        AuraPalette.forest => _fixed(
+            background: const Color(0xFF08120C),
+            glow: const Color(0xFF166534),
+            accent: const Color(0xFF86EFAC),
+            onAccent: const Color(0xFF052012),
+            primary: const Color(0xFFF0FDF4),
+            onPrimary: const Color(0xFF08120C),
+            warm: const Color(0xFFD9F99D),
+            text: const Color(0xFFF3FBF5),
+            text2Ink: const Color(0xFFD3EBDB),
+            raisedBase: const Color(0xFF102018),
+          ),
         AuraPalette.videoViolet => _fixed(
             background: violetNight,
             glow: royalViolet,
@@ -492,7 +615,7 @@ class Aura extends InheritedWidget {
   final AuraColors colors;
   final bool reduceMotion;
 
-  static final _fallback = AuraColors.palette(AuraPalette.videoViolet);
+  static final _fallback = AuraColors.palette(AuraPalette.monochrome);
 
   static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
 

@@ -173,7 +173,7 @@ class ContinueListeningCard extends ConsumerWidget {
     final t = current ?? last;
     if (t == null) return const SizedBox.shrink();
     final skin = ref.watch(skinProvider);
-    final glow = glowFor(ref.watch(paletteProvider(t)).value);
+    final glow = glowFor(ref.watch(paletteProvider(t)).value, fallback: skin.glow);
     final playing = current != null && (ref.watch(playingProvider).value ?? false);
 
     void play() {

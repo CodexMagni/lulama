@@ -71,9 +71,9 @@ void main() {
       expect(AppSettings.fromJson(const {}).colourFromArtwork, isFalse, reason: 'older saved settings');
     });
 
-    test('off: the chosen palette (Video Violet first); on: the artwork look', () async {
+    test('off: the chosen palette (Monochrome first); on: the artwork look', () async {
       final c = await _container();
-      expect(c.read(auraColorsProvider), AuraColors.palette(AuraPalette.videoViolet));
+      expect(c.read(auraColorsProvider), AuraColors.palette(AuraPalette.monochrome));
       c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'violetPeach'));
       expect(c.read(auraColorsProvider), AuraColors.violetPeach());
       c.read(settingsProvider.notifier).update((s) => s.copyWith(colourFromArtwork: true));

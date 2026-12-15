@@ -57,12 +57,12 @@ ProviderContainer _reopen(SharedPreferences prefs) {
 
 void main() {
   group('Aura replaces the fixed designs', () {
-    test('the default look is the Cover-Flow player in Video Violet', () async {
+    test('the default look is the Cover-Flow player in Monochrome', () async {
       final c = await _container({});
       final skin = c.read(skinProvider);
-      final aura = AuraColors.palette(AuraPalette.videoViolet);
+      final aura = AuraColors.palette(AuraPalette.monochrome);
       expect(skin.nav, NavStyle.orbit);
-      expect(skin.glow2, AuraColors.rose, reason: 'the warm second light');
+      expect(skin.glow2, aura.warm, reason: 'the second light');
       expect(skin.player, NowPlayingLayout.coverFlow);
       expect(skin.tone, aura.background);
       expect(skin.accent, aura.accent);
@@ -78,7 +78,7 @@ void main() {
       final c = await _container({_settingsKey: jsonEncode(old.toJson())});
       expect(c.read(skinProvider).player, NowPlayingLayout.capsule);
       expect(c.read(skinProvider).accent, isNot(const Color(0xFFF25BAA)));
-      expect(c.read(skinProvider).tone, AuraColors.violetNight);
+      expect(c.read(skinProvider).tone, AuraColors.monoBlack);
       c.read(settingsProvider.notifier).update((s) => s.copyWith(skin: s.skin.copyWith(nav: NavStyle.orbit)));
       expect(_reopen(c.read(prefsProvider)).read(skinProvider).nav, NavStyle.orbit);
     });

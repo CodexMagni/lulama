@@ -39,7 +39,8 @@ class AppSettings {
     this.sleepFade = true,
     this.resumeLongTracks = false,
     this.colourFromArtwork = false,
-    this.palette = 'videoViolet',
+    this.palette = 'monochrome',
+    this.accentHex = '',
     this.normalise = false,
     this.visualiser = 'off',
     this.lockKeepAwake = true,
@@ -108,11 +109,17 @@ class AppSettings {
   final bool resumeLongTracks;
 
   /// Screens take their colours from the playing song's artwork instead of
-  /// Violet + Peach.
+  /// the chosen palette.
   final bool colourFromArtwork;
 
   /// The fixed colour set (an [AuraPalette] name) when not following artwork.
+  /// Saved as 'palette2': Monochrome became the default, so the old key
+  /// (which always held Video Violet unless changed) is no longer read.
   final String palette;
+
+  /// The user's own accent colour as '#RRGGBB' on top of the palette;
+  /// empty for the palette's own accent.
+  final String accentHex;
 
   /// Even out loudness using ReplayGain tags (turns loud songs down).
   final bool normalise;
@@ -194,6 +201,7 @@ class AppSettings {
     bool? resumeLongTracks,
     bool? colourFromArtwork,
     String? palette,
+    String? accentHex,
     bool? normalise,
     String? visualiser,
     bool? lockKeepAwake,
@@ -248,6 +256,7 @@ class AppSettings {
         resumeLongTracks: resumeLongTracks ?? this.resumeLongTracks,
         colourFromArtwork: colourFromArtwork ?? this.colourFromArtwork,
         palette: palette ?? this.palette,
+        accentHex: accentHex ?? this.accentHex,
         normalise: normalise ?? this.normalise,
         visualiser: visualiser ?? this.visualiser,
         lockKeepAwake: lockKeepAwake ?? this.lockKeepAwake,
@@ -302,7 +311,8 @@ class AppSettings {
         'sleepFade': sleepFade,
         'resumeLong2': resumeLongTracks,
         'colourFromArtwork': colourFromArtwork,
-        'palette': palette,
+        'palette2': palette,
+        'accentHex': accentHex,
         'normalise': normalise,
         'visualiser': visualiser,
         'lockKeepAwake': lockKeepAwake,
@@ -361,7 +371,8 @@ class AppSettings {
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLong2'] as bool? ?? d.resumeLongTracks,
       colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
-      palette: j['palette'] as String? ?? d.palette,
+      palette: j['palette2'] as String? ?? d.palette,
+      accentHex: j['accentHex'] as String? ?? d.accentHex,
       normalise: j['normalise'] as bool? ?? d.normalise,
       visualiser: j['visualiser'] as String? ?? d.visualiser,
       lockKeepAwake: j['lockKeepAwake'] as bool? ?? d.lockKeepAwake,

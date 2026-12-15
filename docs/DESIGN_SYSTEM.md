@@ -52,11 +52,28 @@ Every palette is dark and passes WCAG AA for `text`, `text2` and `accent` on eve
 
 | Palette | Background | Glow | Accent | Main buttons | Warm light |
 |---|---|---|---|---|---|
-| **Video Violet** (default) | `#0D0819` | royal violet `#6D28D9` | lavender `#A78BFA` | white | rose `#F472B6` |
+| **Monochrome** (default) | `#080808` (cards `#111111`, sheets `#1C1C1C`, borders `#292929`) | grey | white | white | grey |
+| Midnight | `#070B14` | navy `#1E3A8A` | `#93C5FD` | white | periwinkle |
+| Graphite | `#121214` | `#52525B` | `#D4D4D8` | white | `#A1A1AA` |
+| Ocean | `#041417` | teal `#0E7490` | `#5EEAD4` | white | sky |
+| Sunset | `#140A0C` | rose `#E11D48` | `#FDBA74` | warm white | pink |
+| Forest | `#08120C` | `#166534` | `#86EFAC` | white | lime |
+| Video Violet | `#0D0819` | royal violet `#6D28D9` | lavender `#A78BFA` | white | rose `#F472B6` |
 | Violet + Peach | `#120A19` | Pantone Violet | Peach Fuzz `#FFBE98` | cream | Peach Fuzz |
 | Monte Amber | `#09090D` | `#FB923C` | `#FB923C` | warm white | gold `#FDE68A` |
 | Mesh Sky | `#0A1020` | sky `#60A5FA` | `#60A5FA` | white | sun `#FCD34D` |
 | Orchid Aura | `#171317` | plum `#64165D` | mint `#A7E8D7` | mint | magenta |
+
+Monochrome's secondary text is `#A3A3A3`, not the `#777777` of the brief: `#777` reads at
+only 4.4:1 on black and 3.6:1 on `#1C1C1C`, below AA. In Monochrome the only colour comes from
+the album art (the blurred background). Songs with black-and-white or no art glow in the
+palette's own colour (`glowFor(p, fallback:)`), never in the old brand purple.
+
+**Your accent colour:** under the palettes, a HEX field (`AccentHexField`, setting
+`accentHex`) puts the user's own colour on top of any palette via `AuraColors.withAccent`,
+which lifts it until it reads at 4.5:1 on the page and cards. Reset returns to the palette's
+accent. The palette is saved as `palette2`, so phones that had the old default switch to
+Monochrome once.
 
 Apple Pearl (a light palette) is not included yet. Not every screen reads its colours from
 Aura, so a light background would leave white text on light glass in places.

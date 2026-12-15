@@ -4,7 +4,7 @@ LULAMA is a private, offline music player for Android. It plays the music alread
 
 ## What it does
 
-- **Its own look:** the Echo Mark logo and a hand-written *lulama* that writes itself in the intro; Video Violet colours by default (or Violet + Peach, Monte Amber, Mesh Sky, Orchid Aura); liquid-glass surfaces; and a Cover-Flow Now Playing. One switch makes every screen take its colours from the artwork of the song that's playing instead. Text stays readable (WCAG AA) either way. Works on small phones, in landscape and on tablets, with large text and TalkBack.
+- **Its own look:** the Echo Mark logo and a hand-written *lulama* that writes itself in the intro; black-and-white Monochrome colours by default, with the album art as the only colour (or Midnight, Graphite, Ocean, Sunset, Forest, Video Violet, Violet + Peach, Monte Amber, Mesh Sky, Orchid Aura, plus your own accent as a HEX code); liquid-glass surfaces; and a Cover-Flow Now Playing. One switch makes every screen take its colours from the artwork of the song that's playing instead. Text stays readable (WCAG AA) either way. Works on small phones, in landscape and on tablets, with large text and TalkBack.
 - **Home:** a greeting, a search bar with Voice and Equaliser buttons, and Recent / Unplayed / Top pills.
 - **Now Playing:** a breathing orb whose light drifts with the music, with Equaliser, Sleep timer, Lock Mode and Lyrics floating around it. Swipe to skip or close, double-tap to seek, long-press for lyrics, sleep timer, EQ and more. Optional visualiser.
 - **Up Next timeline:** what played, what you added and what comes next. Drag to reorder, swipe to remove with Undo, save as a playlist. The queue comes back after a restart.

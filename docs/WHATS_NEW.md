@@ -11,7 +11,21 @@ be tested on a computer and needs checking on a phone.
 
 ---
 
-## New identity: Echo Mark, Video Violet, liquid glass, Cover-Flow (newest)
+## Monochrome and Theme Studio colours (newest)
+
+- **Monochrome is the default look:** black `#080808`, cards `#111111`, sheets `#1C1C1C`,
+  borders `#292929`, white text and buttons. The album art is the only colour. Secondary text is
+  `#A3A3A3` rather than `#777`, which failed the 4.5:1 readability rule.
+- **Presets:** Midnight, Graphite, Ocean, Sunset and Forest join Video Violet (the purple one) and
+  the earlier palettes in Settings → Appearance → Colours.
+- **Your accent colour:** type any HEX code (like `#FF5A5F`); it is made readable on dark
+  automatically. Reset brings back the palette's own accent.
+- **Fixed:** Home, Album, Lock, Sleep timer and the home-screen widgets used the old saved colours
+  instead of the chosen palette, and art-less songs glowed purple. They now follow the palette.
+- Tests: `test/palettes_test.dart` (contrast for every palette and HEX accents, saving, the HEX
+  field, glow fallback, widget colours).
+
+## New identity: Echo Mark, Video Violet, liquid glass, Cover-Flow
 
 LULAMA has a new face. It's built from `LULAMA_DESIGN_PROMPT.md`, in the Android app only.
 
