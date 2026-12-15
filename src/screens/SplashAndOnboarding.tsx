@@ -3,6 +3,7 @@ import { Disc3, FolderOpen, Music2, Sparkles } from 'lucide-react';
 import { GlassCircleButton, LimePillButton } from '../components/GlassUI';
 import { LulamaMark } from '../components/LulamaLogo';
 import { PhoneMusicPickerButtons } from '../components/PhoneMusicPicker';
+import { rgbaFromHex } from '../core/atmosphere';
 import { DEFAULT_PERSON_ART } from '../core/brand';
 import { spacedWordmark } from '../core/identity';
 import { useLulama } from '../state/LulamaContext';
@@ -18,30 +19,40 @@ export const SplashScreen: React.FC = () => {
         src={DEFAULT_PERSON_ART}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-30 scale-110"
-        style={{ filter: 'blur(26px)' }}
+        className="absolute inset-0 w-full h-full object-cover opacity-28 scale-110"
+        style={{ filter: 'blur(30px)' }}
       />
       <div
         aria-hidden="true"
         className="absolute inset-0"
         style={{
-          background:
-            'radial-gradient(circle at 50% 44%, rgba(21,88,201,0.34) 0%, rgba(3,4,7,0.92) 64%, #030407 100%)',
+          background: [
+            `radial-gradient(circle at 75% 24%, ${rgbaFromHex(skin.accent, 0.32)} 0%, transparent 48%)`,
+            `radial-gradient(circle at 30% 42%, ${rgbaFromHex(skin.glow, 0.45)} 0%, transparent 56%)`,
+            `linear-gradient(180deg, rgba(18,10,25,0.4) 0%, ${skin.tone} 92%)`,
+          ].join(', '),
         }}
       />
       <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <LulamaMark size={48} accentColor={skin.accent} />
-        <div className="mt-6 text-xl font-light text-white tracking-[0.42em]">
+        <div
+          className="w-20 h-20 rounded-[28px] flex items-center justify-center border border-[#FFE5D6]/25 backdrop-blur-xl shadow-2xl"
+          style={{ backgroundColor: 'rgba(255, 244, 238, 0.08)' }}
+        >
+          <LulamaMark size={40} accentColor={skin.accent} />
+        </div>
+        <div className="mt-6 text-xl font-light text-[#FFF9F6] tracking-[0.42em]">
           {spacedWordmark(identity.appName)}
         </div>
-        <div className="mt-2.5 text-[11px] text-white/60 tracking-[0.24em] uppercase">
-          YOUR MUSIC · YOUR WAY
+        <div className="mt-2.5 text-sm text-[#E5D9F2]/75 tracking-wide">
+          Your music. <span className="font-editorial text-lg text-[#FFBE98]">Your way.</span>
         </div>
       </div>
-      <div className="absolute bottom-14 w-36 h-[3px] rounded-full bg-white/15 overflow-hidden">
+      <div className="absolute bottom-14 w-40 h-[3px] rounded-full bg-white/15 overflow-hidden">
         <div
-          className="h-full w-1/2 rounded-full transition-all duration-500"
-          style={{ backgroundColor: skin.accent }}
+          className="h-full w-2/3 rounded-full transition-all duration-500"
+          style={{
+            background: `linear-gradient(90deg, ${skin.glow}, ${skin.accent})`,
+          }}
         />
       </div>
     </div>
@@ -82,9 +93,13 @@ export const OnboardingScreen: React.FC = () => {
 
   return (
     <div
-      className="relative w-full h-full flex flex-col justify-between overflow-hidden px-6 pt-12 pb-8"
+      className="relative w-full h-full flex flex-col justify-between overflow-hidden px-6 pt-8 pb-7"
       style={{
-        background: `linear-gradient(180deg, rgba(21,88,201,0.58) 0%, rgba(3,4,7,0.96) 52%, ${skin.tone} 100%)`,
+        background: [
+          `radial-gradient(circle at 80% 10%, ${rgbaFromHex(skin.accent, 0.3)} 0%, transparent 48%)`,
+          `radial-gradient(circle at 20% 25%, ${rgbaFromHex(skin.glow, 0.48)} 0%, transparent 55%)`,
+          `linear-gradient(180deg, #1E102C 0%, ${skin.tone} 68%)`,
+        ].join(', '),
       }}
     >
       <input
@@ -101,90 +116,126 @@ export const OnboardingScreen: React.FC = () => {
         }}
       />
 
-      {/* Top Skip */}
-      <div className="flex justify-end">
+      {/* Top Row: Brand & Skip */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <LulamaMark size={18} accentColor={skin.accent} />
+          <span className="text-[11px] tracking-[0.32em] text-[#FFF9F6]/80">
+            {spacedWordmark(identity.appName)}
+          </span>
+        </div>
         <button
           type="button"
           onClick={completeOnboarding}
-          className="h-10 px-4 rounded-full bg-white/12 border border-white/30 text-xs font-medium text-white backdrop-blur-md cursor-pointer"
+          className="h-9 px-4 rounded-full bg-white/10 border border-[#FFE5D6]/24 text-xs font-medium text-[#FFF9F6] backdrop-blur-md cursor-pointer hover:bg-white/16"
         >
           Skip
         </button>
       </div>
 
-      {/* Orbit Graphic — fills with real imported covers, otherwise clean glass slots */}
-      <div className="relative mx-auto w-[290px] h-[290px] flex items-center justify-center my-2">
+      {/* Layered Spatial Preview Frame (Inspired by Reference Image 1) */}
+      <div className="relative mx-auto w-full max-w-[320px] my-2">
+        {/* Stacked backdrop depth cards */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 rounded-full border border-white/15"
+          className="mx-6 h-4 rounded-t-[24px] border-t border-x border-[#FFE5D6]/14 bg-white/6"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-9 rounded-full border border-white/15"
+          className="mx-3 h-3 rounded-t-[24px] border-t border-x border-[#FFE5D6]/18 bg-white/8"
         />
-        <div className="relative z-10 w-[104px] h-[104px] rounded-[30px] overflow-hidden border border-white/25 shadow-2xl">
-          <img
-            src={DEFAULT_PERSON_ART}
-            alt="LULAMA centre mark"
-            className="w-full h-full object-cover"
+
+        <div
+          className="relative h-[262px] rounded-[30px] overflow-hidden border border-[#FFE5D6]/24 shadow-2xl flex items-center justify-center"
+          style={{
+            background: `linear-gradient(160deg, ${rgbaFromHex(skin.glow, 0.55)} 0%, ${rgbaFromHex(skin.accent, 0.25)} 50%, rgba(18,10,25,0.92) 100%)`,
+          }}
+        >
+          {/* Orbit rings & nodes */}
+          <div
+            aria-hidden="true"
+            className="absolute w-[224px] h-[224px] rounded-full border border-[#FFE5D6]/18"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute w-[150px] h-[150px] rounded-full border border-[#FFE5D6]/16"
+          />
+
+          <div className="relative z-10 w-[92px] h-[92px] rounded-[26px] overflow-hidden border border-[#FFE5D6]/35 shadow-2xl">
+            <img
+              src={DEFAULT_PERSON_ART}
+              alt="LULAMA centre mark"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          {ORBIT_ANGLES.map((angle, idx) => {
+            const rad = (angle * Math.PI) / 180;
+            const x = Math.round(Math.cos(rad) * 102);
+            const y = Math.round(Math.sin(rad) * 102);
+            const realArt = orbitArtworks[idx];
+            return (
+              <div
+                key={idx}
+                style={{ transform: `translate(${x}px, ${y}px)` }}
+                className="absolute w-10 h-10 rounded-full overflow-hidden border border-[#FFE5D6]/30 bg-[#1B0F26]/75 backdrop-blur-md shadow-lg flex items-center justify-center text-[#FFF9F6]/75"
+              >
+                {realArt ? (
+                  <img src={realArt} alt="" className="w-full h-full object-cover" />
+                ) : idx % 2 === 0 ? (
+                  <Disc3 className="w-4 h-4" />
+                ) : (
+                  <Music2 className="w-4 h-4" />
+                )}
+              </div>
+            );
+          })}
+
+          {/* Soft bottom vignette fade matching Image 1 */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20"
+            style={{
+              background: `linear-gradient(180deg, transparent 0%, ${skin.tone} 100%)`,
+            }}
           />
         </div>
-
-        {ORBIT_ANGLES.map((angle, idx) => {
-          const rad = (angle * Math.PI) / 180;
-          const x = Math.round(Math.cos(rad) * 130);
-          const y = Math.round(Math.sin(rad) * 130);
-          const realArt = orbitArtworks[idx];
-          return (
-            <div
-              key={idx}
-              style={{ transform: `translate(${x}px, ${y}px)` }}
-              className="absolute w-11 h-11 rounded-xl overflow-hidden border border-white/20 bg-white/10 backdrop-blur-md shadow-lg flex items-center justify-center text-white/65"
-            >
-              {realArt ? (
-                <img src={realArt} alt="" className="w-full h-full object-cover" />
-              ) : idx % 2 === 0 ? (
-                <Disc3 className="w-4 h-4" />
-              ) : (
-                <Music2 className="w-4 h-4" />
-              )}
-            </div>
-          );
-        })}
       </div>
 
-      {/* Copy & Steps */}
-      <div className="space-y-5">
+      {/* Editorial Copy & Steps */}
+      <div className="space-y-4">
         {step === 0 && (
-          <div>
-            <h1 className="font-display text-[42px] leading-[1.02] tracking-[-0.03em] font-semibold text-white">
-              Your music.
-              <span className="block font-light text-white/70">Your way.</span>
+          <div className="text-center">
+            <h1 className="font-display text-[36px] leading-[1.06] tracking-[-0.02em] font-semibold text-[#FFF9F6]">
+              Let Your Music{' '}
+              <span className="font-editorial text-[42px] text-[#FFBE98]">Move</span>
+              <span className="block font-light text-[#E5D9F2]/85">for You</span>
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-white/75 max-w-sm">
-              {identity.appName} plays only the real audio files on your phone, and extracts colour from your songs&apos; own covers. No mock songs, no internet, nothing leaves your device.
+            <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#E5D9F2]/75 max-w-xs mx-auto">
+              {identity.appName} plays the real audio on your phone and shapes every glow from your covers. Zero cloud, zero noise.
             </p>
           </div>
         )}
 
         {step === 1 && (
-          <div className="space-y-3">
-            <h1 className="font-display text-[38px] leading-[1.04] tracking-[-0.03em] font-semibold text-white tabular-nums">
+          <div className="space-y-3 text-center">
+            <h1 className="font-display text-[34px] leading-[1.06] tracking-[-0.02em] font-semibold text-[#FFF9F6] tabular-nums">
               {tracks.length > 0 ? (
                 <>
-                  Found {tracks.length.toLocaleString()}
-                  <span className="block font-light text-white/70">
-                    song{tracks.length === 1 ? '' : 's'} on phone.
+                  Found {tracks.length.toLocaleString()}{' '}
+                  <span className="font-editorial text-[38px] text-[#FFBE98]">
+                    song{tracks.length === 1 ? '' : 's'}
                   </span>
                 </>
               ) : (
                 <>
-                  Select your
-                  <span className="block font-light text-white/70">phone music.</span>
+                  Select your{' '}
+                  <span className="font-editorial text-[38px] text-[#FFBE98]">phone</span>{' '}
+                  music
                 </>
               )}
             </h1>
-            <p className="text-sm text-white/75">
+            <p className="text-xs sm:text-sm text-[#E5D9F2]/75 max-w-xs mx-auto">
               {tracks.length > 0
                 ? `${albumCount} albums · ${artistCount} artists · stored offline in your library.`
                 : 'Pick MP3, FLAC, WAV, AAC/M4A or OGG files — or select your whole Music folder.'}
@@ -193,7 +244,7 @@ export const OnboardingScreen: React.FC = () => {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-2 text-xs text-white/70 hover:text-white underline underline-offset-4 cursor-pointer"
+              className="inline-flex items-center gap-2 text-xs text-[#FFBE98] hover:text-[#FFF9F6] underline underline-offset-4 cursor-pointer"
             >
               <FolderOpen className="w-3.5 h-3.5" /> Add more audio or .lrc files
             </button>
@@ -201,24 +252,24 @@ export const OnboardingScreen: React.FC = () => {
         )}
 
         {step === 2 && (
-          <div>
-            <h1 className="font-display text-[38px] leading-[1.06] tracking-[-0.03em] font-semibold text-white">
-              What should
-              <span className="block font-light text-white/70">we call you?</span>
+          <div className="text-center">
+            <h1 className="font-display text-[34px] leading-[1.06] tracking-[-0.02em] font-semibold text-[#FFF9F6]">
+              What should we{' '}
+              <span className="font-editorial text-[38px] text-[#FFBE98]">call</span> you?
             </h1>
-            <div className="mt-4">
-              <label className="block text-[11px] uppercase tracking-[0.14em] text-white/60 mb-1.5">
+            <div className="mt-3.5 text-left">
+              <label className="block text-[11px] uppercase tracking-[0.14em] text-[#E5D9F2]/60 mb-1.5">
                 Greeting Name (Optional)
               </label>
               <input
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value.slice(0, 24))}
                 placeholder="Enter your name"
-                className="w-full h-12 px-4 rounded-2xl bg-white/10 border border-white/25 text-white text-base backdrop-blur-md focus:outline-none focus:border-white"
+                className="w-full h-12 px-4 rounded-full bg-white/9 border border-[#FFE5D6]/24 text-[#FFF9F6] text-sm backdrop-blur-md focus:outline-none focus:border-[#FFBE98]"
               />
-              <div className="mt-2 text-sm text-white/75">
-                Preview: <span className="font-medium text-white">Hi,</span>{' '}
-                <span className="font-light text-white/65">
+              <div className="mt-2 text-sm text-[#E5D9F2]/75 text-center">
+                Preview: <span className="font-medium text-[#FFF9F6]">Hi,</span>{' '}
+                <span className="font-editorial text-lg text-[#FFBE98]">
                   {nameInput.trim() || 'there'}
                 </span>
               </div>
@@ -227,40 +278,61 @@ export const OnboardingScreen: React.FC = () => {
         )}
 
         {/* Dots */}
-        <div className="flex items-center gap-2" aria-hidden="true">
+        <div className="flex items-center justify-center gap-2" aria-hidden="true">
           {[0, 1, 2].map((i) => (
             <span
               key={i}
               className="h-1.5 rounded-full transition-all duration-300"
               style={{
                 width: step === i ? 24 : 6,
-                backgroundColor: step === i ? skin.accent : 'rgba(255,255,255,0.28)',
+                backgroundColor: step === i ? '#FFF8F4' : 'rgba(255,229,214,0.28)',
               }}
             />
           ))}
         </div>
 
-        {/* Primary CTA */}
-        <div className="flex items-center gap-3">
+        {/* Primary & Secondary CTAs (Image 1 stacked pill style) */}
+        <div className="space-y-2.5">
           {step === 0 && (
-            <LimePillButton className="w-full h-14 text-base" onClick={() => setStep(1)}>
-              Find my music
-            </LimePillButton>
+            <>
+              <LimePillButton
+                variant="cream"
+                className="w-full h-13 text-sm"
+                onClick={() => setStep(1)}
+              >
+                Continue
+              </LimePillButton>
+              <LimePillButton
+                variant="glass"
+                className="w-full h-12 text-sm"
+                onClick={completeOnboarding}
+              >
+                Skip
+              </LimePillButton>
+            </>
           )}
           {step === 1 && (
-            <LimePillButton className="w-full h-14 text-base" onClick={() => setStep(2)}>
+            <LimePillButton
+              variant="cream"
+              className="w-full h-13 text-sm"
+              onClick={() => setStep(2)}
+            >
               Continue
             </LimePillButton>
           )}
           {step === 2 && (
-            <>
-              <GlassCircleButton size={54} onClick={() => setStep(1)} aria-label="Back">
+            <div className="flex items-center gap-2.5">
+              <GlassCircleButton size={52} onClick={() => setStep(1)} aria-label="Back">
                 <Sparkles className="w-5 h-5" />
               </GlassCircleButton>
-              <LimePillButton className="flex-1 h-14 text-base" onClick={handleFinish}>
+              <LimePillButton
+                variant="cream"
+                className="flex-1 h-13 text-sm"
+                onClick={handleFinish}
+              >
                 Start listening
               </LimePillButton>
-            </>
+            </div>
           )}
         </div>
       </div>

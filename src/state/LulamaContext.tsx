@@ -57,7 +57,7 @@ import type {
   Track,
 } from '../types/lulama';
 
-const STORAGE_KEY = 'lulama_state_v2';
+const STORAGE_KEY = 'lulama_state_v3';
 
 export interface VoiceHistoryItem {
   id: string;
@@ -109,9 +109,22 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 function loadPersisted(): Partial<PersistedSlice> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as Partial<PersistedSlice>;
+    const rawV3 = localStorage.getItem(STORAGE_KEY);
+    if (rawV3) return JSON.parse(rawV3) as Partial<PersistedSlice>;
+
+    const rawV2 = localStorage.getItem('lulama_state_v2');
+    if (!rawV2) return {};
+    const parsedV2 = JSON.parse(rawV2) as Partial<PersistedSlice>;
+    // Upgrade legacy default skin to the new Violet + Peach signature theme
+    const upgradedSkin =
+      !parsedV2.skin || parsedV2.skin.id === 'midnight-cobalt'
+        ? SKIN_PRESETS[0]
+        : parsedV2.skin;
+    return {
+      ...parsedV2,
+      skin: upgradedSkin,
+      savedSkins: SKIN_PRESETS,
+    };
   } catch {
     return {};
   }

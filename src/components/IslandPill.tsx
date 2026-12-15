@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 import { audioEngine } from '../audio/audioEngine';
+import { rgbaFromHex } from '../core/atmosphere';
 import { formatDuration } from '../core/durationFormat';
 import { useLulama } from '../state/LulamaContext';
 
@@ -35,7 +36,14 @@ export const IslandPill: React.FC = () => {
     return () => window.clearInterval(id);
   }, [isPlaying]);
 
-  if (!settings.notchMusicPill || screen === 'nowPlaying' || screen === 'splash' || screen === 'onboarding' || screen === 'lockMode' || screen === 'landscape') {
+  if (
+    !settings.notchMusicPill ||
+    screen === 'nowPlaying' ||
+    screen === 'splash' ||
+    screen === 'onboarding' ||
+    screen === 'lockMode' ||
+    screen === 'landscape'
+  ) {
     return null;
   }
 
@@ -65,19 +73,23 @@ export const IslandPill: React.FC = () => {
     return (
       <div className="px-4 pt-2 pb-1 z-40">
         <div
-          className="w-full rounded-[28px] bg-[#080A0F]/95 border border-white/25 p-3.5 shadow-2xl backdrop-blur-xl transition-all duration-300"
+          className="w-full rounded-[28px] p-3.5 shadow-2xl backdrop-blur-xl transition-all duration-300"
+          style={{
+            backgroundColor: 'rgba(20, 11, 29, 0.94)',
+            border: '1px solid rgba(255, 229, 214, 0.24)',
+          }}
         >
           <div className="flex items-center gap-3">
             <img
               src={currentTrack.artworkUrl}
               alt={currentTrack.title}
-              className="w-11 h-11 rounded-xl object-cover shrink-0"
+              className="w-11 h-11 rounded-2xl object-cover shrink-0 border border-white/15"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-white truncate">
+              <div className="text-sm font-semibold text-[#FFF9F6] truncate">
                 {currentTrack.title}
               </div>
-              <div className="text-xs text-white/65 truncate">
+              <div className="text-xs text-[#E5D9F2]/65 truncate">
                 {currentTrack.artist}
                 {sleepTimer.active && (
                   <> · sleep in {Math.ceil(sleepTimer.remainingSec / 60)}m</>
@@ -97,10 +109,18 @@ export const IslandPill: React.FC = () => {
                 type="button"
                 aria-label={isPlaying ? 'Island pause' : 'Island play'}
                 onClick={togglePlayPause}
-                style={{ backgroundColor: skin.accent, color: '#030407' }}
+                style={{
+                  backgroundColor: '#FFF8F4',
+                  color: '#140B1C',
+                  boxShadow: `0 4px 14px ${rgbaFromHex(skin.accent, 0.35)}`,
+                }}
                 className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
               >
-                {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
+                {isPlaying ? (
+                  <Pause className="w-4 h-4 fill-current" />
+                ) : (
+                  <Play className="w-4 h-4 fill-current ml-0.5" />
+                )}
               </button>
               <button
                 type="button"
@@ -131,7 +151,10 @@ export const IslandPill: React.FC = () => {
           <div className="mt-2.5 h-1 rounded-full bg-white/15 overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${progress * 100}%`, backgroundColor: skin.accent }}
+              style={{
+                width: `${progress * 100}%`,
+                background: `linear-gradient(90deg, ${skin.glow}, ${skin.accent})`,
+              }}
             />
           </div>
         </div>
@@ -148,13 +171,24 @@ export const IslandPill: React.FC = () => {
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="group relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-full bg-[#06070A] border border-white/20 shadow-lg transition-transform duration-150 active:scale-95 cursor-pointer"
+        style={{
+          backgroundColor: 'rgba(16, 9, 23, 0.92)',
+          border: '1px solid rgba(255, 229, 214, 0.22)',
+        }}
+        className="group relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-full shadow-lg transition-transform duration-150 active:scale-95 cursor-pointer"
       >
         {settings.cutoutType === 'punch-hole' ? (
           <>
             <div className="relative w-6 h-6 flex items-center justify-center">
               <svg className="w-6 h-6 -rotate-90" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" fill="#030407" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  fill="#120A19"
+                  stroke="rgba(255,229,214,0.2)"
+                  strokeWidth="2"
+                />
                 <circle
                   cx="12"
                   cy="12"
@@ -166,9 +200,9 @@ export const IslandPill: React.FC = () => {
                   strokeDashoffset={62.8 * (1 - progress)}
                 />
               </svg>
-              <span className="absolute w-2.5 h-2.5 rounded-full bg-[#111]" />
+              <span className="absolute w-2.5 h-2.5 rounded-full bg-[#120A19]" />
             </div>
-            <span className="text-[11px] font-medium text-white/85 max-w-[120px] truncate">
+            <span className="text-[11px] font-medium text-[#FFF9F6]/90 max-w-[120px] truncate">
               {currentTrack.title}
             </span>
           </>
@@ -179,10 +213,10 @@ export const IslandPill: React.FC = () => {
               alt=""
               className="w-4 h-4 rounded-full object-cover"
             />
-            <span className="text-[11px] font-medium text-white/90 max-w-[90px] truncate">
+            <span className="text-[11px] font-medium text-[#FFF9F6]/90 max-w-[90px] truncate">
               {currentTrack.title}
             </span>
-            <span className="w-10 h-3 rounded-full bg-black border border-white/10" aria-hidden="true" />
+            <span className="w-10 h-3 rounded-full bg-black/80 border border-white/10" aria-hidden="true" />
             <span className="text-[11px] tabular-nums font-medium" style={{ color: skin.accent }}>
               −{formatDuration(remainingSec)}
             </span>
@@ -194,7 +228,7 @@ export const IslandPill: React.FC = () => {
               alt=""
               className="w-5 h-5 rounded-full object-cover"
             />
-            <span className="w-12 h-3.5 rounded-full bg-black/90 border border-white/10" aria-hidden="true" />
+            <span className="w-12 h-3.5 rounded-full bg-black/85 border border-white/10" aria-hidden="true" />
             <div className="flex items-end gap-[2px] h-3.5 px-0.5" aria-hidden="true">
               {bars.map((b, idx) => (
                 <span
@@ -202,7 +236,7 @@ export const IslandPill: React.FC = () => {
                   className="w-[2.5px] rounded-full transition-all duration-150"
                   style={{
                     height: `${Math.round(b * 14)}px`,
-                    backgroundColor: isPlaying ? skin.accent : 'rgba(255,255,255,0.45)',
+                    backgroundColor: isPlaying ? skin.accent : 'rgba(255,248,244,0.45)',
                   }}
                 />
               ))}
