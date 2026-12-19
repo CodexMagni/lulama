@@ -13,12 +13,20 @@ import '../../core/theme/typography.dart';
 import '../../core/widgets/artwork.dart';
 import '../../core/widgets/glass.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/reduce_effects.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../core/theme/motion.dart';
 
-/// Space the floating nav + mini player take at the bottom of tab pages.
+/// Height of the floating dock (the Liquid Dock pill and Search orb).
+const dockHeight = 62.0;
+
+/// Height of the floating mini player.
+const miniHeight = 58.0;
+
+/// Space the floating dock + mini player take at the bottom of tab pages.
+/// Lists end just above them, but still scroll underneath the glass.
 double shellBottomInset(BuildContext context, {required bool hasMini}) =>
-    MediaQuery.paddingOf(context).bottom + 16 + 54 + (hasMini ? 56 : 0) + 8;
+    MediaQuery.paddingOf(context).bottom + 12 + dockHeight + (hasMini ? miniHeight + AuraSpace.xs : 0) + 16;
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
@@ -72,6 +80,9 @@ const _items = [
   _NavItem(LI.settings, 'Settings'),
 ];
 
+/// Filled twins for the Liquid Dock's open tab.
+const _filled = [LI.homeFill, LI.libraryFill, LI.playlistsFill, LI.searchBold, LI.settingsFill];
+
 /// Floating glass nav (7.3): the active item expands into a lime pill. The
 /// pill glides to the new tab with a spring, the old tab shrinks as the new
 /// one grows, and the selected icon pops (overshoot + small tilt).
@@ -83,6 +94,7 @@ class GlassNav extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final skin = ref.watch(skinProvider);
+    if (skin.nav == NavStyle.liquidDock) return LiquidDock(index: index, onTap: onTap);
     if (skin.nav == NavStyle.orbit) return _OrbitNav(index: index, onTap: onTap, skin: skin);
     final iconsOnly = skin.nav == NavStyle.iconsOnly;
     // Tab indicator follows Motion Studio (navigation motion, speed, reduce).
@@ -139,7 +151,7 @@ class GlassNav extends ConsumerWidget {
                             _PopIcon(
                               icon: _items[i].icon,
                               selected: i == index,
-                              color: i == index ? Aura.of(context).onPrimary : Colors.white,
+                              color: i == index ? Aura.of(context).onPrimary : Aura.of(context).text,
                               reduce: reduce,
                             ),
                             if (!iconsOnly)
@@ -184,11 +196,12 @@ class GlassNav extends ConsumerWidget {
 /// Nav icon that springs (scale overshoot + a little tilt) when it becomes
 /// selected, and eases its colour.
 class _PopIcon extends StatelessWidget {
-  const _PopIcon({required this.icon, required this.selected, required this.color, required this.reduce});
+  const _PopIcon({required this.icon, required this.selected, required this.color, required this.reduce, this.size = 21});
   final IconData icon;
   final bool selected;
   final Color color;
   final bool reduce;
+  final double size;
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
@@ -205,12 +218,150 @@ class _PopIcon extends StatelessWidget {
         child: TweenAnimationBuilder<Color?>(
           tween: ColorTween(end: color),
           duration: reduce ? Duration.zero : LulamaTokens.ui,
-          builder: (_, c, _) => Icon(icon, size: 21, color: c),
+          builder: (_, c, _) => Icon(icon, size: size, color: c),
         ),
       );
 }
 
-/// Glass mini player (60 px): round art, title/artist, lime play.
+/// The Liquid Dock (the default nav): a floating frosted pill with Home,
+/// Library, Playlists and Settings, and a detached round Search button to
+/// its right that turns red while Search is open. The open tab sits on a
+/// soft lit capsule that glides between tabs; its icon turns solid.
+class LiquidDock extends StatelessWidget {
+  const LiquidDock({super.key, required this.index, required this.onTap});
+
+  /// Branch index: 0 Home, 1 Library, 2 Playlists, 3 Search, 4 Settings.
+  final int index;
+  final ValueChanged<int> onTap;
+
+  static const _pill = [0, 1, 2, 4];
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    final reduce = MediaQuery.of(context).disableAnimations || !Motion.prefs.navigation || Motion.reduced;
+    final glide = reduce ? Duration.zero : Motion.expressive;
+    const spring = Cubic(0.34, 1.25, 0.64, 1);
+    final slot = _pill.indexOf(index);
+    final searching = index == 3;
+    return SizedBox(
+      height: dockHeight,
+      child: Row(children: [
+        Expanded(
+          child: Glass(
+            radius: AuraRadius.full,
+            sigma: 28,
+            shadow: true,
+            fill: a.chromeFill,
+            child: LayoutBuilder(builder: (context, c) {
+              final w = (c.maxWidth - 8) / _pill.length;
+              return Stack(children: [
+                if (slot >= 0)
+                  AnimatedPositioned(
+                    duration: glide,
+                    curve: spring,
+                    left: 4 + w * slot,
+                    width: w,
+                    top: 4,
+                    bottom: 4,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: a.activePill, borderRadius: BorderRadius.circular(AuraRadius.full)),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(children: [
+                    for (final i in _pill)
+                      Expanded(
+                        child: Pressable(
+                          onTap: () => onTap(i),
+                          semanticLabel: '${_items[i].label} tab${i == index ? ', selected' : ''}',
+                          child: SizedBox(
+                            height: dockHeight,
+                            child: _DockItem(
+                              icon: i == index ? _filled[i] : _items[i].icon,
+                              label: _items[i].label,
+                              selected: i == index,
+                              reduce: reduce,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ),
+              ]);
+            }),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Pressable(
+          onTap: () => onTap(3),
+          semanticLabel: 'Search tab${searching ? ', selected' : ''}',
+          child: SizedBox.square(
+            dimension: dockHeight,
+            child: AnimatedSwitcher(
+              duration: reduce ? Duration.zero : AuraMotion.normal,
+              child: searching
+                  ? DecoratedBox(
+                      key: const ValueKey('on'),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AuraColors.signatureRed,
+                        boxShadow: [
+                          ...a.chromeShadow,
+                          if (!ReduceEffects.of(context)) BoxShadow(color: AuraColors.signatureRed.withValues(alpha: 0.35), blurRadius: 18),
+                        ],
+                      ),
+                      child: const Center(child: Icon(LI.searchBold, size: 24, color: Colors.white)),
+                    )
+                  : Glass(
+                      key: const ValueKey('off'),
+                      shape: BoxShape.circle,
+                      sigma: 28,
+                      shadow: true,
+                      fill: a.chromeFill,
+                      child: Center(child: Icon(LI.searchBold, size: 24, color: a.isDark ? a.text : a.accent)),
+                    ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _DockItem extends StatelessWidget {
+  const _DockItem({required this.icon, required this.label, required this.selected, required this.reduce});
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final bool reduce;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    final ink = selected ? a.text : a.text2;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        _PopIcon(icon: icon, selected: selected, color: ink, reduce: reduce, size: 22),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: T.body(10.5, weight: selected ? FontWeight.w600 : FontWeight.w500, color: ink).copyWith(fontSize: 10.5),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Floating glass mini player (58 dp): rounded-square art, title/artist,
+/// solid play/pause and next. Content scrolling underneath glows through.
+/// Tap or swipe up opens the player; swipe sideways skips.
 class MiniPlayer extends ConsumerWidget {
   const MiniPlayer({super.key, this.progressRing = false});
   final bool progressRing;
@@ -220,8 +371,8 @@ class MiniPlayer extends ConsumerWidget {
     final t = ref.watch(currentTrackProvider);
     if (t == null) return const SizedBox.shrink();
     final playing = ref.watch(playingProvider).value ?? false;
-    final skin = ref.watch(skinProvider);
     final player = ref.read(playerProvider);
+    final a = Aura.of(context);
     return Pressable(
       onTap: () => context.push('/now-playing'),
       scale: 0.98,
@@ -236,31 +387,44 @@ class MiniPlayer extends ConsumerWidget {
           if ((d.primaryVelocity ?? 0) < -300) context.push('/now-playing');
         },
         child: Glass(
-          radius: 999,
-          fill: Color.alphaBlend(const Color(0x1AFFFFFF), skin.tone.withValues(alpha: 0.78)),
+          radius: AuraRadius.full,
+          sigma: 28,
+          shadow: true,
+          fill: a.chromeFill,
           child: SizedBox(
-            height: 56,
+            height: miniHeight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(AuraSpace.xs, AuraSpace.xs, AuraSpace.xs, AuraSpace.xs),
+              padding: const EdgeInsets.fromLTRB(9, 9, AuraSpace.xxs, 9),
               child: Row(
                 children: [
-                  Artwork(track: t, size: 42, circle: true),
+                  Artwork(track: t, size: 40, radius: 10),
                   const SizedBox(width: AuraSpace.sm),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
-                        Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14, color: Aura.of(context).text2)),
+                        Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(14.5, weight: FontWeight.w600, color: a.text)),
+                        Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12.5, color: a.text2)),
                       ],
                     ),
                   ),
-                  _PlayCircle(playing: playing, onTap: player.toggle, accent: Aura.of(context).primary, onAccent: Aura.of(context).onPrimary),
+                  Pressable(
+                    onTap: player.toggle,
+                    semanticLabel: playing ? 'Pause' : 'Play',
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: AnimatedSwitcher(
+                        duration: AuraMotion.of(context, AuraMotion.fast),
+                        transitionBuilder: (c, an) => ScaleTransition(scale: an, child: c),
+                        child: Icon(playing ? LI.pause : LI.play, key: ValueKey(playing), color: a.text, size: 22),
+                      ),
+                    ),
+                  ),
                   Pressable(
                     onTap: player.next,
                     semanticLabel: 'Next song',
-                    child: const SizedBox(width: 44, height: 42, child: Icon(LI.next, color: Colors.white, size: 20)),
+                    child: SizedBox.square(dimension: 44, child: Icon(LI.ffwd, color: a.text, size: 22)),
                   ),
                 ],
               ),
@@ -270,26 +434,6 @@ class MiniPlayer extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _PlayCircle extends ConsumerWidget {
-  const _PlayCircle({required this.playing, required this.onTap, required this.accent, required this.onAccent});
-  final bool playing;
-  final VoidCallback onTap;
-  final Color accent;
-  final Color onAccent;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Pressable(
-        onTap: onTap,
-        semanticLabel: playing ? 'Pause' : 'Play',
-        child: Container(
-          width: 42,
-          height: 42,
-          decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-          child: Icon(playing ? LI.pause : LI.play, color: onAccent, size: 19),
-        ),
-      );
 }
 
 

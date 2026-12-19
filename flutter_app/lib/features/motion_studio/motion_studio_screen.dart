@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/theme/icons.dart';
 import '../../core/theme/aura.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/typography.dart';
@@ -163,7 +164,7 @@ class _StyleRow extends StatelessWidget {
                     Text(style.about, style: T.body(12, color: Aura.of(context).text2)),
                   ]),
                 ),
-                if (selected) Icon(Icons.check_rounded, color: accent, size: 20),
+                if (selected) Icon(LI.check, color: accent, size: 20),
               ]),
             ),
           ),

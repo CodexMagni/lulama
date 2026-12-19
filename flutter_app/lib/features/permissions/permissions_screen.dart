@@ -258,7 +258,7 @@ class _PermCard extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(AuraSpace.md, AuraSpace.md, AuraSpace.md, AuraSpace.md),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Icon(item.icon, size: 20, color: Colors.white),
+              Icon(item.icon, size: 20, color: Aura.of(context).text),
               const SizedBox(width: AuraSpace.sm),
               Expanded(
                 child: Text(item.essential ? '${item.title} · needed' : item.title, style: T.body(16, weight: FontWeight.w600)),

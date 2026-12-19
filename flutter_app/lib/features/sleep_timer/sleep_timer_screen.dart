@@ -102,7 +102,7 @@ class _SleepTimerScreenState extends ConsumerState<SleepTimerScreen> {
                                         child: Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(LI.moon, color: Colors.white, size: 30),
+                                            Icon(LI.moon, color: Aura.of(context).text, size: 30),
                                             const SizedBox(height: AuraSpace.xs),
                                             Text(big, style: T.display(64, weight: FontWeight.w200)),
                                             Text(

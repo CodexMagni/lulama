@@ -140,13 +140,13 @@ class _NotesPage extends ConsumerWidget {
       if (bytes > 0) ('Size', '${(bytes / (1024 * 1024)).toStringAsFixed(bytes > 100 * 1024 * 1024 ? 0 : 1)} MB'),
     ];
     return ListView(padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.sm, AuraSpace.xl, AuraSpace.sm), children: [
-      Text('Liner notes', style: T.label()),
+      Text('Liner notes', style: T.label(color: Aura.of(context).text2)),
       const SizedBox(height: AuraSpace.sm),
       Text(albumDescription(album), style: T.body(16, height: 1.45)),
       const SizedBox(height: AuraSpace.lg),
       for (final (k, v) in facts) _Fact(k, v),
       const SizedBox(height: AuraSpace.lg),
-      Text('Your history', style: T.label()),
+      Text('Your history', style: T.label(color: Aura.of(context).text2)),
       const SizedBox(height: AuraSpace.sm),
       if (h.isEmpty)
         Text("You haven't played this album yet.", style: T.body(15, color: Aura.of(context).text2))
@@ -189,7 +189,7 @@ class _TracklistPage extends ConsumerWidget {
     final playingId = ref.watch(currentTrackProvider.select((t) => t?.id));
     final accent = ref.watch(skinProvider.select((s) => s.accent));
     return ListView(padding: const EdgeInsets.fromLTRB(AuraSpace.xl, AuraSpace.sm, AuraSpace.xl, AuraSpace.sm), children: [
-      Text(showDisc ? 'Disc $disc' : 'Tracklist', style: T.label()),
+      Text(showDisc ? 'Disc $disc' : 'Tracklist', style: T.label(color: Aura.of(context).text2)),
       const SizedBox(height: AuraSpace.xs),
       for (var i = 0; i < tracks.length; i++)
         InkWell(

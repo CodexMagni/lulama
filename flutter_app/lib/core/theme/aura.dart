@@ -38,7 +38,7 @@ abstract final class AuraRadius {
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 
-/// One icon set (lucide), two sizes.
+/// One icon set (SF-style CupertinoIcons, bundled), two sizes.
 abstract final class AuraIcon {
   static const double small = 20;
   static const double large = 24;
@@ -77,9 +77,12 @@ abstract final class AuraMotion {
 
 enum AuraBase { dark, light }
 
-/// LULAMA's fixed colour sets. [monochrome] is the signature look: black,
-/// white and greys, with colour coming only from the album art.
+/// LULAMA's fixed colour sets. [ambientGlass] is the signature look: the
+/// artwork melting into a frosted, colour-matched wash with white type and
+/// liquid-glass chrome. [crispLight] is its daytime twin on a white canvas.
 enum AuraPalette {
+  ambientGlass('Ambient Glass'),
+  crispLight('Crisp Light'),
   monochrome('Monochrome'),
   midnight('Midnight'),
   graphite('Graphite'),
@@ -96,7 +99,12 @@ enum AuraPalette {
   final String label;
 
   static AuraPalette byName(Object? name) =>
-      values.firstWhere((p) => p.name == name, orElse: () => monochrome);
+      values.firstWhere((p) => p.name == name, orElse: () => ambientGlass);
+
+  /// The two looks whose canvas follows the artwork as an ambient wash.
+  bool get ambient => this == ambientGlass || this == crispLight;
+
+  AuraBase get base => this == crispLight ? AuraBase.light : AuraBase.dark;
 }
 
 /// Text and surface colours for one base, plus the accent and a faint
@@ -119,10 +127,15 @@ class AuraColors {
     Color? primary,
     Color? onPrimary,
     this.warm,
+    this.editorial = true,
   })  : primary = primary ?? accent,
         onPrimary = onPrimary ?? onAccent;
 
   final AuraBase base;
+
+  /// Headlines may set one word in the serif italic accent. Off for the
+  /// Ambient Glass and Crisp Light looks (clean bold type, no italics).
+  final bool editorial;
 
   /// Level 1: the page.
   final Color background;
@@ -244,6 +257,105 @@ class AuraColors {
     );
   }
 
+  /// The signature red of the reference design (Search orb, badges).
+  static const signatureRed = Color(0xFFFA243C);
+
+  /// Neutral deep charcoal behind the ambient artwork wash.
+  static const ambientCharcoal = Color(0xFF1A1A1E);
+  static const ambientInk = Color(0xFF141416);
+
+  /// Ambient Glass: white type over a frosted, colour-matched wash of the
+  /// artwork; a solid white hero button with a dark glyph; red for the
+  /// Search orb. [seed] (the artwork's colour) tints the canvas when
+  /// "Colour from artwork" is on.
+  static AuraColors ambientGlass({Color? seed}) {
+    final background = seed == null ? ambientCharcoal : _ambientCanvas(seed);
+    final card = Color.alphaBlend(Colors.white.withValues(alpha: 0.10), background);
+    final raised = Color.alphaBlend(Colors.white.withValues(alpha: 0.07), Color.lerp(background, Colors.black, 0.25)!);
+    final text2 = Color.alphaBlend(Colors.white.withValues(alpha: 0.72), background);
+    final accent = readableOn(readableOn(const Color(0xFFFF3B53), background), card);
+    return AuraColors(
+      base: AuraBase.dark,
+      background: background,
+      card: card,
+      raised: raised,
+      text: Colors.white,
+      text2: readableOn(readableOn(text2, card), raised),
+      text3: Colors.white.withValues(alpha: 0.42),
+      hairline: Colors.white.withValues(alpha: 0.16),
+      accent: accent,
+      onAccent: contrast(accent, Colors.white) >= contrast(accent, ambientInk) ? Colors.white : ambientInk,
+      tint: _quietTint(seed == null ? const Color(0xFF3C3C46) : _soft(seed, true), background, text2),
+      danger: const Color(0xFFFF8A7A),
+      primary: Colors.white,
+      onPrimary: ambientInk,
+      warm: signatureRed,
+      editorial: false,
+    );
+  }
+
+  /// The artwork colour as a calm page: desaturated and deep, so white text
+  /// always reads (the sage / olive haze under the reference players).
+  static Color _ambientCanvas(Color seed) {
+    final h = HSLColor.fromColor(seed);
+    return h.withSaturation(math.min(h.saturation, 0.32)).withLightness(0.13).toColor();
+  }
+
+  /// Crisp Light: the hero melts onto a pure white editorial canvas; dark
+  /// type, light grey cards and a red hero button.
+  static AuraColors crispLight({Color? seed}) {
+    const background = Colors.white;
+    const card = Color(0xFFF5F5F7);
+    const text2 = Color(0xFF5F5F66);
+    final accent = readableOn(readableOn(signatureRed, background), card);
+    final primary = readableOn(signatureRed, Colors.white);
+    return AuraColors(
+      base: AuraBase.light,
+      background: background,
+      card: card,
+      raised: Colors.white,
+      text: const Color(0xFF111113),
+      text2: text2,
+      text3: Colors.black.withValues(alpha: 0.38),
+      hairline: Colors.black.withValues(alpha: 0.08),
+      accent: accent,
+      onAccent: Colors.white,
+      tint: _quietTint(seed == null ? const Color(0xFFE4E4EA) : _soft(seed, false), background, text2),
+      danger: const Color(0xFFB3261E),
+      primary: primary,
+      onPrimary: Colors.white,
+      warm: signatureRed,
+      editorial: false,
+    );
+  }
+
+  // ── Liquid glass surfaces (both bases) ────────────────────────────────────
+
+  /// Frosted card fill (featured cards, grouped settings).
+  Color get glassFill => isDark ? Colors.white.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.80);
+
+  /// Floating chrome (mini player, dock, round top buttons): frosted and a
+  /// touch darker so it reads over bright art.
+  Color get chromeFill => isDark
+      ? Color.alphaBlend(Colors.white.withValues(alpha: 0.16), const Color(0x52141418))
+      : Colors.white.withValues(alpha: 0.78);
+
+  /// The lit capsule behind the open tab.
+  Color get activePill => isDark ? Colors.white.withValues(alpha: 0.20) : Colors.black.withValues(alpha: 0.06);
+
+  /// Specular rim: bright edge (top-left) and soft edge (bottom-right).
+  Color get rimBright => isDark ? Colors.white.withValues(alpha: 0.46) : Colors.white.withValues(alpha: 0.95);
+  Color get rimSoft => isDark ? Colors.white.withValues(alpha: 0.12) : Colors.black.withValues(alpha: 0.08);
+
+  /// Soft drop shadow under floating chrome.
+  List<BoxShadow> get chromeShadow => isDark
+      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 28, offset: const Offset(0, 12))]
+      : [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 24, offset: const Offset(0, 8))];
+
+  /// Hero play button (big white circle on Ambient Glass, red on Crisp Light).
+  Color get hero => primary;
+  Color get onHero => onPrimary;
+
   // Monochrome: pure black, white and three greys.
   static const monoBlack = Color(0xFF080808);
   static const monoSurface = Color(0xFF111111);
@@ -296,11 +408,14 @@ class AuraColors {
       primary: primaryFollows ? a : primary,
       onPrimary: primaryFollows ? on : onPrimary,
       warm: warm,
+      editorial: editorial,
     );
   }
 
   /// The colours of one of LULAMA's fixed looks.
   static AuraColors palette(AuraPalette p) => switch (p) {
+        AuraPalette.ambientGlass => ambientGlass(),
+        AuraPalette.crispLight => crispLight(),
         AuraPalette.monochrome => monochrome(),
         AuraPalette.midnight => _fixed(
             background: const Color(0xFF070B14),
@@ -458,6 +573,7 @@ class AuraColors {
         primary: Color.lerp(a.primary, b.primary, t)!,
         onPrimary: t < 0.5 ? a.onPrimary : b.onPrimary,
         warm: a.warm == null && b.warm == null ? null : Color.lerp(a.warm ?? b.warm, b.warm ?? a.warm, t),
+        editorial: t < 0.5 ? a.editorial : b.editorial,
       );
 
   @override
@@ -471,10 +587,11 @@ class AuraColors {
       other.tint == tint &&
       other.text == text &&
       other.primary == primary &&
-      other.warm == warm;
+      other.warm == warm &&
+      other.editorial == editorial;
 
   @override
-  int get hashCode => Object.hash(base, background, card, raised, accent, tint, text, primary, warm);
+  int get hashCode => Object.hash(base, background, card, raised, accent, tint, text, primary, warm, editorial);
 }
 
 /// Glow colour: the artwork hue, kept deep on dark and light on light.
@@ -615,11 +732,11 @@ class Aura extends InheritedWidget {
   final AuraColors colors;
   final bool reduceMotion;
 
-  static final _fallback = AuraColors.palette(AuraPalette.monochrome);
+  static final _fallback = AuraColors.palette(AuraPalette.ambientGlass);
 
   static Aura? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<Aura>();
 
-  /// The current colours (Violet + Peach outside an [AuraScope]).
+  /// The current colours (Ambient Glass outside an [AuraScope]).
   static AuraColors of(BuildContext context) => maybeOf(context)?.colors ?? _fallback;
 
   @override

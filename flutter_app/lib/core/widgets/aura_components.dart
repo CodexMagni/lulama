@@ -27,9 +27,14 @@ class AuraSongRow extends StatelessWidget {
     this.playing = false,
     this.dimmed = false,
     this.showArt = true,
+    this.divider = true,
   });
 
   static const height = 64.0;
+
+  /// A hairline under the text column (inset: it starts at the text, not
+  /// under the artwork).
+  final bool divider;
 
   final Track track;
   final VoidCallback onTap;
@@ -73,40 +78,47 @@ class AuraSongRow extends StatelessWidget {
             child: Row(children: [
               if (leading != null) ...[leading!, const SizedBox(width: AuraSpace.sm)],
               if (showArt) ...[
-                Artwork(track: track, size: 48, radius: AuraRadius.small),
-                const SizedBox(width: AuraSpace.md),
+                Artwork(track: track, size: 48, radius: 9),
+                const SizedBox(width: AuraSpace.sm),
               ],
               Expanded(
-                child: ExcludeSemantics(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        track.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AuraType.body.copyWith(color: playing ? a.accent : a.text, fontWeight: playing ? FontWeight.w600 : FontWeight.w500),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: a.hairline, width: 0.8)) : null),
+                  child: Row(children: [
+                    Expanded(
+                      child: ExcludeSemantics(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              track.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AuraType.body.copyWith(color: playing ? a.accent : a.text, fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle ?? track.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AuraType.caption.copyWith(color: a.text2),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle ?? track.artist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AuraType.caption.copyWith(color: a.text2),
-                      ),
-                    ],
-                  ),
+                    ),
+                    trailing ??
+                        Padding(
+                          padding: const EdgeInsets.only(left: AuraSpace.xs),
+                          child: ExcludeSemantics(
+                            child: Text(fmtMs(track.durationMs), style: AuraType.caption.copyWith(color: a.text2, fontFeatures: AuraType.tabular)),
+                          ),
+                        ),
+                    if (onMore != null) AuraIconButton(icon: LI.more, label: 'More for ${track.title}', onTap: onMore, small: true),
+                  ]),
                 ),
               ),
-              trailing ??
-                  Padding(
-                    padding: const EdgeInsets.only(left: AuraSpace.xs),
-                    child: ExcludeSemantics(
-                      child: Text(fmtMs(track.durationMs), style: AuraType.caption.copyWith(color: a.text2, fontFeatures: AuraType.tabular)),
-                    ),
-                  ),
-              if (onMore != null) AuraIconButton(icon: LI.more, label: 'More for ${track.title}', onTap: onMore, small: true),
             ]),
           ),
         ),
@@ -141,7 +153,13 @@ class AuraAlbumCard extends StatelessWidget {
       child: SizedBox(
         width: width,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Artwork(track: cover, size: width, radius: AuraRadius.medium, cacheSize: (width * 2.5).round()),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AuraRadius.medium),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: a.isDark ? 0.28 : 0.14), blurRadius: 18, offset: const Offset(0, 8))],
+            ),
+            child: Artwork(track: cover, size: width, radius: AuraRadius.medium, cacheSize: (width * 2.5).round()),
+          ),
           const SizedBox(height: AuraSpace.xs),
           Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.body.copyWith(color: a.text, fontWeight: FontWeight.w600)),
           Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AuraType.caption.copyWith(color: a.text2)),
@@ -233,8 +251,11 @@ class EditorialText extends StatelessWidget {
         if (lead.isNotEmpty) TextSpan(text: lead),
         TextSpan(
           text: accent,
-          // Serif italics look smaller than Inter at the same size.
-          style: AuraType.editorial(size * 1.08).copyWith(color: a.warm ?? a.accent, height: style.height),
+          // Serif italics look smaller than Inter at the same size. The
+          // Ambient looks keep the same clean type, in bold.
+          style: a.editorial
+              ? AuraType.editorial(size * 1.08).copyWith(color: a.warm ?? a.accent, height: style.height)
+              : TextStyle(color: a.accent, fontWeight: FontWeight.w700),
         ),
         if (trail.isNotEmpty) TextSpan(text: trail),
       ]),

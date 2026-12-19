@@ -468,9 +468,9 @@ class HomeCard extends ConsumerWidget {
             height: height,
             padding: const EdgeInsets.all(AuraSpace.xs),
             decoration: BoxDecoration(
-              color: glassCard ? Colors.white.withValues(alpha: 0.1) : c,
+              color: glassCard ? Aura.of(context).card : c,
               borderRadius: BorderRadius.circular(r),
-              border: glassCard ? Border.all(color: LulamaTokens.glassStroke) : null,
+              border: glassCard ? Border.all(color: Aura.of(context).hairline) : null,
               boxShadow: [BoxShadow(color: (c ?? frame).withValues(alpha: 0.35), blurRadius: 40, offset: const Offset(0, 18))],
             ),
             child: child,

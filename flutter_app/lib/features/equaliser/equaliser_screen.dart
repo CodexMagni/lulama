@@ -21,7 +21,8 @@ class EqualiserScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
     final sound = ref.read(soundProvider);
-    final skin = s.skin;
+    final skin = ref.watch(skinProvider);
+    final a = Aura.of(context);
     return Scaffold(
       backgroundColor: skin.tone,
       body: AtmosphereBackground(
@@ -48,11 +49,11 @@ class EqualiserScreen extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AuraSpace.xl),
                 child: SliderTheme(
-                  data: const SliderThemeData(
-                    activeTrackColor: Colors.white,
-                    inactiveTrackColor: Colors.white24,
-                    thumbColor: Colors.white,
-                    overlayColor: Colors.white12,
+                  data: SliderThemeData(
+                    activeTrackColor: a.text,
+                    inactiveTrackColor: a.text.withValues(alpha: 0.24),
+                    thumbColor: a.text,
+                    overlayColor: a.text.withValues(alpha: 0.12),
                     trackHeight: 8,
                   ),
                   child: Slider(
@@ -135,7 +136,7 @@ class EqualiserScreen extends ConsumerWidget {
                         max: maxLoudnessBoostDb,
                         divisions: maxLoudnessBoostDb.round(),
                         activeColor: skin.accent,
-                        inactiveColor: Colors.white24,
+                        inactiveColor: a.text.withValues(alpha: 0.24),
                         label: '+${s.loudnessBoostDb.round()} dB',
                         semanticFormatterCallback: (v) => 'Loudness boost plus ${v.round()} decibels',
                         onChanged: s.eqEnabled ? sound.setLoudnessBoost : null,
@@ -203,7 +204,7 @@ class BassDial extends StatelessWidget {
         child: SizedBox.fromSize(
           size: size,
           child: CustomPaint(
-            painter: _DialPainter(value / maxBassDb, accent),
+            painter: _DialPainter(value / maxBassDb, accent, Aura.of(context).text),
             child: Center(
               child: SizedBox.square(
                 dimension: 160,
@@ -224,9 +225,10 @@ class BassDial extends StatelessWidget {
 }
 
 class _DialPainter extends CustomPainter {
-  _DialPainter(this.f, this.accent);
+  _DialPainter(this.f, this.accent, this.ink);
   final double f;
   final Color accent;
+  final Color ink;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -236,12 +238,12 @@ class _DialPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 16
       ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, r(BassDial.startDeg), r(BassDial.sweepDeg), false, p..color = Colors.white.withValues(alpha: 0.12));
+    canvas.drawArc(rect, r(BassDial.startDeg), r(BassDial.sweepDeg), false, p..color = ink.withValues(alpha: 0.12));
     if (f > 0) canvas.drawArc(rect, r(BassDial.startDeg), r(BassDial.sweepDeg * f), false, p..color = accent);
   }
 
   @override
-  bool shouldRepaint(_DialPainter o) => o.f != f || o.accent != accent;
+  bool shouldRepaint(_DialPainter o) => o.f != f || o.accent != accent || o.ink != ink;
 }
 
 /// One vertical band (−12 … +12 dB). Shows the band's own slider value;
@@ -279,7 +281,7 @@ class _Band extends StatelessWidget {
             width: 48,
             height: h,
             child: Stack(alignment: Alignment.topCenter, children: [
-              Container(width: 10, height: h, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AuraRadius.small))),
+              Container(width: 10, height: h, decoration: BoxDecoration(color: Aura.of(context).text.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(AuraRadius.small))),
               Positioned(
                 top: math.min(y, h / 2),
                 child: Container(width: 10, height: (y - h / 2).abs(), decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(AuraRadius.small))),

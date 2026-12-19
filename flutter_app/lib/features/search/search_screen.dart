@@ -165,7 +165,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: Row(children: [
                   GlassButton(icon: LI.back, label: 'Back to home', size: 44, onTap: () => context.go('/')),
                   const SizedBox(width: AuraSpace.md),
-                  const Flexible(child: DuoTitle('Search', 'your music', size: 40, oneLine: true)),
+                  const Flexible(child: TabTitle('Search')),
                 ]),
               ),
             ),
@@ -179,7 +179,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 onChanged: _onChanged,
                 onSubmitted: _remember,
                 textInputAction: TextInputAction.search,
-                prefix: const Padding(padding: EdgeInsets.only(left: AuraSpace.md, right: AuraSpace.sm), child: Icon(LI.search, color: Colors.white)),
+                prefix: Padding(padding: const EdgeInsets.only(left: AuraSpace.md, right: AuraSpace.sm), child: Icon(LI.search, color: Aura.of(context).text2)),
                 suffix: Pressable(
                   onTap: () => context.push('/voice'),
                   semanticLabel: 'Voice control',
@@ -473,6 +473,9 @@ class _BrowseTile extends StatelessWidget {
         onTap: onTap,
         semanticLabel: '$label, $caption',
         child: Container(
+          // Fill the grid cell (Pressable loosens the cell's constraints).
+          width: double.infinity,
+          height: double.infinity,
           padding: const EdgeInsets.all(AuraSpace.md),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AuraRadius.large),

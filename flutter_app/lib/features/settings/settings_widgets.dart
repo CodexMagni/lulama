@@ -193,7 +193,7 @@ class SettingsSlider extends ConsumerWidget {
             value: value.clamp(0.0, 1.0),
             padding: const EdgeInsets.symmetric(vertical: AuraSpace.sm),
             activeColor: accent,
-            inactiveColor: Colors.white24,
+            inactiveColor: Aura.of(context).text.withValues(alpha: 0.24),
             divisions: divisions,
             label: percent,
             semanticFormatterCallback: (v) => '$title ${(v * 100).round()} %',

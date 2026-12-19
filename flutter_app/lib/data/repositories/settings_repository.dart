@@ -38,8 +38,8 @@ class AppSettings {
     this.eqPreset = 'Normal',
     this.sleepFade = true,
     this.resumeLongTracks = false,
-    this.colourFromArtwork = false,
-    this.palette = 'monochrome',
+    this.colourFromArtwork = true,
+    this.palette = 'ambientGlass',
     this.accentHex = '',
     this.normalise = false,
     this.visualiser = 'off',
@@ -81,6 +81,9 @@ class AppSettings {
   final bool onboarded;
   final String appName;
   final String userName;
+
+  /// Design Studio choices. Saved as 'skin2': the Ambient Glass player and
+  /// Liquid Dock became the default, so the older saved look is not read.
   final SkinConfig skin;
   final int holdSeekStep;
   final bool eqEnabled;
@@ -108,13 +111,14 @@ class AppSettings {
   /// with it off too.
   final bool resumeLongTracks;
 
-  /// Screens take their colours from the playing song's artwork instead of
-  /// the chosen palette.
+  /// Screens take their colours from the playing song's artwork. With the
+  /// ambient looks the artwork tints the canvas; with the others it replaces
+  /// the palette. Saved as 'artColour2' so every phone starts with it on.
   final bool colourFromArtwork;
 
   /// The fixed colour set (an [AuraPalette] name) when not following artwork.
-  /// Saved as 'palette2': Monochrome became the default, so the old key
-  /// (which always held Video Violet unless changed) is no longer read.
+  /// Saved as 'palette3': Ambient Glass became the default, so the older
+  /// keys ('palette', 'palette2': Monochrome unless changed) are not read.
   final String palette;
 
   /// The user's own accent colour as '#RRGGBB' on top of the palette;
@@ -298,7 +302,7 @@ class AppSettings {
         'onboarded': onboarded,
         'appName': appName,
         'userName': userName,
-        'skin': skin.toJson(),
+        'skin2': skin.toJson(),
         'holdSeekStep': holdSeekStep,
         'eqEnabled': eqEnabled,
         'eqBands': eqBands,
@@ -310,8 +314,8 @@ class AppSettings {
         'eqPreset': eqPreset,
         'sleepFade': sleepFade,
         'resumeLong2': resumeLongTracks,
-        'colourFromArtwork': colourFromArtwork,
-        'palette2': palette,
+        'artColour2': colourFromArtwork,
+        'palette3': palette,
         'accentHex': accentHex,
         'normalise': normalise,
         'visualiser': visualiser,
@@ -358,7 +362,7 @@ class AppSettings {
       onboarded: j['onboarded'] as bool? ?? d.onboarded,
       appName: j['appName'] as String? ?? d.appName,
       userName: j['userName'] as String? ?? d.userName,
-      skin: skin(j['skin']) ?? d.skin,
+      skin: skin(j['skin2']) ?? d.skin,
       holdSeekStep: j['holdSeekStep'] as int? ?? d.holdSeekStep,
       eqEnabled: j['eqEnabled'] as bool? ?? d.eqEnabled,
       eqBands: j['eqBands'] is List ? list(j['eqBands'], (e) => (e as num).toDouble()) : d.eqBands,
@@ -370,8 +374,8 @@ class AppSettings {
       eqPreset: j['eqPreset'] as String? ?? d.eqPreset,
       sleepFade: j['sleepFade'] as bool? ?? d.sleepFade,
       resumeLongTracks: j['resumeLong2'] as bool? ?? d.resumeLongTracks,
-      colourFromArtwork: j['colourFromArtwork'] as bool? ?? d.colourFromArtwork,
-      palette: j['palette2'] as String? ?? d.palette,
+      colourFromArtwork: j['artColour2'] as bool? ?? d.colourFromArtwork,
+      palette: j['palette3'] as String? ?? d.palette,
       accentHex: j['accentHex'] as String? ?? d.accentHex,
       normalise: j['normalise'] as bool? ?? d.normalise,
       visualiser: j['visualiser'] as String? ?? d.visualiser,

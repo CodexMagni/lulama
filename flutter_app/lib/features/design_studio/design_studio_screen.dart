@@ -77,7 +77,7 @@ class _DesignStudioScreenState extends ConsumerState<DesignStudioScreen> {
                   const SectionLabel('Buttons'),
                   chips(const [(ButtonStyleKind.glass, 'Glass'), (ButtonStyleKind.solid, 'Solid')], d.buttons, (v) => _set(_draft.copyWith(buttons: v))),
                   const SectionLabel('Bottom nav'),
-                  chips(const [(NavStyle.orbit, 'Orbit'), (NavStyle.glassPill, 'Glass pill'), (NavStyle.iconsOnly, 'Icons only')], d.nav,
+                  chips(const [(NavStyle.liquidDock, 'Liquid Dock'), (NavStyle.orbit, 'Orbit'), (NavStyle.glassPill, 'Glass pill'), (NavStyle.iconsOnly, 'Icons only')], d.nav,
                       (v) => _set(_draft.copyWith(nav: v))),
                   const SectionLabel('Home cards'),
                   chips(const [(HomeCardStyle.artFilledFrame, 'Art frame'), (HomeCardStyle.glassCard, 'Glass card')], d.homeCard,
@@ -120,10 +120,10 @@ class _Preview extends ConsumerWidget {
           height: s,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: main ? skin.accent : (solid ? skin.surface : Colors.white.withValues(alpha: 0.18)),
+            color: main ? Aura.of(context).hero : (solid ? skin.surface : Colors.white.withValues(alpha: 0.18)),
             border: solid || main ? null : Border.all(color: LulamaTokens.glassStroke),
           ),
-          child: main ? Icon(LI.play, color: skin.onAccent, size: s * 0.4) : null,
+          child: main ? Icon(LI.play, color: Aura.of(context).onHero, size: s * 0.4) : null,
         );
     return AnimatedContainer(
       duration: LulamaTokens.ui,
@@ -139,6 +139,20 @@ class _Preview extends ConsumerWidget {
       clipBehavior: Clip.antiAlias,
       child: Stack(fit: StackFit.expand, children: [
         switch (skin.player) {
+          // Full-bleed art melting into its own colour (the default).
+          NowPlayingLayout.ambientGlass => Stack(fit: StackFit.expand, children: [
+              Artwork(track: t, radius: 0),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.25, 0.62],
+                    colors: [Colors.transparent, skin.tone.withValues(alpha: 0.92)],
+                  ),
+                ),
+              ),
+            ]),
           NowPlayingLayout.orb => Align(
               alignment: const Alignment(0, -0.5),
               child: Container(
@@ -203,7 +217,7 @@ class _Preview extends ConsumerWidget {
           left: 18,
           right: 18,
           bottom: 70,
-          child: Text(t?.title ?? 'Midnight Reverie', maxLines: 2, style: T.display(22, weight: FontWeight.w700)),
+          child: Text(t?.title ?? 'Midnight Reverie', maxLines: 2, style: T.display(22, weight: FontWeight.w700, color: Colors.white)),
         ),
         Positioned(
           left: 18,

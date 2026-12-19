@@ -98,7 +98,7 @@ class _AlbumCompleteScreenState extends ConsumerState<AlbumCompleteScreen> with 
                   ),
                   const SizedBox(width: AuraSpace.sm),
                   GlassButton(
-                    icon: liked ? Icons.favorite_rounded : LI.heart,
+                    icon: liked ? LI.heartFill : LI.heart,
                     label: liked ? 'Remove album from favourites' : 'Add album to favourites',
                     size: 46,
                     active: liked,

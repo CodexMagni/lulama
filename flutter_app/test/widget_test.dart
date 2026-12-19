@@ -69,7 +69,7 @@ void main() {
     });
   });
 
-  for (final nav in [NavStyle.glassPill, NavStyle.orbit]) {
+  for (final nav in [NavStyle.liquidDock, NavStyle.glassPill, NavStyle.orbit]) {
     for (final width in [320.0, 412.0]) {
       testWidgets(
         'GlassNav (${nav.name}) animates between tabs without overflow at ${width.toInt()} dp',
@@ -284,7 +284,7 @@ void main() {
     expect(find.text('LULAMA Orchid'), findsNothing, reason: 'no colour designs any more');
     await tester.tap(find.text('Capsule'));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.ensureVisible(find.text('Icons only'));
+    await tester.scrollUntilVisible(find.text('Icons only'), 200, scrollable: find.byType(Scrollable).first);
     // Lift it clear of the floating "Use this design" button.
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -160));
     await tester.pump(const Duration(milliseconds: 300));

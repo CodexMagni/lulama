@@ -64,15 +64,16 @@ void main() {
   });
 
   group('Colour from artwork setting', () {
-    test('off by default, saved and restored', () {
-      expect(const AppSettings().colourFromArtwork, isFalse);
-      final on = const AppSettings().copyWith(colourFromArtwork: true);
-      expect(AppSettings.fromJson(on.toJson()).colourFromArtwork, isTrue);
-      expect(AppSettings.fromJson(const {}).colourFromArtwork, isFalse, reason: 'older saved settings');
+    test('on by default (Ambient Glass), saved and restored', () {
+      expect(const AppSettings().colourFromArtwork, isTrue);
+      final off = const AppSettings().copyWith(colourFromArtwork: false);
+      expect(AppSettings.fromJson(off.toJson()).colourFromArtwork, isFalse);
+      expect(AppSettings.fromJson(const {}).colourFromArtwork, isTrue, reason: 'older saved settings move to the new default');
     });
 
     test('off: the chosen palette (Monochrome first); on: the artwork look', () async {
       final c = await _container();
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'monochrome', colourFromArtwork: false));
       expect(c.read(auraColorsProvider), AuraColors.palette(AuraPalette.monochrome));
       c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'violetPeach'));
       expect(c.read(auraColorsProvider), AuraColors.violetPeach());

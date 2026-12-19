@@ -3,7 +3,11 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../audio/player_controller.dart';
 import '../../data/models/track.dart';
+import '../atmosphere/aura_controller.dart';
+import '../theme/aura.dart';
+import 'ambient_backdrop.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../atmosphere/atmosphere_controller.dart';
 import '../theme/tokens.dart';
@@ -50,6 +54,31 @@ class AtmosphereBackground extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The ambient looks (the default): one continuous, colour-matched wash
+    // of the artwork behind the whole page, or a clean white page with a
+    // faint tint at the top on Crisp Light.
+    if (ref.watch(auraPaletteProvider).ambient) {
+      final a = Aura.of(context);
+      final t = track ?? ref.watch(currentTrackProvider);
+      return Stack(fit: StackFit.expand, children: [
+        if (a.isDark && useArtwork)
+          AmbientArtBackdrop(track: t, imagePath: imagePath, heroFraction: 0, scrim: false)
+        else
+          ColoredBox(color: a.background),
+        if (!a.isDark)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, 0.35],
+                colors: [a.tint.withValues(alpha: 0.55), a.tint.withValues(alpha: 0)],
+              ),
+            ),
+          ),
+        Material(type: MaterialType.transparency, child: child),
+      ]);
+    }
     final tone = ref.watch(skinProvider.select((s) => s.tone));
     final glow2 = ref.watch(skinProvider.select((s) => s.glow2));
     final glowColor = glow ?? ref.watch(atmosphereGlowProvider);

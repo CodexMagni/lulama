@@ -39,13 +39,15 @@ class _LockModeScreenState extends ConsumerState<LockModeScreen> {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    if (ref.read(settingsProvider).lockKeepAwake) WakelockPlus.enable();
+    if (ref.read(settingsProvider).lockKeepAwake) {
+      WakelockPlus.enable().catchError((Object _) {});
+    }
   }
 
   @override
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    WakelockPlus.disable();
+    WakelockPlus.disable().catchError((Object _) {});
     super.dispose();
   }
 
@@ -232,7 +234,7 @@ class _Tile extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      round(liked ? Icons.favorite_rounded : LI.heart, player.likeCurrent, liked ? 'Unlike' : 'Like', d: 56),
+                      round(liked ? LI.heartFill : LI.heart, player.likeCurrent, liked ? 'Unlike' : 'Like', d: 56),
                     ],
                   ),
                   const Spacer(),

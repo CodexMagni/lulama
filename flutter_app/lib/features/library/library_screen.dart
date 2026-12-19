@@ -142,7 +142,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const DuoTitle('Your', 'library', size: 42, oneLine: true),
+                      const TabTitle('Library'),
                       const SizedBox(height: AuraSpace.xxs),
                       Text(
                         '${fmtCount(lib.tracks.length)} songs · ${fmtCount(lib.albums.length)} albums · ${fmtCount(lib.artists.length)} artists',
@@ -231,7 +231,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             top: 10,
                             child: DecoratedBox(
                               decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x99000000)),
-                              child: Padding(padding: EdgeInsets.all(AuraSpace.xs), child: Icon(Icons.favorite_rounded, size: 16, color: Colors.white)),
+                              child: Padding(padding: EdgeInsets.all(AuraSpace.xs), child: Icon(LI.heartFill, size: 16, color: Colors.white)),
                             ),
                           ),
                       ]),
@@ -326,7 +326,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             fill: _length == DurationFilter.any ? LulamaTokens.glassFill : const Color(0x33FFFFFF),
                             padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(LI.clock, size: 18, color: Colors.white),
+                              Icon(LI.clock, size: 18, color: Aura.of(context).text),
                               const SizedBox(width: AuraSpace.xs),
                               Text(_length == DurationFilter.any ? 'Length' : _length.label, style: T.body(14)),
                             ]),
@@ -342,7 +342,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             blur: false,
                             padding: const EdgeInsets.symmetric(horizontal: AuraSpace.md, vertical: AuraSpace.xs),
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(LI.sort, size: 18, color: Colors.white),
+                              Icon(LI.sort, size: 18, color: Aura.of(context).text),
                               const SizedBox(width: AuraSpace.xs),
                               Text(_sort.label, style: T.body(14)),
                             ]),

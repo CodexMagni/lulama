@@ -108,7 +108,7 @@ class OrbPlayer extends ConsumerWidget {
             'PLAYING FROM ${track.album.toUpperCase()}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: T.label(),
+            style: T.label(color: Aura.of(context).text2),
           ),
           const Spacer(),
           Padding(

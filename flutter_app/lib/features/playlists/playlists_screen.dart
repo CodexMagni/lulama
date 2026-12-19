@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/aura.dart';
 import '../../audio/player_controller.dart';
 import '../../core/theme/icons.dart';
-import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/duration_format.dart';
 import '../../core/widgets/artwork.dart';
@@ -101,7 +100,7 @@ class PlaylistsScreen extends ConsumerWidget {
     Widget smart(SmartList s, IconData icon, String label) {
       final n = smartTracks(lib, s).length;
       final lime = s == SmartList.liked;
-      final fg = lime ? skin.onAccent : Colors.white;
+      final fg = lime ? skin.onAccent : Aura.of(context).text;
       return Expanded(
         child: Pressable(
           onTap: () => context.push('/collection/${s.name}'),
@@ -110,9 +109,9 @@ class PlaylistsScreen extends ConsumerWidget {
             height: 150,
             padding: const EdgeInsets.all(AuraSpace.md),
             decoration: BoxDecoration(
-              color: lime ? skin.accent : Colors.white.withValues(alpha: 0.1),
+              color: lime ? skin.accent : Aura.of(context).card,
               borderRadius: BorderRadius.circular(AuraRadius.large),
-              border: lime ? null : Border.all(color: LulamaTokens.glassStroke),
+              border: lime ? null : Border.all(color: Aura.of(context).hairline),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Icon(icon, color: fg, size: 26, fill: lime ? 1 : 0),
@@ -136,7 +135,7 @@ class PlaylistsScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.md, 0),
               child: Row(children: [
-                Expanded(child: const DuoTitle('Your', 'playlists', size: 42, oneLine: true)),
+                Expanded(child: const TabTitle('Playlists')),
                 LimePill(label: 'New', icon: LI.plus, height: 40, fontSize: 16, onTap: () => _create(context, ref)),
               ]),
             ),
@@ -157,7 +156,7 @@ class PlaylistsScreen extends ConsumerWidget {
               const SizedBox(width: AuraSpace.sm),
               smart(SmartList.most, LI.chart, 'Most played'),
               const SizedBox(width: AuraSpace.sm),
-              smart(SmartList.liked, Icons.favorite_rounded, 'Liked'),
+              smart(SmartList.liked, LI.heartFill, 'Liked'),
             ]),
           ),
         ),

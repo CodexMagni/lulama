@@ -14,6 +14,27 @@ import '../theme/typography.dart';
 
 /// Two-tone headline: a bright first line and a quieter second line, as in
 /// "Find what / inspires you". Read by screen readers as one heading.
+/// A tab's title: one clean, bold, tightly tracked heading ("Library"),
+/// with an optional quiet line under it. The default look's headers.
+class TabTitle extends StatelessWidget {
+  const TabTitle(this.title, {super.key, this.subtitle});
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = Aura.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+      Semantics(
+        header: true,
+        child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.hero(color: a.text)),
+      ),
+      if (subtitle != null)
+        Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: a.text2)),
+    ]);
+  }
+}
+
 class DuoTitle extends StatelessWidget {
   const DuoTitle(this.first, this.second, {super.key, this.size = 34, this.oneLine = false});
   final String first;
@@ -34,7 +55,7 @@ class DuoTitle extends StatelessWidget {
               TextSpan(text: oneLine ? ' ' : '\n'),
               TextSpan(
                 text: second,
-                style: T.display(size, weight: FontWeight.w300, height: 1.02, color: Colors.white.withValues(alpha: 0.62)),
+                style: T.display(size, weight: FontWeight.w300, height: 1.02, color: Aura.of(context).text.withValues(alpha: 0.62)),
               ),
             ]),
             maxLines: oneLine ? 1 : 2,

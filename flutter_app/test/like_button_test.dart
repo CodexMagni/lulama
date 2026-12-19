@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lulama/core/theme/icons.dart';
 import 'package:lulama/core/theme/aura.dart';
 import 'package:lulama/core/widgets/like_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +51,7 @@ void main() {
     expect(scale, greaterThan(1.05), reason: 'mid-pop the heart is bigger');
     expect(burst(tester), isTrue);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.byIcon(LI.heartFill), findsOneWidget);
     expect(tester.getSemantics(find.bySemanticsLabel('Unlike Afraid')), isSemantics(isButton: true, hasToggledState: true, isToggled: true, hasTapAction: true));
     expect(haptics, ['HapticFeedbackType.mediumImpact']);
 
@@ -64,7 +65,7 @@ void main() {
     await tester.pumpWidget(const _Host(reduce: true));
     await tester.tap(find.byType(AuraLikeButton));
     await tester.pump();
-    expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+    expect(find.byIcon(LI.heartFill), findsOneWidget);
     await tester.pump(AuraLikeButton.duration ~/ 3);
     expect(burst(tester), isFalse, reason: 'no burst');
     final scale = tester.widget<Transform>(find.descendant(of: find.byType(AuraLikeButton), matching: find.byType(Transform))).transform.getMaxScaleOnAxis();

@@ -9,6 +9,8 @@ environment:
 dependencies:
   audio_service: ^0.18.19
   audio_session: ^0.2.4
+  cupertino_icons: ^1.0.9
+  cupertino_ui: ^1.1.7
   file_picker: ^13.4.0
   flex_color_picker: ^4.0.0
   flutter:
@@ -18,7 +20,6 @@ dependencies:
   image_picker: ^1.2.4
   intl: ^0.20.3
   just_audio: ^0.10.6
-  lucide_icons_flutter: ^4.0.3
   material_color_utilities: ^0.13.0
   material_ui: ^1.11.1
   path: ^1.9.1

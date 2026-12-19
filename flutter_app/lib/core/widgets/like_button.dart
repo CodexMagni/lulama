@@ -10,7 +10,16 @@ import '../theme/motion.dart';
 /// and gives a firmer haptic; unliking is a light tap. With reduce motion
 /// on, it simply changes.
 class AuraLikeButton extends StatefulWidget {
-  const AuraLikeButton({super.key, required this.liked, required this.onToggle, this.size = AuraIcon.large, this.color, this.what = ''});
+  const AuraLikeButton({
+    super.key,
+    required this.liked,
+    required this.onToggle,
+    this.size = AuraIcon.large,
+    this.color,
+    this.what = '',
+    this.star = false,
+    this.likedColor,
+  });
 
   final bool liked;
   final VoidCallback onToggle;
@@ -21,6 +30,13 @@ class AuraLikeButton extends StatefulWidget {
 
   /// What is being liked, for the spoken label ("Like Afraid").
   final String what;
+
+  /// Draw a star instead of a heart (Now Playing and hero screens). Same
+  /// "liked" state underneath, same spoken labels.
+  final bool star;
+
+  /// Colour when liked (default: the accent).
+  final Color? likedColor;
 
   /// Length of the pop and burst.
   static const duration = AuraMotion.slow;
@@ -61,7 +77,7 @@ class _AuraLikeButtonState extends State<AuraLikeButton> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final a = Aura.of(context);
-    final colour = widget.liked ? a.accent : (widget.color ?? a.text);
+    final colour = widget.liked ? (widget.likedColor ?? a.accent) : (widget.color ?? a.text);
     final label = '${widget.liked ? 'Unlike' : 'Like'}${widget.what.isEmpty ? '' : ' ${widget.what}'}';
     return Semantics(
       button: true,
@@ -83,11 +99,15 @@ class _AuraLikeButtonState extends State<AuraLikeButton> with SingleTickerProvid
                 final t = _c.value;
                 final pop = t == 0 ? 1.0 : _pop.transform(t);
                 return CustomPaint(
-                  painter: t == 0 ? null : _Burst(t, a.accent),
+                  painter: t == 0 ? null : _Burst(t, widget.likedColor ?? a.accent),
                   child: Center(
                     child: Transform.scale(
                       scale: pop,
-                      child: Icon(widget.liked ? Icons.favorite_rounded : LI.heart, size: widget.size, color: colour),
+                      child: Icon(
+                        widget.star ? (widget.liked ? LI.starFill : LI.star) : (widget.liked ? LI.heartFill : LI.heart),
+                        size: widget.size,
+                        color: colour,
+                      ),
                     ),
                   ),
                 );

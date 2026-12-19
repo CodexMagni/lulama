@@ -134,7 +134,7 @@ class EditorialCard extends ConsumerWidget {
                   if (highlight != null) ...[
                     const SizedBox(height: AuraSpace.xs),
                     Row(children: [
-                      Icon(Icons.play_arrow_rounded, size: 14, color: mark),
+                      Icon(LI.play, size: 14, color: mark),
                       const SizedBox(width: AuraSpace.xxs),
                       Flexible(
                         child: Text(highlight!,

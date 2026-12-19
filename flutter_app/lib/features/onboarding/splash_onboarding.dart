@@ -455,7 +455,7 @@ class _Copy extends StatelessWidget {
         ],
         if (note != null) ...[
           const SizedBox(height: AuraSpace.sm),
-          Text(note!, style: T.body(14, color: Aura.of(context).text3)),
+          Text(note!, style: T.body(14, color: Aura.of(context).text2)),
         ],
         const SizedBox(height: AuraSpace.md),
       ]);

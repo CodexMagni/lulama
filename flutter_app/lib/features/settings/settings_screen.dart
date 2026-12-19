@@ -51,7 +51,7 @@ class SettingsScreen extends ConsumerWidget {
             bottom: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, AuraSpace.md),
-              child: const DuoTitle('Settings', 'make it yours', size: 38, oneLine: true),
+              child: const TabTitle('Settings'),
             ),
           ),
           const _ProfileCard(),
@@ -178,7 +178,7 @@ class _ProfileCard extends ConsumerWidget {
                 Text('${fmtCount(minutes)} minutes this month', style: T.body(13, color: Aura.of(context).text2)),
               ]),
             ),
-            const Icon(LI.forward, color: Colors.white, size: 18),
+            Icon(LI.forward, color: Aura.of(context).text2, size: 18),
           ]),
         ),
       ),

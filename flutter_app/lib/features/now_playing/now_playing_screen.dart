@@ -30,6 +30,7 @@ import '../landscape/landscape_player.dart';
 import 'player_controls.dart';
 import '../../core/theme/motion.dart';
 import '../../core/widgets/spinning.dart';
+import 'ambient_glass_player.dart';
 import 'cover_flow_player.dart';
 import 'orb_player.dart';
 import 'song_moments_sheet.dart';
@@ -112,6 +113,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         backgroundColor: ref.watch(skinProvider).tone,
         body: LayoutBuilder(builder: (context, c) {
           final body = switch (layout) {
+            NowPlayingLayout.ambientGlass => AmbientGlassPlayer(track: t, size: c.biggest),
             NowPlayingLayout.coverFlow => CoverFlowPlayer(track: t, size: c.biggest),
             NowPlayingLayout.orb => OrbPlayer(track: t, size: c.biggest),
             NowPlayingLayout.vinylArc => _VinylArc(track: t, size: c.biggest),

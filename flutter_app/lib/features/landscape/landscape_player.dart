@@ -125,7 +125,7 @@ class LandscapePlayer extends ConsumerWidget {
                     Text(DateFormat('EEEE · d MMMM').format(now), style: T.body(20, color: Aura.of(context).text2)),
                     const Spacer(),
                     if (upNext.isNotEmpty) ...[
-                      Text('UP NEXT', style: T.label()),
+                      Text('UP NEXT', style: T.label(color: Aura.of(context).text2)),
                       const SizedBox(height: AuraSpace.sm),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,

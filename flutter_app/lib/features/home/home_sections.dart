@@ -32,19 +32,16 @@ class HomeHeadline extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(AuraSpace.lg, AuraSpace.md, AuraSpace.lg, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          EditorialText(
-            lead: timeGreeting == null ? 'Hi, ' : '$timeGreeting, ',
-            accent: name,
-            style: T.body(18, color: Aura.of(context).text2),
+          Text(
+            timeGreeting == null ? 'Hi, $name' : '$timeGreeting, $name',
             maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: T.body(15, weight: FontWeight.w500, color: Aura.of(context).text2),
           ),
-          const SizedBox(height: AuraSpace.xs),
-          EditorialText(
-            lead: 'What are we\n',
-            accent: 'playing',
-            trail: ' today?',
+          const SizedBox(height: AuraSpace.xxs),
+          Semantics(
             header: true,
-            style: T.display(38, weight: FontWeight.w700, height: 1.02),
+            child: Text('What are we playing today?', style: T.hero(color: Aura.of(context).text)),
           ),
           if (quote != null) ...[const SizedBox(height: AuraSpace.sm), quote!],
         ]),
@@ -78,7 +75,7 @@ class ProfileOrb extends StatelessWidget {
               border: Border.all(color: a.primary.withValues(alpha: 0.6), width: 1.5),
             ),
             child: ExcludeSemantics(
-              child: Text(initial, style: AuraType.editorial(20).copyWith(color: avatarInk(a), fontStyle: FontStyle.normal, fontWeight: FontWeight.w600)),
+              child: Text(initial, style: a.editorial ? AuraType.editorial(20).copyWith(color: avatarInk(a), fontStyle: FontStyle.normal, fontWeight: FontWeight.w600) : T.body(19, weight: FontWeight.w700, color: avatarInk(a))),
             ),
           ),
         ),
@@ -214,7 +211,7 @@ class ContinueListeningCard extends ConsumerWidget {
             const SizedBox(width: AuraSpace.md),
             Expanded(
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(current != null ? 'NOW PLAYING' : 'CONTINUE LISTENING', style: T.label(color: Colors.white70)),
+                Text(current != null ? 'NOW PLAYING' : 'CONTINUE LISTENING', style: T.label(color: Aura.of(context).text2)),
                 const SizedBox(height: AuraSpace.xxs),
                 Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(17, weight: FontWeight.w600)),
                 Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(13, color: Aura.of(context).text2)),
@@ -255,7 +252,7 @@ class _MiniProgress extends ConsumerWidget {
     final accent = ref.watch(skinProvider.select((s) => s.accent));
     return ClipRRect(
       borderRadius: BorderRadius.circular(AuraRadius.small),
-      child: LinearProgressIndicator(value: p, minHeight: 3, color: accent, backgroundColor: Colors.white24),
+      child: LinearProgressIndicator(value: p, minHeight: 3, color: accent, backgroundColor: Aura.of(context).text.withValues(alpha: 0.18)),
     );
   }
 }
@@ -487,7 +484,7 @@ class EmptyLibraryHero extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AuraSpace.sm),
-              TextButton(onPressed: onImport, child: Text('Import files', style: T.body(14, color: Colors.white))),
+              TextButton(onPressed: onImport, child: Text('Import files', style: T.body(14, color: Aura.of(context).text))),
             ]),
           ]),
         ),

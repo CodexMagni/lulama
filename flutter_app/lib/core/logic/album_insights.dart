@@ -34,7 +34,7 @@ String albumDescription(Album a) {
       '${discs > 1 ? ' on $discs discs' : ''}';
   parts.add([...head, size].join(' · '));
 
-  final formats = {for (final t in a.tracks) t.format};
+  final formats = {for (final t in a.tracks) if (t.format != 'AUDIO') t.format}; // AUDIO = unknown
   if (formats.length == 1) {
     final f = formats.single;
     parts.add(a.tracks.first.isLossless ? 'Lossless $f' : f);

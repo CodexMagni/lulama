@@ -108,7 +108,7 @@ class _Header extends StatelessWidget {
             onPressed: () => context.pop(),
             icon: const Icon(LI.down, color: Colors.white, size: 24),
           ),
-          Expanded(child: Center(child: Text('NOW PLAYING', style: T.label()))),
+          Expanded(child: Center(child: Text('NOW PLAYING', style: T.label(color: Aura.of(context).text2)))),
           IconButton(
             tooltip: 'Player menu',
             onPressed: () => showPlayerMenu(context),

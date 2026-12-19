@@ -188,7 +188,7 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
             children: [
               const ScreenHeader(title: 'Voice', leadingIcon: LI.close, leadingLabel: 'Close voice'),
               const SizedBox(height: AuraSpace.lg),
-              Center(child: Text(_listening ? 'LISTENING' : 'TAP THE MIC AND SPEAK', style: T.label(color: Colors.white70))),
+              Center(child: Text(_listening ? 'LISTENING' : 'TAP THE MIC AND SPEAK', style: T.label(color: Aura.of(context).text2))),
               const SizedBox(height: AuraSpace.lg),
               // A radiant orb in the skin's colours that breathes while listening,
               // with the mic at its heart.
@@ -206,10 +206,10 @@ class _VoiceScreenState extends ConsumerState<VoiceScreen> with SingleTickerProv
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: _listening ? skin.accent : Colors.black.withValues(alpha: 0.28),
-                        border: Border.all(color: _listening ? skin.accent : Colors.white.withValues(alpha: 0.35)),
+                        border: Border.all(color: _listening ? skin.accent : Aura.of(context).text.withValues(alpha: 0.35)),
                         boxShadow: _listening ? [BoxShadow(color: skin.accent.withValues(alpha: 0.5), blurRadius: 30)] : null,
                       ),
-                      child: Icon(LI.mic, size: 32, color: _listening ? skin.onAccent : Colors.white),
+                      child: Icon(LI.mic, size: 32, color: _listening ? skin.onAccent : Aura.of(context).text),
                     ),
                   ),
                 ),

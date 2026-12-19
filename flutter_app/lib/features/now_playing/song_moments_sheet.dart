@@ -31,12 +31,16 @@ class MarkedSeekBar extends ConsumerWidget {
     required this.duration,
     required this.accent,
     this.style = ProgressBarStyle.line,
+    this.center,
+    this.color,
   });
 
   final Duration position;
   final Duration duration;
   final Color accent;
   final ProgressBarStyle style;
+  final Widget? center;
+  final Color? color;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,6 +51,8 @@ class MarkedSeekBar extends ConsumerWidget {
       duration: duration,
       accent: accent,
       style: style,
+      center: center,
+      color: color,
       marks: [for (final m in moments) m.at],
       loopFrom: loop.a,
       loopTo: loop.b,

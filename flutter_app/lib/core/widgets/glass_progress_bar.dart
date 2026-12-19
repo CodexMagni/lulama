@@ -7,7 +7,10 @@ import '../theme/tokens.dart';
 import '../theme/typography.dart';
 import '../utils/duration_format.dart';
 
-enum ProgressBarStyle { line, glass }
+/// `capsule`: the thin Apple-Music-style bar (4.5 dp, no knob at rest,
+/// thickening while you drag) with times underneath and an optional
+/// centred label (the real file format).
+enum ProgressBarStyle { line, glass, capsule }
 
 /// Linear seek bar. `line` = thin track + lime fill + knob (lock tile,
 /// capsule player); `glass` = frosted bar with a lime edge (landscape,
@@ -26,6 +29,8 @@ class SeekBar extends StatefulWidget {
     this.marks = const [],
     this.loopFrom,
     this.loopTo,
+    this.center,
+    this.color,
   });
 
   final Duration position;
@@ -43,6 +48,12 @@ class SeekBar extends StatefulWidget {
   /// The A–B loop, shown as a band (A alone shows as a tick).
   final Duration? loopFrom;
   final Duration? loopTo;
+
+  /// Shown between the two times ([ProgressBarStyle.capsule]).
+  final Widget? center;
+
+  /// Track / time colour for the capsule style (white over artwork).
+  final Color? color;
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -139,9 +150,30 @@ class _SeekBarState extends State<SeekBar> {
                   _commit();
                 }
               : null,
-          child: widget.style == ProgressBarStyle.glass ? _glass(f, w, left, right) : _line(f, w),
+          child: switch (widget.style) {
+            ProgressBarStyle.glass => _glass(f, w, left, right),
+            ProgressBarStyle.capsule => _capsule(f, w),
+            ProgressBarStyle.line => _line(f, w),
+          },
         );
-        if (widget.style == ProgressBarStyle.glass || !widget.showTimes) return bar;
+        if (widget.style == ProgressBarStyle.capsule && widget.showTimes) {
+          final ink = widget.color ?? Aura.of(context).text;
+          final times = T.body(12, weight: FontWeight.w500, color: ink.withValues(alpha: 0.65)).copyWith(fontFeatures: T.tabular);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              bar,
+              Row(
+                children: [
+                  SizedBox(width: 56, child: Text(left, style: times)),
+                  Expanded(child: Center(child: widget.center ?? const SizedBox())),
+                  SizedBox(width: 56, child: Text(right, textAlign: TextAlign.right, style: times)),
+                ],
+              ),
+            ],
+          );
+        }
+        if (widget.style == ProgressBarStyle.glass || widget.style == ProgressBarStyle.capsule || !widget.showTimes) return bar;
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -176,6 +208,31 @@ class _SeekBarState extends State<SeekBar> {
           ],
         ),
       );
+
+  Widget _capsule(double f, double w) {
+    final ink = widget.color ?? Aura.of(context).text;
+    final h = _drag == null ? 4.5 : 9.0;
+    return SizedBox(
+      height: 30,
+      child: Stack(
+        alignment: Alignment.centerLeft,
+        children: [
+          AnimatedContainer(
+            duration: AuraMotion.of(context, AuraMotion.fast),
+            height: h,
+            decoration: BoxDecoration(color: ink.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(AuraRadius.full)),
+          ),
+          AnimatedContainer(
+            duration: AuraMotion.of(context, AuraMotion.fast),
+            width: w * f,
+            height: h,
+            decoration: BoxDecoration(color: ink.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(AuraRadius.full)),
+          ),
+          ..._overlays(w, 30),
+        ],
+      ),
+    );
+  }
 
   Widget _glass(double f, double w, String left, String right) => SizedBox(
         height: 40,

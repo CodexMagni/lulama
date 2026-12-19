@@ -5,6 +5,7 @@
 //   flutter test test_audit/screens_audit_test.dart
 //
 // Not part of the normal suite (it lives outside test/).
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lulama/app/app.dart' show lulamaTheme;
+import 'package:lulama/core/atmosphere/aura_controller.dart';
+import 'package:lulama/core/theme/aura.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lulama/audio/audio_handler.dart';
@@ -107,8 +111,8 @@ Future<void> _loadFonts() async {
   const serif = 'C:/Windows/Fonts/georgiai.ttf';
   if (File(serif).existsSync()) await load('serif', serif);
   final pub = Platform.environment['PUB_CACHE'] ?? '${Platform.environment['LOCALAPPDATA']}/Pub/Cache';
-  final lucide = Directory('$pub/hosted/pub.dev').listSync().whereType<Directory>().where((d) => d.path.contains('lucide_icons_flutter-')).last;
-  await load('packages/lucide_icons_flutter/Lucide', '${lucide.path}/assets/lucide.ttf');
+  final icons = Directory('$pub/hosted/pub.dev').listSync().whereType<Directory>().where((d) => d.path.contains('cupertino_icons-')).last;
+  await load('packages/cupertino_icons/CupertinoIcons', '${icons.path}/assets/CupertinoIcons.ttf');
 }
 
 /// Stands in for the phone's audio player (screens only read it here).
@@ -166,7 +170,11 @@ void main() {
       tester.view.padding = FakeViewPadding(top: top, bottom: bottom);
       tester.view.viewPadding = FakeViewPadding(top: top, bottom: bottom);
       addTearDown(tester.view.reset);
-      SharedPreferences.setMockInitialValues({});
+      // AUDIT_PALETTE=crispLight renders the light look.
+      final palette = Platform.environment['AUDIT_PALETTE'];
+      SharedPreferences.setMockInitialValues({
+        if (palette != null) 'lulama_settings_v1': jsonEncode({'palette3': palette}),
+      });
       final prefs = await SharedPreferences.getInstance();
       final key = GlobalKey();
       final old = FlutterError.onError;
@@ -210,14 +218,25 @@ void main() {
         ],
         child: RepaintBoundary(
           key: key,
-          child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
-            home: e.value(),
+          child: Consumer(
+            builder: (context, ref, _) {
+              final aura = ref.watch(auraColorsProvider);
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: lulamaTheme(aura, ref.watch(skinProvider), ambient: ref.watch(auraPaletteProvider).ambient),
+                builder: (context, child) => AuraScope(colors: aura, child: child ?? const SizedBox()),
+                home: e.value(),
+              );
+            },
           ),
         ),
       ));
       for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      // Image decodes finish in real time, not fake time: let them land.
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
         await tester.pump(const Duration(milliseconds: 150));
       }
       // Errors from fakes (DB etc.) must not stop the picture; log them.
@@ -229,7 +248,8 @@ void main() {
       await tester.runAsync(() async {
         final img = await boundary.toImage(pixelRatio: dpr);
         final png = await img.toByteData(format: ui.ImageByteFormat.png);
-        final suffix = Platform.environment['AUDIT_SIZE'] == null ? '' : '_${Platform.environment['AUDIT_SIZE']}';
+        final size = Platform.environment['AUDIT_SIZE'];
+        final suffix = '${size == null ? '' : '_$size'}${palette == null ? '' : '_$palette'}';
         final out = File('build/audit/${e.key}$suffix.png')..createSync(recursive: true);
         out.writeAsBytesSync(png!.buffer.asUint8List());
       });

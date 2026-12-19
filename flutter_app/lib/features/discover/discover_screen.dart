@@ -243,7 +243,7 @@ class _ResultCard extends StatelessWidget {
           const SizedBox(width: AuraSpace.sm),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(result.slice.label.toUpperCase(), style: T.label()),
+              Text(result.slice.label.toUpperCase(), style: T.label(color: Aura.of(context).text2)),
               const SizedBox(height: AuraSpace.xxs),
               Text(result.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(16, weight: FontWeight.w600)),
               Text(result.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: T.body(12, color: Aura.of(context).text2)),

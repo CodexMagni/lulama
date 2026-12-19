@@ -10,6 +10,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../audio/effects/sound_controller.dart';
 import '../audio/player_controller.dart';
 import '../core/atmosphere/aura_controller.dart';
+import '../core/skins/skin_config.dart';
 import '../core/theme/aura.dart';
 import '../core/theme/tokens.dart';
 import '../core/widgets/reduce_effects.dart';
@@ -20,6 +21,34 @@ import '../features/permissions/permissions_screen.dart';
 import '../features/widgets/widget_sync.dart';
 import 'router.dart';
 import '../core/theme/motion.dart';
+
+/// The app theme for a look. Ambient looks paint their own canvas, so the
+/// scaffold follows the look (white on Crisp Light); older palettes keep the
+/// skin's tone.
+ThemeData lulamaTheme(AuraColors aura, SkinConfig skin, {required bool ambient}) {
+  final dark = aura.isDark;
+  final tone = ambient ? aura.background : skin.tone;
+  final base = ThemeData(brightness: dark ? Brightness.dark : Brightness.light, fontFamily: 'Inter', useMaterial3: true);
+  return base.copyWith(
+    scaffoldBackgroundColor: tone,
+    colorScheme: (dark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
+      surface: tone,
+      onSurface: aura.text,
+      primary: ambient ? aura.hero : skin.accent,
+      onPrimary: ambient ? aura.onHero : skin.onAccent,
+      secondary: skin.glow,
+    ),
+    // Text and icons without their own colour follow the look: white on
+    // the dark looks, near-black on Crisp Light.
+    textTheme: base.textTheme.apply(bodyColor: aura.text, displayColor: aura.text),
+    iconTheme: IconThemeData(color: aura.text),
+    splashFactory: InkSparkle.splashFactory,
+    dividerColor: aura.hairline,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: _MotionPageTransitions(),
+    }),
+  );
+}
 
 class LulamaApp extends ConsumerStatefulWidget {
   const LulamaApp({super.key});
@@ -209,25 +238,11 @@ class _LulamaAppState extends ConsumerState<LulamaApp> {
     Motion.prefs = ref.watch(motionPrefsProvider);
     final reduceEffects = ref.watch(reduceEffectsProvider);
     Motion.reduceEffects = reduceEffects;
-    final theme = ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      fontFamily: 'Inter',
-      scaffoldBackgroundColor: skin.tone,
-      colorScheme: ColorScheme.dark(
-        surface: skin.tone,
-        primary: skin.accent,
-        onPrimary: skin.onAccent,
-        secondary: skin.glow,
-      ),
-      splashFactory: InkSparkle.splashFactory,
-      dividerColor: LulamaTokens.hairline,
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: _MotionPageTransitions(),
-      }),
-    );
+    final aura = ref.watch(auraColorsProvider);
+    final dark = aura.isDark;
+    final theme = lulamaTheme(aura, skin, ambient: ref.watch(auraPaletteProvider).ambient);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
+      value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: Colors.transparent,
       ),

@@ -23,26 +23,68 @@ void main() {
         expect(contrast(c.accent, c.card), greaterThanOrEqualTo(4.5), reason: 'accent on card');
         expect(contrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5), reason: 'on the accent');
         expect(contrast(c.onPrimary, c.primary), greaterThanOrEqualTo(4.5), reason: 'main button text');
-        expect(c.isDark, isTrue);
+        expect(c.base, p.base);
+        expect(c.isDark, p != AuraPalette.crispLight, reason: 'only Crisp Light is light');
         expect(c.warm, isNotNull);
       });
     }
 
-    test('Monochrome is first and the fallback for unknown names', () {
-      expect(AuraPalette.values.first, AuraPalette.monochrome);
-      expect(AuraPalette.byName('nope'), AuraPalette.monochrome);
-      expect(AuraPalette.byName(null), AuraPalette.monochrome);
+    test('Ambient Glass is first and the fallback for unknown names', () {
+      expect(AuraPalette.values.first, AuraPalette.ambientGlass);
+      expect(AuraPalette.byName('nope'), AuraPalette.ambientGlass);
+      expect(AuraPalette.byName(null), AuraPalette.ambientGlass);
+      expect(AuraPalette.byName('crispLight'), AuraPalette.crispLight);
       expect(AuraPalette.byName('meshSky'), AuraPalette.meshSky);
       expect(AuraColors.palette(AuraPalette.violetPeach), AuraColors.violetPeach());
     });
 
-    test('the palette is saved and restored; older settings get Monochrome', () {
-      expect(const AppSettings().palette, 'monochrome');
+    test('the palette is saved and restored; older settings move to Ambient Glass', () {
+      expect(const AppSettings().palette, 'ambientGlass');
+      expect(const AppSettings().colourFromArtwork, isTrue);
       final s = const AppSettings().copyWith(palette: 'monteAmber');
       expect(AppSettings.fromJson(s.toJson()).palette, 'monteAmber');
-      expect(AppSettings.fromJson(const {}).palette, 'monochrome');
-      expect(AppSettings.fromJson(const {'palette': 'videoViolet'}).palette, 'monochrome',
-          reason: 'the old key always held the old default');
+      expect(AppSettings.fromJson(const {}).palette, 'ambientGlass');
+      expect(AppSettings.fromJson(const {'palette': 'videoViolet'}).palette, 'ambientGlass',
+          reason: 'the old keys held the old defaults');
+      expect(AppSettings.fromJson(const {'palette2': 'monochrome', 'colourFromArtwork': false}).palette, 'ambientGlass',
+          reason: 'palette3 migration');
+      expect(AppSettings.fromJson(const {'palette2': 'monochrome', 'colourFromArtwork': false}).colourFromArtwork, isTrue);
+      expect(AppSettings.fromJson(const {'palette3': 'crispLight'}).palette, 'crispLight');
+    });
+
+    test('Crisp Light is a white page with dark type and a red hero button', () {
+      final c = AuraColors.palette(AuraPalette.crispLight);
+      expect(c.background, const Color(0xFFFFFFFF));
+      expect(c.card, const Color(0xFFF5F5F7));
+      expect(c.text, const Color(0xFF111113));
+      expect(contrast(c.text2, c.card), greaterThanOrEqualTo(4.5));
+      expect(c.primary.r, greaterThan(0.75), reason: 'red hero button');
+      expect(contrast(Colors.white, c.primary), greaterThanOrEqualTo(4.5));
+    });
+
+    test('Ambient Glass: white type, white hero button, red signature', () {
+      final c = AuraColors.palette(AuraPalette.ambientGlass);
+      expect(c.background, AuraColors.ambientCharcoal);
+      expect(c.text, Colors.white);
+      expect(c.primary, Colors.white);
+      expect(c.warm, AuraColors.signatureRed);
+      // Artwork tints the canvas but type stays readable.
+      for (final seed in [const Color(0xFF9DB08A), const Color(0xFFFFE066), const Color(0xFF2040FF)]) {
+        final t = AuraColors.ambientGlass(seed: seed);
+        expect(contrast(t.text2, t.card), greaterThanOrEqualTo(4.5), reason: '$seed');
+        expect(contrast(t.accent, t.background), greaterThanOrEqualTo(4.5), reason: '$seed');
+      }
+    });
+
+    test('the base follows the palette', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final c = ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
+      addTearDown(c.dispose);
+      expect(c.read(auraBaseProvider), AuraBase.dark);
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'crispLight'));
+      expect(c.read(auraBaseProvider), AuraBase.light);
+      expect(c.read(auraColorsProvider).isDark, isFalse);
     });
 
     test('Monochrome uses the brief: black, white and greys only', () {
@@ -93,8 +135,10 @@ void main() {
       final c = ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
       addTearDown(c.dispose);
       final s = c.read(settingsProvider);
-      final w = widgetColours(s.copyWith(widgetStyle: 'dark'), Colors.black, live: c.read(skinProvider));
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'monochrome', colourFromArtwork: false));
+      final w = widgetColours(c.read(settingsProvider).copyWith(widgetStyle: 'dark'), Colors.black, live: c.read(skinProvider));
       expect(w.accent, Colors.white.toARGB32(), reason: 'Monochrome accent');
+      expect(s.palette, 'ambientGlass');
     });
 
     test('the colours provider applies the HEX accent', () async {
@@ -102,6 +146,8 @@ void main() {
       final prefs = await SharedPreferences.getInstance();
       final c = ProviderContainer(overrides: [prefsProvider.overrideWithValue(prefs)]);
       addTearDown(c.dispose);
+      expect(c.read(auraColorsProvider), AuraColors.ambientGlass(), reason: 'the default, nothing playing');
+      c.read(settingsProvider.notifier).update((s) => s.copyWith(palette: 'monochrome', colourFromArtwork: false));
       expect(c.read(auraColorsProvider), AuraColors.monochrome());
       c.read(settingsProvider.notifier).update((s) => s.copyWith(accentHex: '#FF5A5F'));
       expect(c.read(auraColorsProvider).accent, AuraColors.monochrome().withAccent(const Color(0xFFFF5A5F)).accent);

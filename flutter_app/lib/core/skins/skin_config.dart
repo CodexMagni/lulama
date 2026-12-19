@@ -5,16 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/validators.dart';
 import '../theme/tokens.dart';
 
-enum NowPlayingLayout { coverFlow, orb, vinylArc, cinematic, capsule }
+enum NowPlayingLayout { ambientGlass, coverFlow, orb, vinylArc, cinematic, capsule }
 
 enum ButtonStyleKind { glass, solid }
 
-enum NavStyle { glassPill, iconsOnly, orbit }
+enum NavStyle { liquidDock, glassPill, iconsOnly, orbit }
 
 enum HomeCardStyle { artFilledFrame, glassCard }
 
 extension NowPlayingLayoutLabel on NowPlayingLayout {
   String get label => switch (this) {
+        NowPlayingLayout.ambientGlass => 'Ambient Glass',
         NowPlayingLayout.vinylArc => 'Vinyl Arc',
         NowPlayingLayout.cinematic => 'Cinematic',
         NowPlayingLayout.capsule => 'Capsule',
@@ -31,10 +32,10 @@ class SkinConfig {
     this.tone = LulamaTokens.midnight,
     this.glow = LulamaTokens.cobalt,
     this.accent = LulamaTokens.lime,
-    this.player = NowPlayingLayout.vinylArc,
+    this.player = NowPlayingLayout.ambientGlass,
     this.buttons = ButtonStyleKind.glass,
-    this.nav = NavStyle.glassPill,
-    this.homeCard = HomeCardStyle.artFilledFrame,
+    this.nav = NavStyle.liquidDock,
+    this.homeCard = HomeCardStyle.glassCard,
     this.atmosphereIntensity = 0.75,
     this.cornerScale = 1.0,
     this.warm,
@@ -127,10 +128,10 @@ class SkinConfig {
       tone: tone,
       glow: glow,
       accent: accent,
-      player: pick(NowPlayingLayout.values, j['p'], NowPlayingLayout.vinylArc),
+      player: pick(NowPlayingLayout.values, j['p'], NowPlayingLayout.ambientGlass),
       buttons: pick(ButtonStyleKind.values, j['b'], ButtonStyleKind.glass),
-      nav: pick(NavStyle.values, j['nv'], NavStyle.glassPill),
-      homeCard: pick(HomeCardStyle.values, j['hc'], HomeCardStyle.artFilledFrame),
+      nav: pick(NavStyle.values, j['nv'], NavStyle.liquidDock),
+      homeCard: pick(HomeCardStyle.values, j['hc'], HomeCardStyle.glassCard),
       atmosphereIntensity: ((j['ai'] as num?)?.toDouble() ?? 0.75).clamp(0.0, 1.0),
       cornerScale: ((j['cs'] as num?)?.toDouble() ?? 1.0).clamp(0.6, 1.4),
     );
@@ -143,15 +144,17 @@ class SkinConfig {
   int get hashCode => jsonEncode(toJson()).hashCode;
 }
 
-/// The default layout: the Cover-Flow player, glass buttons and the orbit
-/// dock. Its colours are only a starting point: [skinProvider]
-/// always replaces them with Aura's (the playing song's artwork).
+/// The default layout: the Ambient Glass player (full-bleed artwork melting
+/// into its own colour), glass buttons, glass home cards and the Liquid
+/// Dock (a floating four-tab glass pill plus a detached round Search
+/// button). Its colours are only a starting point: [skinProvider] always
+/// replaces them with Aura's.
 const defaultLook = SkinConfig(
   name: 'LULAMA',
-  tone: LulamaTokens.orchidInk,
-  glow: LulamaTokens.plum,
-  accent: LulamaTokens.mint,
-  player: NowPlayingLayout.coverFlow,
-  // A floating dock of round icons; the open tab is a lit cream orb.
-  nav: NavStyle.orbit,
+  tone: Color(0xFF1A1A1E),
+  glow: Color(0xFF3C3C46),
+  accent: Color(0xFFFFFFFF),
+  player: NowPlayingLayout.ambientGlass,
+  nav: NavStyle.liquidDock,
+  homeCard: HomeCardStyle.glassCard,
 );
